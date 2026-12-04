@@ -12,7 +12,8 @@
 - Blind Replay: fit chuẩn hóa/PCA đến `calibration_end` rồi đóng băng; không dùng dữ liệu sau tháng đang xem, kể cả nhãn và láng giềng chưa đủ thời gian quan sát.
 - Biến năm chỉ có từ tháng công bố (độ trễ trong config), không nội suy ngược.
 - Mỗi lực toàn cầu chỉ nhân với đúng một biến phơi nhiễm theo `transmission_channels`.
-- Neighborhood Lift tính trên không gian đặc trưng gốc, loại láng giềng cùng nước ±12 tháng và cùng làn sóng.
+- Neighborhood Lift tính trên không gian đặc trưng gốc, loại láng giềng cùng nước ±12 tháng và cùng làn sóng. Làn sóng của một dòng = làn sóng của đợt khởi phát kế tiếp (`lift.wave_rule: onset`, chính); làn sóng theo lịch chỉ là độ nhạy. Ở Blind Replay dòng truy vấn chỉ được dùng làn sóng theo lịch (khởi phát kế tiếp của nó là tương lai).
+- Chỉ số mở cửa vốn Chinn–Ito dùng cột `ka_open` (0–1), không dùng `kaopen` chuẩn hóa (giá trị âm làm VIX đổi dấu).
 - Dữ liệu trong `data/` không commit; phải tái lập được bằng `scripts/download_data.py`.
 
 ## Nhật ký bắt buộc

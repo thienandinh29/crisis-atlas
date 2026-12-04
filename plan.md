@@ -9,8 +9,8 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | 0 | Workspace, environment, config, Word templates | done |
 | 1 | Download data, coverage check, **Gate 1** (enough monthly data? yes) | done |
 | 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
-| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); pages not yet seen rendered |
-| 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; not yet seen rendered |
+| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); seen rendered 2026-12-05; VIX channel fixed and wave rule changed 2026-12-05; results not rebuilt yet |
+| 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; modules 3 and 5 seen rendered 2026-12-05 (module 4 not yet) |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | baseline dashboard built and tested headlessly; deploy and study not started |
 | 6 | Report, slides, 2-minute video, defense rehearsal | not started |
 
@@ -31,7 +31,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Ablation B/C/D (+G separately, +no-FX sensitivity) with paired cluster bootstrap
 - [x] Module 1 (Global Force Spectrum) and module 2 (Exposure Matrix) with shared time range and country
 - [x] Tests (36 pass), headless page runs
-- [ ] Look at modules 1 and 2 rendered in a browser and test box/click selection (the pane was hidden)
+- [x] Look at modules 1 and 2 rendered in a browser and test box selection (done 2026-12-05; click on a module 2 cell not tried)
 
 ## Week 4 steps
 
@@ -44,7 +44,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Tests (60 pass), headless runs
 - [ ] **Recruit 8 participants (yours).** 5 still allows a qualitative study; end of week 4 is the check
 - [ ] Build the baseline time-series dashboard (same variables, same future hiding) for the user study
-- [ ] Look at modules 3 to 5 rendered in a browser; try click selection and the open-in-replay button
+- [ ] Look at modules 3 to 5 rendered in a browser; try click selection and the open-in-replay button (3 and 5 seen, open-in-replay button works; module 4 and map click not tried)
 
 ## Week 5 steps
 
@@ -91,6 +91,9 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | Baseline = 15 raw-variable line charts, same 60-month window and rows as ATLAS | "same variables, same period, same future-hiding rule; only presentation differs" | `analysis/baseline.py` |
 | One shared UI module for case, question, confidence, reveal, log | the two interfaces cannot differ in anything but the display | `viz/replay_ui.py` |
 | 2 × 2 design stored in config; the app offers only the planned set per interface | prevents the coordinator picking the wrong set | `config/settings.yaml`, `analysis/study.py` |
+| Chinn–Ito openness = `ka_open` (0–1), not `kaopen` (−1.9..+2.3) | `kaopen` is negative for closed economies, so VIX × kaopen fell when VIX rose; only this channel changed (user decision 2026-12-05) | `features/panel.py`, `config/sources.yaml` |
+| **Main same-wave rule = wave of the NEXT ONSET** (historical); calendar-wave rule kept as a **sensitivity** | The calendar rule tags pre-crisis months that fall before a wave window (e.g. KOR 1996-12 before the 1997 wave) as "none", so they keep same-month neighbors from other countries heading into the same crisis; the strict variant (all countries ±6 months excluded) cuts D's own Lift gap from about +0.16 to +0.01 to +0.04, which suggests same-time neighbors lifted the historical numbers (B falls too, so D − B itself stays about +0.2). Row wave = wave of the next onset within 12 months if it lies in a wave, else the calendar wave. (user decision 2026-12-05) | `config/settings.yaml` (`lift.wave_rule`), `analysis/lift.py` |
+| Blind mode: the query's wave stays the calendar wave; neighbors use their own next-onset wave | The query's own next onset is future information; a neighbor j has j + 12 <= t, so its onset is already observed | `analysis/lift.py` |
 
 ## Open questions
 
@@ -104,3 +107,18 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - **User study:** the case file `user_study/cases.csv` lists country and month in plain text; hiding is only in the app. The baseline dashboard is not built. Paper forms (docs/03_User_study.docx) need the case codes C1 to C8 filled in; I did not touch the Word file to avoid overwriting your edits.
 - **Fingerprint:** at 3σ the 2013, 2018, 2020 and 2022 panels are 1 to 2 episodes. The proposal's "1997 builds slowly, 2020 collapses at once" is not visible in the effective-force pressure. Decide whether to present the fingerprint with 2σ, or show another metric as the headline.
 - 3σ episodes cluster in 1997 (6) and 2008 (7); 14 of 32 are outside any defined wave. Check whether the wave list in config should be extended (e.g. 1998–99 Russia/Brazil, 2001–02 Turkey/Argentina, 2015–16, 2021–23).
+- ~~**Fix needed (review 2026-12-05): VIX × Chinn–Ito has the wrong sign for closed economies.**~~ DONE 2026-12-05 (see decisions table). `kaopen` runs about −1.9 to +2.3, so for IND, THA, TUR, ZAF the effective force falls when VIX rises (Oct 2008 is deep blue for them in module 2). Proposed fix: use the 0–1 `ka_open` column, then rebuild panel, analysis and the case Lift values, and re-check the ablation. Changes reported numbers, so it needs your go-ahead.
+- ~~**Same-wave exclusion is by calendar month.**~~ DECIDED 2026-12-05: next-onset wave is main, calendar is sensitivity (see decisions table). Pre-crisis months before a wave window (e.g. KOR 1996-12 before the 1997 wave starts 1997-01) are tagged "none" and can take same-month neighbors from other countries heading into the same crisis. The strict variant (D +0.16 → +0.01) suggests this drives the historical D result. Option: tag each pre month with the wave of its next onset (already computed in `next_onset`) and exclude on that. Your call, since the proposal only says "cùng làn sóng".
+- Module 1 draws Fed, USD and oil as monthly changes, which look like a barcode; the proposal's "lực tích tụ" reads better with a 12-month change or level for display (the transmission matrix can keep monthly changes).
+- The proposal's before/after section (12 overlaid exchange-rate lines next to module 2) is not built yet.
+- Free-mode reveal says "EMP không vượt ngưỡng 3σ" whenever no new onset follows, which is wrong for 7 crisis-phase months 2006–2023 where EMP exceeds again within the same episode. Study cases are not affected.
+- Small: `config/sources.yaml` still says Chinn–Ito 2024 carries 2023 forward (moot with the 18-month lag); no `.python-version`, so uv may pick 3.12 while CLAUDE.md says 3.11; `.claude/launch.json` fixes port 8501, so a preview fails if another app holds it.
+
+## Plan for the rebuild (2026-12-05, written before re-running)
+
+1. `ka_open` for the VIX channel only. Interim run done with the OLD calendar rule (kept in the scratchpad for comparison): D − B at 3σ moved from +0.21 to +0.22 (historical) and from +0.22 to +0.17 (blind), all bootstrap intervals still include 0; study cases unchanged (labels do not depend on features).
+2. Wave rule `onset` becomes the main rule; `calendar` is a sensitivity. Ablation tables (B/C/D, 3σ and 2σ, historical and blind) and cluster bootstrap are reported for both rules.
+3. Rebuild panel, state space, Lift, ablation, study cases (check `cases.csv` is unchanged).
+4. Module 1 on 12-month changes; reveal wording; new page 7 "Before / After".
+5. `reports/emp_episode_list.csv` (country, onset, length) and a Laeven & Valencia comparison script. **The L&V file is not on this machine** (not in `data/external/`, not in Downloads), so the comparison cannot run yet.
+6. `.python-version` (3.11), `config/sources.yaml`, `.claude/launch.json` port.

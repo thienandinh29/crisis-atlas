@@ -18,10 +18,19 @@ from scipy.stats import mannwhitneyu
 
 from crisis_atlas.config import settings
 
-from .lift import neighbor_lift, next_onset
+from .lift import neighbor_lift, next_onset, wave_arrays
 from .pca import run_pca
 
 LABELS = {"3s": 3.0, "2s": 2.0}
+
+
+def cfg_rule() -> str:
+    return settings()["lift"]["wave_rule"]
+
+
+def rules() -> list[str]:
+    lc = settings()["lift"]
+    return [lc["wave_rule"], lc["wave_rule_sensitivity"]]
 
 
 def _auc(a: np.ndarray, b: np.ndarray) -> float:
@@ -32,8 +41,12 @@ def _auc(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def run_combo(df: pd.DataFrame, episodes: pd.DataFrame, space: str, mode: str, label: str,
-              strict: bool, run=None) -> tuple[dict, list[dict], dict]:
-    """Trả về (dòng tóm tắt, các dòng theo làn sóng, chi tiết từng dòng để bootstrap). `run`: PcaRun dựng sẵn."""
+              strict: bool, run=None, rule: str | None = None) -> tuple[dict, list[dict], dict]:
+    """Trả về (dòng tóm tắt, các dòng theo làn sóng, chi tiết từng dòng để bootstrap). `run`: PcaRun dựng sẵn.
+
+    rule: quy tắc làn sóng khi loại láng giềng ('onset' chính, 'calendar' độ nhạy; mặc định theo config).
+    """
+    rule = rule or cfg_rule()
     cfg = settings()
     ks = cfg["lift"]["k_values"]
     run = run or run_pca(df, mode, space)
@@ -42,7 +55,8 @@ def run_combo(df: pd.DataFrame, episodes: pd.DataFrame, space: str, mode: str, l
         query = np.flatnonzero((df.date >= pd.Timestamp(cfg["period"]["replay_start"] + "-01")).to_numpy())
     else:
         query = np.arange(len(df))
-    res = neighbor_lift(run.X, df, y, phase, mode=mode, query=query, strict=strict)
+    waves = wave_arrays(df, episodes, LABELS[label], mode, rule)
+    res = neighbor_lift(run.X, df, y, phase, mode=mode, query=query, strict=strict, waves=waves)
     ph, yy = phase[query], y[query]
     pre = (ph == "pre") & ~np.isnan(yy)
     nor = (ph == "normal") & ~np.isnan(yy)
@@ -52,7 +66,7 @@ def run_combo(df: pd.DataFrame, episodes: pd.DataFrame, space: str, mode: str, l
     nor_by_k = np.nanmean(L[nor], axis=0)
     auc_by_k = np.array([_auc(L[pre, c], L[nor, c]) for c in range(len(ks))])
     summary = {
-        "space": space, "mode": mode, "label": label, "strict": strict,
+        "space": space, "mode": mode, "label": label, "strict": strict, "rule": rule,
         "lift_pre": pre_by_k.mean(), "lift_pre_min": pre_by_k.min(), "lift_pre_max": pre_by_k.max(),
         "lift_normal": nor_by_k.mean(), "diff": (pre_by_k - nor_by_k).mean(), "auc": auc_by_k.mean(),
         "n_pre": int(pre.sum()), "n_normal": int(nor.sum()),
@@ -70,7 +84,7 @@ def run_combo(df: pd.DataFrame, episodes: pd.DataFrame, space: str, mode: str, l
     by_wave = []
     for w in sorted(set(waves[pre])):
         sel = pre & (waves == w)
-        by_wave.append({"space": space, "mode": mode, "label": label, "strict": strict, "wave": w,
+        by_wave.append({"space": space, "mode": mode, "label": label, "strict": strict, "rule": rule, "wave": w,
                         "n_pre": int(sel.sum()), "lift_pre": np.nanmean(L[sel], axis=0).mean(),
                         "lift_normal": nor_by_k.mean()})
     return summary, by_wave, detail
@@ -84,19 +98,21 @@ def run_ablation(df: pd.DataFrame, episodes: pd.DataFrame, spaces: list[str],
         for mode in modes:
             run = run_pca(df, mode, space)  # PCA không cần cho Lift nhưng cho X đã chuẩn hóa đúng chế độ
             for label in labels:
-                for strict in stricts:
-                    if strict and mode == "blind":
-                        continue  # blind đã loại láng giềng trong 12 tháng gần nhất nên strict (±6 tháng) trùng lặp
-                    s, w, d = run_combo(df, episodes, space, mode, label, strict, run)
-                    rows.append(s)
-                    wave_rows += w
-                    details[(space, mode, label, strict)] = d
+                for rule in rules():
+                    for strict in stricts:
+                        if strict and mode == "blind":
+                            continue  # blind đã loại láng giềng trong 12 tháng gần nhất nên strict (±6 tháng) trùng lặp
+                        s, w, d = run_combo(df, episodes, space, mode, label, strict, run, rule)
+                        rows.append(s)
+                        wave_rows += w
+                        details[(space, mode, label, strict, rule)] = d
             progress(f"  ablation {space} / {mode} xong")
     return pd.DataFrame(rows), pd.DataFrame(wave_rows), details
 
 
 def paired_bootstrap(details: dict, pairs: list[tuple[str, str]], mode: str, label: str, strict: bool,
-                     cluster: str = "ep_cluster", n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+                     cluster: str = "ep_cluster", n_boot: int = 2000, seed: int = 0,
+                     rule: str | None = None) -> pd.DataFrame:
     """Bootstrap theo cụm, ghép đôi giữa hai không gian (cùng cụm được chọn cho cả hai).
 
     Chỉ số: diff = Lift TB tại tháng pre − Lift TB tại tháng normal. Khoảng 95% theo phân vị.
@@ -104,9 +120,10 @@ def paired_bootstrap(details: dict, pairs: list[tuple[str, str]], mode: str, lab
     cluster='wave_cluster': cụm theo làn sóng (thận trọng, ít cụm nên khoảng rộng).
     """
     rng = np.random.default_rng(seed)
+    rule = rule or cfg_rule()
     rows = []
     spaces = sorted({s for p in pairs for s in p})
-    base = details[(spaces[0], mode, label, strict)]
+    base = details[(spaces[0], mode, label, strict, rule)]
     pre, nor = base["pre"], base["nor"]
 
     def groups(mask):
@@ -118,7 +135,7 @@ def paired_bootstrap(details: dict, pairs: list[tuple[str, str]], mode: str, lab
     gn, gn_inv, n_nor_c = groups(nor)
 
     def stat(space, w_pre, w_nor):
-        L = details[(space, mode, label, strict)]["lift"]
+        L = details[(space, mode, label, strict, rule)]["lift"]
         lp, ln = L[gp], L[gn]
         okp, okn = ~np.isnan(lp), ~np.isnan(ln)
         return (np.sum(w_pre[gp_inv] * lp * okp) / np.sum(w_pre[gp_inv] * okp)
@@ -133,7 +150,7 @@ def paired_bootstrap(details: dict, pairs: list[tuple[str, str]], mode: str, lab
     ones_p, ones_n = np.ones(n_pre_c), np.ones(n_nor_c)
     for a, c in pairs:
         d = draws[a] - draws[c]
-        rows.append({"mode": mode, "label": label, "strict": strict, "cluster": cluster, "pair": f"{a} − {c}",
+        rows.append({"mode": mode, "label": label, "strict": strict, "rule": rule, "cluster": cluster, "pair": f"{a} − {c}",
                      "diff_point": stat(a, ones_p, ones_n) - stat(c, ones_p, ones_n),
                      "ci_lo": np.percentile(d, 2.5), "ci_hi": np.percentile(d, 97.5),
                      "share_positive": float((d > 0).mean()), "n_clusters_pre": n_pre_c})

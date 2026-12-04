@@ -86,3 +86,11 @@ def test_st_debt_uses_wdi_when_available_and_bis_otherwise():
         assert late.loc[c, "st_ext_debt_to_reserves"] != late.loc[c, "st_ext_debt_to_reserves_bis"]
     for c in ("KOR", "MYS", "CHL"):  # cột chỉ-BIS trùng cột chính ở 3 nước này
         assert late.loc[c, "st_ext_debt_to_reserves"] == late.loc[c, "st_ext_debt_to_reserves_bis"]
+
+
+@needs_data
+def test_chinn_ito_openness_is_zero_to_one():
+    """Dùng ka_open (0–1), không phải kaopen chuẩn hóa: VIX × mức mở cửa không được đổi dấu theo nước."""
+    p = pd.read_csv(PROCESSED_DIR / "panel.csv").dropna(subset=["chinn_ito_kaopen"])
+    assert p.chinn_ito_kaopen.between(0, 1).all()
+    assert (p.E_risk_aversion.dropna() >= 0).all()  # VIX > 0 và mở cửa >= 0 nên áp lực VIX không âm

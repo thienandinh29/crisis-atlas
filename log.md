@@ -109,3 +109,20 @@ Plan and decisions: [plan.md](plan.md). Original proposal: [docs/references/prop
 - Tests: 76 pass (new `tests/test_baseline.py`; app tests updated for the renamed keys and the new page).
 - **Not verified:** the baseline page and the refactored page 5 were run headlessly only; they have not been seen rendered. The step lines and a 5 × 3 grid at laptop width have not been looked at.
 - **Not built yet:** analysis of the study logs (`user_study/responses/` is empty and git-ignored); deploying the app (Gate 3); the baseline cannot show other countries' history, which ATLAS's similar-periods table effectively provides (see plan.md).
+- Commit `0b8a759`.
+
+## 2026-12-05 · Review against the original proposal
+
+- Read every module in `src/`, the pages in `app/`, `config/settings.yaml` and the reports, and compared them with `docs/references/proposal_original.md` (identical to the copy in Downloads). No code changed.
+- Ran `uv run pytest` (76 pass) and `uv run ruff check .` (clean) on a copy of the data from the main checkout.
+- **First time the app was seen rendered** (built-in browser, 1440×900, fresh server on port 8503; the server already on 8501 was stale and showed `AttributeError: ... MODE_LABELS` because it was started before `viz/ui.py` changed). Module 1 renders, box-select sets the shared time range; module 2 highlights that range and the selected country; module 3 renders with the trajectory and loading arrows; the "Xem tháng này trong Blind Replay" button opens module 5 at the same country and month. First load of module 5 takes about 20 seconds (PCA and data are built on load).
+- **Bug found: the VIX channel has the wrong sign for closed economies.** `chinn_ito_kaopen` uses the `kaopen` column, which runs from about −1.9 to +2.3, not the 0–1 `ka_open`. For IND, THA, TUR, ZAF (always below 0) and for BRA, ARG in most years, `E_risk_aversion = VIX × kaopen` is negative and becomes *more* negative when VIX rises. In module 2 the October 2008 VIX spike shows India, Brazil, Turkey and South Africa in deep blue (lowest pressure) on the crisis-onset dots. It feeds space C and D, the ablation, module 4 and module 5. Fix: use `ka_open` (0–1). Not fixed; waiting for the user.
+- Other findings (details in plan.md, open questions): same-wave exclusion uses calendar waves, so pre-crisis months before a wave window (e.g. 1996) still get same-time neighbors from other countries, which the strict variant suggests drives the historical D result; module 1 shows monthly changes, which look like a barcode rather than a build-up; the before/after chart in the proposal is not in the plan; the reveal message in free mode can say "EMP did not exceed 3σ" for 7 crisis months where it did (study cases are not affected); `sources.yaml` still says Chinn–Ito 2024 carries 2023 forward; no `.python-version`, so uv picked Python 3.12 while CLAUDE.md says 3.11.
+- Not verified: modules 4 and 6 and study mode were not opened in the browser; the effect of the `ka_open` fix on the ablation numbers is unknown until it is rebuilt.
+
+## 2026-12-05 · Fixes from the review and rebuild
+
+Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; main same-wave rule = wave of the next onset, calendar rule = sensitivity.
+
+- **VIX channel:** `features/panel.py::chinn_ito` now reads `ka_open` (0–1) instead of `kaopen` (−1.9..+2.3). No other channel changed. Test `test_chinn_ito_openness_is_zero_to_one` (openness in [0, 1], VIX pressure never negative).
+- **Same-wave rule:** `config/settings.yaml` `lift.wave_rule: onset`, `wave_rule_sensitivity: calendar`. `analysis/lift.py::wave_arrays` gives each row the wave of its next onset within 12 months when that onset lies in a wave, otherwise the calendar wave. Blind mode: the query row keeps the calendar wave (its own next onset is the future); neighbors use their onset wave (known because j + 12 <= t). Used by Lift (`state_space_*.csv`), the ablation, and the similar-periods table in Blind Replay. Tests: toy case where the onset rule drops 10 same-wave neighbors the calendar rule keeps; KOR 1996-12 gets wave 1997; blind query never uses its own onset wave.

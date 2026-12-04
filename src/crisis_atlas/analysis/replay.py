@@ -18,7 +18,7 @@ import pandas as pd
 from crisis_atlas.config import PROCESSED_DIR, ROOT, settings
 
 from .fingerprint import CHANNELS
-from .lift import analogs, next_onset
+from .lift import analogs, next_onset, wave_arrays
 from .pca import run_pca
 from .spaces import Scaler, calibration_mask, load_dataset
 
@@ -35,6 +35,7 @@ class ReplayData:
     forces_z: pd.DataFrame      # z của 5 kênh ngoại lực theo scaler đóng băng
     fxr: pd.DataFrame           # tỷ giá, dự trữ theo tháng
     episodes: pd.DataFrame
+    waves: tuple[np.ndarray, np.ndarray]  # làn sóng (truy vấn, láng giềng) theo lift.wave_rule ở chế độ blind
 
 
 def load_replay_data() -> ReplayData:
@@ -46,7 +47,8 @@ def load_replay_data() -> ReplayData:
     forces = Scaler.fit(df, CHANNELS, mask=calibration_mask(df)).transform(df, CHANNELS)
     fxr = pd.read_csv(PROCESSED_DIR / "fx_reserves.csv", parse_dates=["date"])
     episodes = pd.read_csv(ROOT / "reports" / "emp_episodes.csv", parse_dates=["onset", "end", "peak_month"])
-    return ReplayData(df, run.X, run.coords, lift, forces, fxr, episodes)
+    waves = wave_arrays(df, episodes, 3.0, "blind")
+    return ReplayData(df, run.X, run.coords, lift, forces, fxr, episodes, waves)
 
 
 def eligible_months() -> list[str]:
@@ -103,7 +105,8 @@ def analog_table(rd: ReplayData, i: int, n: int = 5) -> pd.DataFrame:
     Mỗi nước chỉ giữ một giai đoạn gần nhất (kể cả chính nước đang xem, ở thời điểm cách xa hơn 12 tháng) để bảng so
     sánh giữa các nước thay vì lặp lại các tháng liền nhau của cùng một nước.
     """
-    a = analogs(rd.X, rd.df, rd.df["y12_3s"].to_numpy(), rd.df["phase_3s"].to_numpy(), i, mode="blind", n=rd.df.shape[0])
+    a = analogs(rd.X, rd.df, rd.df["y12_3s"].to_numpy(), rd.df["phase_3s"].to_numpy(), i, mode="blind", n=rd.df.shape[0],
+                waves=rd.waves)
     a = a.assign(country=rd.df.loc[a["row"], "country"].to_numpy()).drop_duplicates("country").head(n)
     t = rd.df.at[i, "date"]
     out = rd.df.loc[a["row"], ["country", "date", "wave"]].reset_index(drop=True)

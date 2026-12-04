@@ -153,3 +153,73 @@ def test_next_onset_marks_only_rows_within_12_months_before_an_onset():
     # các tháng pre theo nhãn phải trùng với các tháng có đợt kế tiếp trong 12 tháng (trừ khi đang trong đợt/hậu khủng hoảng)
     pre = df.phase_3s == "pre"
     assert has[pre].all()
+
+
+# ---------------------------------------------------------------- quy tắc làn sóng (lift.wave_rule)
+
+
+def _wave_toy():
+    """Hai nước, 40 tháng. Dòng truy vấn: AAA tháng 0, làn sóng theo lịch 'none' nhưng khởi phát kế tiếp thuộc làn sóng 'W'."""
+    df = toy()
+    wave_cal = np.array(["none"] * len(df), dtype=object)
+    wave_event = wave_cal.copy()
+    bbb = np.flatnonzero((df.country == "BBB").to_numpy())
+    wave_event[0] = "W"          # AAA tháng 0: đợt kế tiếp thuộc làn sóng W
+    wave_event[bbb[20:30]] = "W"  # BBB tháng 20..29 cũng đi vào làn sóng W
+    return df, wave_cal, wave_event, bbb
+
+
+def test_onset_wave_excludes_same_wave_neighbors_that_calendar_rule_keeps():
+    df, cal, event, bbb = _wave_toy()
+    X = np.zeros((len(df), 1))
+    X[bbb[20:30], 0] = 0.001          # gần dòng truy vấn nhất
+    X[bbb[:20], 0] = 5.0
+    X[bbb[30:], 0] = 5.0
+    X[1:40, 0] = 9.0
+    y = np.zeros(len(df))
+    y[bbb[20:30]] = 1.0               # chỉ các láng giềng cùng làn sóng W có y = 1
+    phase = np.array(["normal"] * len(df), dtype=object)
+    with_onset = neighbor_lift(X, df, y, phase, mode="historical", query=np.array([0]), ks=[10], waves=(event, event))
+    with_calendar = neighbor_lift(X, df, y, phase, mode="historical", query=np.array([0]), ks=[10], waves=(cal, cal))
+    assert with_onset.n_cand.iloc[0] == with_calendar.n_cand.iloc[0] - 10  # 10 dòng cùng làn sóng W bị loại
+    assert with_calendar.lift_k10.iloc[0] > 0          # quy tắc theo lịch vẫn lấy họ làm láng giềng
+    assert with_onset.lift_k10.iloc[0] == pytest.approx(0.0)
+
+
+def test_calendar_wave_rule_is_what_the_default_context_uses():
+    df, _cal, event, _bbb = _wave_toy()
+    df["wave"] = event            # nếu không truyền waves thì dùng cột df['wave']
+    X = np.zeros((len(df), 1))
+    y = np.zeros(len(df))
+    phase = np.array(["normal"] * len(df), dtype=object)
+    default = neighbor_lift(X, df, y, phase, mode="historical", query=np.array([0]), ks=[10])
+    explicit = neighbor_lift(X, df, y, phase, mode="historical", query=np.array([0]), ks=[10], waves=(event, event))
+    assert default.n_cand.iloc[0] == explicit.n_cand.iloc[0]
+
+
+@needs_data
+def test_blind_query_never_uses_its_own_next_onset_wave():
+    """Ở chế độ blind, làn sóng của dòng truy vấn chỉ là làn sóng theo lịch; khởi phát kế tiếp của nó là tương lai."""
+    from crisis_atlas.analysis.lift import wave_arrays
+
+    df = load_dataset()
+    ep = pd.read_csv("reports/emp_episodes.csv", parse_dates=["onset", "end"])
+    q_blind, n_blind = wave_arrays(df, ep, 3.0, "blind", "onset")
+    q_hist, n_hist = wave_arrays(df, ep, 3.0, "historical", "onset")
+    assert (q_blind == df["wave"].astype(str).to_numpy()).all()
+    assert (n_blind == n_hist).all() and (q_hist == n_hist).all()
+    # làn sóng theo khởi phát khác làn sóng theo lịch ở một số tháng tiền khủng hoảng (nếu không thì quy tắc không đổi gì)
+    assert (q_hist != q_blind).any()
+
+
+@needs_data
+def test_pre_crisis_month_before_wave_window_gets_the_wave_of_its_onset():
+    from crisis_atlas.analysis.lift import wave_arrays
+
+    df = load_dataset()
+    ep = pd.read_csv("reports/emp_episodes.csv", parse_dates=["onset", "end"])
+    q, _ = wave_arrays(df, ep, 3.0, "historical", "onset")
+    r = df[(df.country == "KOR") & (df.date == "1997-05-01")]  # trước đợt KOR 1997-11, trong làn sóng 1997 (theo lịch từ 1997-01)
+    r0 = df[(df.country == "KOR") & (df.date == "1996-12-01")]  # trước làn sóng theo lịch, vẫn trong 12 tháng trước 1997-11
+    assert q[r.index[0]] == "1997"
+    assert df.at[r0.index[0], "wave"] == "none" and q[r0.index[0]] == "1997"

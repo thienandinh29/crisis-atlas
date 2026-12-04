@@ -86,6 +86,13 @@ lift:
   min_neighbors: 10          # số láng giềng có nhãn tối thiểu thì mới hiển thị Lift
   exclude_same_country_months: 12   # loại láng giềng cùng nước trong ±12 tháng
   exclude_same_wave: true    # loại láng giềng cùng làn sóng (theo `waves`); tháng ngoài mọi làn sóng không bị loại thêm
+  # Cách gán làn sóng cho một dòng (chốt 2026-12-05):
+  #   onset    (CHÍNH): làn sóng của đợt khởi phát kế tiếp trong 12 tháng nếu đợt đó nằm trong một làn sóng, không thì làn sóng theo lịch của tháng.
+  #            Chế độ blind: dòng truy vấn chỉ dùng làn sóng theo lịch (khởi phát kế tiếp của chính nó là tương lai); láng giềng j có
+  #            j + 12 <= t nên khởi phát của j đã biết.
+  #   calendar (độ nhạy): làn sóng theo lịch của tháng đó.
+  wave_rule: onset
+  wave_rule_sensitivity: calendar
   strict_window_months: 6    # biến thể nghiêm hơn cho độ nhạy: loại mọi láng giềng của MỌI nước trong ±6 tháng
   pool_phases: [normal, pre] # tháng khủng hoảng và 6 tháng sau không được dùng làm láng giềng "bình thường"
   space: original_features   # không tính trên bản chiếu 2D

@@ -17,7 +17,7 @@ exposure:  # B · mức phơi nhiễm (năm)
   merch_imports_usd:   {source: wdi, series: TM.VAL.MRCH.CD.WT, freq: A}
   merch_exports_usd:   {source: wdi, series: TX.VAL.MRCH.CD.WT, freq: A}
   gdp_usd:             {source: wdi, series: NY.GDP.MKTP.CD, freq: A, note: "nhập khẩu ròng nhiên liệu/GDP = (fuel_imp% × merch_imp − fuel_exp% × merch_exp) / GDP"}
-  chinn_ito_kaopen:    {source: external, file: kaopen_2023.xls, column: kaopen, url: "https://web.pdx.edu/~ito/Chinn-Ito_website.htm", freq: A, note: "bản mới nhất là 2023 (đã kiểm tra, không có 2024); 2024 giữ giá trị 2023"}
+  chinn_ito_kaopen:    {source: external, file: kaopen_2023.xls, column: ka_open, url: "https://web.pdx.edu/~ito/Chinn-Ito_website.htm", freq: A, note: "thang 0 (đóng) đến 1 (mở); KHÔNG dùng cột kaopen chuẩn hóa vì giá trị âm làm VIX đổi dấu. Bản mới nhất là 2023; với độ trễ công bố 18 tháng, tháng đến 12/2024 chỉ dùng được năm <= 2022 nên không cần giữ 2023 cho 2024"}
   bis_st_claims_usd:   {source: bis, flow: WS_CBS_PUB, key: "Q.S.5A.4R.F.I.A.U.TO1.A.<iso2>", freq: Q, note: "triệu USD; thay nợ ngắn hạn WDI cho KOR, MYS, CHL và dùng đồng nhất cho đối chiếu"}
 
 vulnerability:  # V · dễ tổn thương
@@ -40,7 +40,7 @@ label_inputs:  # tháng, dùng cho EMP; cả 12 nước (+ VNM) lấy cùng mộ
 known_gaps_resolved:
   - {var: st_debt_to_reserves, countries: [KOR, MYS, CHL], issue: "WDI không có nợ NN ngắn hạn", fix: "dùng bis_st_claims_usd (yêu cầu ≤1 năm của ngân hàng báo cáo BIS) chia dự trữ IMF; hẹp hơn định nghĩa WDI; so với WDI ở các nước có cả hai (reports/bis_vs_wdi.csv)"}
   - {var: inflation, countries: [ARG], issue: "không có CPI trước 2017 ở WDI, IMF, FRED", fix: "dùng inflation_deflator (chỉ số giảm phát GDP) cho ARG"}
-  - {var: chinn_ito_kaopen, countries: [all], issue: "bản mới nhất đến 2023", fix: "2024 giữ giá trị 2023, ghi rõ trong báo cáo"}
+  - {var: chinn_ito_kaopen, countries: [all], issue: "bản mới nhất đến 2023", fix: "độ trễ công bố 18 tháng nên tháng đến 12/2024 chỉ dùng năm <= 2022; không cần giữ 2023 cho 2024"}
 
 reference:
   laeven_valencia: {source: manual, url: "https://ideas.repec.org/p/imf/imfwpa/2026-094.html", note: "chưa tải: chỉ dùng đối chiếu nhãn"}

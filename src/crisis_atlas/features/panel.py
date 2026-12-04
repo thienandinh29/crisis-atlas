@@ -92,8 +92,14 @@ def credit_growth() -> pd.DataFrame:
 
 
 def chinn_ito() -> pd.DataFrame:
+    """Mức mở cửa tài khoản vốn Chinn–Ito, thang 0 (đóng) đến 1 (mở hoàn toàn): cột `ka_open`.
+
+    Không dùng cột `kaopen` (chuẩn hóa, từ −1,9 đến +2,3): nhân VIX với giá trị âm làm áp lực VIX
+    của nước đóng cửa vốn đổi dấu, ngược với cơ chế "vốn rút nhanh nhất khỏi nước mở cửa vốn".
+    Tên cột trong bảng vẫn là `chinn_ito_kaopen` để không phải đổi config.
+    """
     ka = pd.read_excel(EXTERNAL_DIR / "kaopen_2023.xls")
-    ka = ka.rename(columns={"ccode": "country", "kaopen": "value"})
+    ka = ka.rename(columns={"ccode": "country", "ka_open": "value"})
     return ka.loc[ka["value"].notna(), ["country", "year", "value"]]
 
 
