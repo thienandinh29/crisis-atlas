@@ -29,7 +29,7 @@ def short_term_claims(iso2: str) -> pd.DataFrame:
     Khóa: FREQ.L_MEASURE.L_REP_CTY.BANK_TYPE.BASIS.POSITION.INSTR.MATURITY.CURR.SECTOR.CP_COUNTRY
     """
     key = f"Q.S.5A.4R.F.I.A.U.TO1.A.{iso2}"
-    r = get(CBS_URL.format(key=key), params={"format": "csv", "startPeriod": "1995-Q1"})
+    r = get(CBS_URL.format(key=key), params={"format": "csv", "startPeriod": "1990-Q1"})
     df = pd.read_csv(io.StringIO(r.text))
     if df.empty:
         return pd.DataFrame(columns=["date", "value"])

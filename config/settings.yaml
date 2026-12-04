@@ -28,10 +28,17 @@ illustrative_cases:
 # Nhãn: chỉ số áp lực ngoại hối (EMP)
 labels:
   emp:
-    sigma_source: calibration  # σ_e, σ_r tính trên giai đoạn hiệu chỉnh
+    sigma_source: calibration  # σ_e, σ_r tính trên giai đoạn hiệu chỉnh, riêng từng nước
     threshold_main: 3.0        # kịch bản chính, định nghĩa từ đầu, không đổi
     threshold_sensitivity: 2.0 # chỉ dùng cho phân tích độ nhạy
-    merge_gap_months: 6        # các tháng vượt ngưỡng cách nhau < 6 tháng gộp thành một đợt
+    # Ngưỡng một phía: EMP_t > mean_cal + k * sd_cal (mean, sd của chính EMP, riêng từng nước, giai đoạn hiệu chỉnh)
+    # Chốt ở tuần 2: dùng chung một nhãn cho cả hai chế độ, nên không để σ phụ thuộc dữ liệu sau 2005.
+    threshold_basis: calibration_mean_sd
+    fx_series: imf_fx_eop      # nội tệ/USD cuối kỳ (tăng = mất giá); cùng thời điểm với dự trữ cuối kỳ
+    reserves_series: imf_reserves_usd  # dự trữ không gồm vàng, USD
+    # Hai tháng vượt ngưỡng cách nhau (chênh chỉ số tháng) < merge_gap_months thì cùng một đợt;
+    # tháng đầu tiên của đợt là khởi phát. Chênh đúng bằng 6 thì tách thành hai đợt.
+    merge_gap_months: 6
     post_crisis_exclusion_months: 6  # tháng khủng hoảng + 6 tháng sau không tính là "bình thường"
   pre_crisis_horizon_months: 12      # h trong Neighborhood Lift và câu hỏi user study
 
@@ -94,6 +101,14 @@ modes:
   blind_replay: {fit_on: calibration, frozen: true}
 
 anti_leakage:
-  annual_vars_available_from: publication_month  # không nội suy ngược
-  annual_publication_lag_months: 12              # CHỐT SAU TUẦN 1 theo từng nguồn
+  # Dòng của tháng t là thông tin có ở CUỐI tháng t. Biến năm Y (kết thúc tháng 12/Y) chỉ có từ
+  # tháng (12/Y + lag), không nội suy ngược; tháng t dùng năm Y mới nhất thỏa 12/Y + lag <= t.
+  # Chốt ở tuần 2, chọn thận trọng (đủ dài để không rò rỉ), chưa có dữ liệu theo vintage để kiểm.
+  annual_vars_available_from: publication_month
+  annual_publication_lag_months:
+    wdi: 12            # mọi chuỗi WDI, kể cả nợ ngắn hạn, nhiên liệu, tín dụng
+    bis_composite: 12  # nợ ngắn hạn dựng từ BIS (Q4) / dự trữ IMF cuối năm, dùng khi WDI không có
+    chinn_ito: 18      # bản 2023 công bố khoảng giữa 2025
+  # Bản tải về có Chinn–Ito đến 2023 nên mọi tháng đến 12/2024 chỉ dùng được năm <= 2022:
+  # bước "giữ giá trị 2023 cho 2024" không còn tác dụng trong bảng đến 12/2024.
   sensitivity_drop_fx_and_reserves: true

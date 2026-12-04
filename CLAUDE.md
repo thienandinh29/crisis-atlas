@@ -15,5 +15,9 @@
 - Neighborhood Lift tính trên không gian đặc trưng gốc, loại láng giềng cùng nước ±12 tháng và cùng làn sóng.
 - Dữ liệu trong `data/` không commit; phải tái lập được bằng `scripts/download_data.py`.
 
+## Nhật ký bắt buộc
+Mọi việc đã làm phải ghi vào `log.md` (mục mới ở cuối: làm gì, file nào, chưa kiểm chứng gì) và cập nhật trạng thái/quyết định/câu hỏi mở trong `plan.md`.
+Ghi ngay sau mỗi mốc, không để đến cuối phiên. Người dùng đọc hai file này để biết đang làm gì.
+
 ## Tài liệu
 File Word ở `docs/` được dựng khung bằng `scripts/make_docs.py`. Sau khi người dùng đã sửa tay thì **không chạy lại** script đó (sẽ ghi đè), trừ khi họ yêu cầu.

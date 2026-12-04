@@ -15,6 +15,9 @@ import numpy as np
 import pandas as pd
 
 from crisis_atlas.config import EXTERNAL_DIR, RAW_DIR, ROOT, settings
+from crisis_atlas.features.panel import inflation as inflation_final
+from crisis_atlas.features.panel import net_fuel_imports_gdp
+from crisis_atlas.features.panel import st_debt_to_reserves as st_debt_final
 
 REPORTS = ROOT / "reports"
 WIN_START, WIN_END = pd.Timestamp("1995-01-01"), pd.Timestamp("2024-12-01")
@@ -94,43 +97,10 @@ def quarterly_stats(dates: pd.Series) -> dict:
             "n_expected": n_exp, "pct": round(100 * len(d) / n_exp, 1), "max_gap": gap}
 
 
-def st_debt_final() -> pd.DataFrame | None:
-    """Nợ ngắn hạn/dự trữ theo năm: WDI nếu có, nếu không thì yêu cầu ≤1 năm của ngân hàng BIS / dự trữ IMF cuối năm."""
-    wdi_r, bis_c, res = read_raw("wdi_st_debt_to_reserves"), read_raw("bis_st_claims_usd"), read_raw("imf_reserves_usd")
-    if wdi_r is None or bis_c is None or res is None:
-        return None
-    bis_c["date"], res["date"] = pd.to_datetime(bis_c["date"]), pd.to_datetime(res["date"])
-    q4 = bis_c[bis_c.date.dt.month == 12].copy()
-    q4["year"] = q4.date.dt.year
-    r4 = res[res.date.dt.month == 12].copy()
-    r4["year"] = r4.date.dt.year
-    j = q4.merge(r4, on=["country", "year"], suffixes=("_claims", "_res"))
-    j["value"] = 100 * (j.value_claims * 1e6) / j.value_res  # claims: triệu USD; dự trữ IMF: USD
-    out = pd.concat([wdi_r.assign(src="WDI"), j[["country", "year", "value"]].assign(src="BIS")])
-    return out.sort_values(["country", "year", "src"]).drop_duplicates(["country", "year"]).reset_index(drop=True)
 
 
-def inflation_final() -> pd.DataFrame | None:
-    cpi, defl = read_raw("wdi_inflation"), read_raw("wdi_inflation_deflator")
-    if cpi is None or defl is None:
-        return None
-    arg = defl[defl.country == "ARG"]
-    return pd.concat([cpi[cpi.country != "ARG"], arg])
 
 
-def net_fuel_imports_gdp() -> pd.DataFrame | None:
-    names = ["wdi_fuel_imports_pct", "wdi_fuel_exports_pct", "wdi_merch_imports_usd",
-             "wdi_merch_exports_usd", "wdi_gdp_usd"]
-    dfs = [read_raw(n) for n in names]
-    if any(d is None for d in dfs):
-        return None
-    m = None
-    for n, d in zip(names, dfs, strict=True):
-        d = d.rename(columns={"value": n})
-        m = d if m is None else m.merge(d, on=["country", "year"], how="inner")
-    m["value"] = ((m.wdi_fuel_imports_pct / 100 * m.wdi_merch_imports_usd
-                   - m.wdi_fuel_exports_pct / 100 * m.wdi_merch_exports_usd) / m.wdi_gdp_usd)
-    return m[["country", "year", "value"]]
 
 
 def main() -> None:

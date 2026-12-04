@@ -22,11 +22,15 @@ Thêm UMAP (tùy chọn): `uv sync --extra umap`.
 | --- | --- |
 | Tải dữ liệu | `uv run python scripts/download_data.py` |
 | Kiểm tra độ phủ (cổng 1) | `uv run python scripts/check_coverage.py` |
+| Dựng bảng quốc gia–tháng và nhãn EMP | `uv run python scripts/build_panel.py` |
+| Kiểm tra nhãn với các đợt nổi tiếng | `uv run python scripts/check_labels.py` |
 | Chạy app | `uv run streamlit run app/Home.py` |
 | Chạy test | `uv run pytest` |
 | Lint | `uv run ruff check .` |
 | Notebook | `uv run jupyter lab` |
 | Dựng lại các file Word khung | `uv run python scripts/make_docs.py` |
+
+Nhật ký công việc: [log.md](log.md). Kế hoạch và quyết định: [plan.md](plan.md).
 
 ## Cấu trúc
 
