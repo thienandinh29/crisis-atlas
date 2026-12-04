@@ -46,6 +46,7 @@ with right:
 with st.expander("Cách đọc và giới hạn"):
     st.markdown(
         "- Z-score tính trên toàn lịch sử 1995–2024 (chế độ Historical Atlas), nên chỉ dùng để phân tích hồi cứu.\n"
-        "- Lãi suất Fed, USD và dầu được vẽ ở dạng **thay đổi theo tháng** (nhiễu hơn mức); VIX và GPR vẽ ở dạng mức.\n"
+        "- Lãi suất Fed, USD và dầu được vẽ ở dạng **thay đổi 12 tháng** để thấy sự tích tụ; VIX và GPR vẽ ở dạng mức. "
+        "Ma trận kênh truyền dẫn (Module 2) vẫn dùng thay đổi theo tháng của các lực này.\n"
         "- Dầu có thể là áp lực với nước nhập khẩu nhưng là lợi với nước xuất khẩu: xem Module 2 để thấy dấu theo từng nước.\n"
         f"- Làn sóng theo cấu hình: {', '.join(settings()['waves'])}. Một phần đáng kể các đợt khởi phát nằm ngoài các làn sóng này.")

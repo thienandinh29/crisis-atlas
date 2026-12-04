@@ -46,8 +46,10 @@ def series_fig(h: pd.DataFrame, anonymize: bool = False) -> go.Figure:
     fig.update_xaxes(title_text="Tháng so với hiện tại (t = 0)" if anonymize else None, row=4, col=1)
     fig.update_layout(height=760, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white", hovermode="x unified",
                       legend=dict(orientation="h", y=-0.07))
-    for a in fig.layout.annotations:
+    for a in fig.layout.annotations:  # tiêu đề ô: chữ tối trên nền trắng để đọc được cả ở theme tối của Streamlit
         a.font.size = 12
+        a.font.color = "#222222"
+        a.bgcolor = "rgba(255,255,255,0.9)"
     return fig
 
 

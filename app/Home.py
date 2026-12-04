@@ -29,6 +29,7 @@ st.markdown(
 | 4 · Crisis Fingerprint | có dữ liệu |
 | 5 · Blind Replay | có dữ liệu |
 | Baseline · chuỗi thời gian (đối chứng cho user study) | có dữ liệu |
+| Before / After · biểu đồ mặc định so với Exposure Matrix | có dữ liệu |
 
 Khoảng thời gian và quốc gia chọn ở thanh bên được dùng chung giữa các module.
 """

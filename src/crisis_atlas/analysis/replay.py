@@ -127,5 +127,11 @@ def reveal(rd: ReplayData, i: int) -> dict:
     m = (rd.df.country == row["country"]) & (rd.df.date >= t) & (rd.df.date <= t + pd.DateOffset(months=24))
     fut = rd.df.loc[m, ["date", "emp", "thr_3s"]].copy()
     fut["emp_ratio"] = fut["emp"] / fut["thr_3s"]
+    # tháng đang nằm trong một đợt: nhãn y12 chỉ nói về đợt MỚI, nên nêu đợt mà tháng này thuộc về
+    in_onset = None
+    if row["phase_3s"] == "crisis":
+        e = rd.episodes[(rd.episodes.country == row["country"]) & (rd.episodes.k == 3.0)
+                        & (rd.episodes.episode == int(row["episode_id_3s"]))]
+        in_onset = None if e.empty else e["onset"].iloc[0]
     return {"y12": float(row["y12_3s"]), "phase": row["phase_3s"], "onset": onset, "future": fut.reset_index(drop=True),
-            "wave": row["wave"]}
+            "wave": row["wave"], "in_episode_onset": in_onset}

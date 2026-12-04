@@ -123,14 +123,19 @@ def answer_and_reveal(rd: rp.ReplayData, case: Case, i: int) -> None:
             "case": case.case_id if case.study else f"{case.country} {case.month}",
             "mark": mark, "confidence": conf, "truth_unstable": bool(truth), "correct": (mark == "Bất ổn") == bool(truth),
             "seconds": round(time.time() - st.session_state[f"tshow_{key}"], 1),
-            "kind": "bỏ sót" if (truth and mark == "Ổn") else ("báo động giả" if (not truth and mark == "Bất ổn") else "đúng")})
+            "kind": "trong đợt" if rv["in_episode_onset"] is not None else
+                    ("bỏ sót" if (truth and mark == "Ổn") else ("báo động giả" if (not truth and mark == "Bất ổn") else "đúng"))})
         st.rerun()
     if revealed:
         rv = rp.reveal(rd, i)
         truth = rv["y12"] > 0
         mine = next((r for r in reversed(st.session_state["replay_log"]) if r["interface"] == case.interface
                      and r["case"] == (case.case_id if case.study else f"{case.country} {case.month}")), None)
-        if truth:
+        if rv["in_episode_onset"] is not None:
+            when = "" if case.study else f" khởi phát tháng {rv['in_episode_onset']:%Y-%m}"
+            st.warning(f"**Tháng này thuộc đợt{when}:** nước này đang ở trong một đợt áp lực ngoại hối nghiêm trọng. "
+                       "Nhãn 12 tháng chỉ đếm đợt MỚI nên không áp dụng cho tháng đang trong đợt.")
+        elif truth:
             when = f" Khởi phát ở tháng {rv['onset']:%Y-%m}." if (rv["onset"] is not None and not case.study) else ""
             st.error(f"**Có khủng hoảng:** EMP vượt ngưỡng 3σ trong 12 tháng sau.{when}")
         else:
@@ -147,7 +152,10 @@ def session_log(study: bool) -> None:
     if log.empty:
         return
     st.subheader("Nhật ký phiên")
-    st.caption(f"{len(log)} ca · đúng {log.correct.mean():.0%} · báo động giả {int((log.kind == 'báo động giả').sum())} "
-               f"· bỏ sót {int((log.kind == 'bỏ sót').sum())}")
+    scored = log[log.kind != "trong đợt"]
+    acc = f"{scored.correct.mean():.0%}" if len(scored) else "—"
+    st.caption(f"{len(log)} ca · đúng {acc} · báo động giả {int((log.kind == 'báo động giả').sum())} "
+               f"· bỏ sót {int((log.kind == 'bỏ sót').sum())}"
+               + (f" · {int((log.kind == 'trong đợt').sum())} ca ở tháng đang trong đợt (không chấm)" if len(scored) < len(log) else ""))
     st.dataframe(log.drop(columns=["truth_unstable"]) if study else log, hide_index=True, width="stretch")
     st.download_button("Tải nhật ký (CSV)", log.to_csv(index=False).encode("utf-8-sig"), "replay_log.csv", "text/csv")

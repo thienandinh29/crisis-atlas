@@ -131,6 +131,10 @@ def global_forces() -> pd.DataFrame:
     g["d_fed_funds"] = g["fed_funds"].diff()
     g["dlog_usd_neer"] = np.log(g["usd_neer"]).diff()
     g["dlog_brent"] = np.log(g["brent"]).diff()
+    # thay đổi 12 tháng: CHỈ để vẽ module 1 (dễ thấy sự tích tụ); ma trận kênh vẫn dùng thay đổi theo tháng ở trên
+    g["d12_fed_funds"] = g["fed_funds"].diff(12)
+    g["dlog12_usd_neer"] = np.log(g["usd_neer"]).diff(12)
+    g["dlog12_brent"] = np.log(g["brent"]).diff(12)
     return g
 
 
@@ -205,10 +209,10 @@ def _st_debt_source(tbl: pd.DataFrame, country: str, months: pd.DatetimeIndex, l
 # ---------------------------------------------------------------- phổ lực toàn cầu (module 1)
 
 SPECTRUM_FORCES = {  # cột -> (nhãn hiển thị, cột nguồn)
-    "fed": ("Lãi suất Fed (Δ tháng, điểm %)", "d_fed_funds"),
-    "usd": ("Sức mạnh USD (Δlog NEER)", "dlog_usd_neer"),
+    "fed": ("Lãi suất Fed (Δ 12 tháng, điểm %)", "d12_fed_funds"),
+    "usd": ("Sức mạnh USD (Δlog 12 tháng NEER)", "dlog12_usd_neer"),
     "vix": ("VIX (mức)", "vix"),
-    "oil": ("Giá dầu Brent (Δlog)", "dlog_brent"),
+    "oil": ("Giá dầu Brent (Δlog 12 tháng)", "dlog12_brent"),
     "gpr": ("Rủi ro địa chính trị (GPR toàn cầu)", "gpr_global"),
 }
 

@@ -32,6 +32,8 @@ def baseline_fig(b: pd.DataFrame, anonymize: bool = False) -> go.Figure:
     if anonymize:
         fig.update_xaxes(title_text="Tháng so với hiện tại (t = 0)", row=nrow, title_font=dict(size=10))
     fig.update_layout(height=1000, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white", hovermode="x")
-    for a in fig.layout.annotations:
+    for a in fig.layout.annotations:  # tiêu đề ô: chữ tối trên nền trắng để đọc được cả ở theme tối của Streamlit
         a.font.size = 11
+        a.font.color = "#222222"
+        a.bgcolor = "rgba(255,255,255,0.9)"
     return fig

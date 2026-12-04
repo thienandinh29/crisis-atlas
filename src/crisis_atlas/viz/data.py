@@ -17,7 +17,7 @@ CHANNEL_LABELS = {
 CHANNEL_UNITS = {
     "fed_rate": "Δ lãi suất Fed (điểm %) × nợ NH/dự trữ (%)",
     "usd_strength": "Δlog NEER USD × nợ NH/dự trữ (%)",
-    "risk_aversion": "VIX × chỉ số Chinn–Ito",
+    "risk_aversion": "VIX × mức mở cửa vốn Chinn–Ito (0 = đóng, 1 = mở)",
     "oil": "Δlog Brent × (NK − XK nhiên liệu)/GDP",
     "geopolitics": "GPR riêng từng nước (không nhân)",
 }
