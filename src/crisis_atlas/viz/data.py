@@ -67,3 +67,36 @@ def exposure_matrix(panel: pd.DataFrame, channel: str) -> tuple[pd.DataFrame, pd
 def month_options() -> list[str]:
     cfg = settings()["period"]
     return [d.strftime("%Y-%m") for d in pd.date_range(cfg["start"] + "-01", cfg["end"] + "-01", freq="MS")]
+
+
+# ---------------------------------------------------------------- module 3: bản đồ trạng thái
+
+FEATURE_LABELS = {
+    "E_fed_rate": "Fed × nợ NH", "E_usd_strength": "USD × nợ NH", "E_risk_aversion": "VIX × mở vốn",
+    "E_oil": "Dầu × NK nhiên liệu", "E_geopolitics": "GPR nước",
+    "credit_growth": "Tăng tín dụng", "inflation": "Lạm phát", "current_account": "Vãng lai/GDP",
+    "reserves_months_imports": "Dự trữ (tháng NK)", "reserves_chg_12m_lag1": "Δ dự trữ 12 tháng",
+    "fx_chg_12m_lag1": "Δ tỷ giá 12 tháng",
+}
+
+
+def load_state_space(mode: str, per_country: bool = False) -> pd.DataFrame:
+    """Tọa độ PCA (+ pha, Lift) của chế độ 'historical' hoặc 'blind' (hoặc bản chuẩn hóa theo từng nước, chỉ historical)."""
+    name = "state_space_historical_percountry" if per_country else f"state_space_{mode}"
+    ss = pd.read_csv(PROCESSED_DIR / f"{name}.csv", parse_dates=["date"])
+    for c in ("lift", "lift_lo", "lift_hi"):  # bản chuẩn hóa theo từng nước không tính Lift
+        if c not in ss:
+            ss[c] = float("nan")
+    return ss.sort_values(["country", "date"]).reset_index(drop=True)
+
+
+def load_loadings(mode: str, per_country: bool = False) -> pd.DataFrame:
+    name = "pca_loadings_historical_percountry" if per_country else f"pca_loadings_{mode}"
+    ld = pd.read_csv(ROOT / "reports" / f"{name}.csv", index_col=0, encoding="utf-8-sig")
+    return ld
+
+
+def load_pca_meta() -> dict:
+    import json
+
+    return json.loads((PROCESSED_DIR / "pca_meta.json").read_text(encoding="utf-8"))

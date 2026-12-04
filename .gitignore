@@ -23,3 +23,6 @@ user_study/responses/*
 ~$*.docx
 .DS_Store
 Thumbs.db
+
+# Đáp án mini user study (không để người tham gia thấy)
+user_study/cases_key.csv

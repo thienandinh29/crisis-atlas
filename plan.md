@@ -10,7 +10,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | 1 | Download data, coverage check, **Gate 1** (enough monthly data? yes) | done |
 | 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
 | 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); pages not yet seen rendered |
-| 4 | Modules 3, 4, 5, linking; recruit user-study participants | not started |
+| 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; not yet seen rendered |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | not started |
 | 6 | Report, slides, 2-minute video, defense rehearsal | not started |
 
@@ -32,6 +32,19 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Module 1 (Global Force Spectrum) and module 2 (Exposure Matrix) with shared time range and country
 - [x] Tests (36 pass), headless page runs
 - [ ] Look at modules 1 and 2 rendered in a browser and test box/click selection (the pane was hidden)
+
+## Week 4 steps
+
+- [x] Refactor Lift neighbor rules into one function; add similar-periods finder
+- [x] Module 3 Economic State Space (3 layers, loading arrows, trajectory with fading tail, mode and scaling switches)
+- [x] Module 4 Crisis Fingerprint (small multiples on event time, 3σ/2σ)
+- [x] Module 5 Blind Replay (locked month, hidden future, analogs, answer/reveal, session log, study mode)
+- [x] Linking between modules (time range, country, mode, click and open-in-replay)
+- [x] Study cases selected (8, two sets) with an answer key kept out of git
+- [x] Tests (60 pass), headless runs
+- [ ] **Recruit 8 participants (yours).** 5 still allows a qualitative study; end of week 4 is the check
+- [ ] Build the baseline time-series dashboard (same variables, same future hiding) for the user study
+- [ ] Look at modules 3 to 5 rendered in a browser; try click selection and the open-in-replay button
 
 ## Gate 2 assessment
 
@@ -60,6 +73,10 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | Blind Lift uses only neighbors with month_j + 12 <= month_x, π likewise | outcome of j must be known at x | `analysis/lift.py` |
 | Ablation metric = Lift at pre months minus Lift at normal months (+ descriptive AUC), mean over k | mean Lift over all rows is about 1 by construction | `analysis/ablation.py` |
 | Time range = two sliders (from, to) + chart box-select, shared across pages | a single select_slider cannot hold a range | `viz/ui.py` |
+| Similar periods = best match per country, from months with known outcome | compare across countries, not consecutive months of one country | `analysis/replay.py` |
+| Study false alarms chosen by recent stress (max EMP/threshold in last 12 months), not by Lift | picking by Lift biased the set against the new interface | `scripts/select_cases.py` |
+| Study cases: up to 2 per country (36 months apart); Argentina 2015-12 removed from the "famous" list | only 2 true cases existed with one per country | `config/settings.yaml` |
+| Study mode hides country, year, hover and legend; relative months on axes | participants must not identify the case | `viz/replay.py`, `viz/map.py` |
 
 ## Open questions
 
@@ -67,5 +84,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - **Laeven & Valencia file needs a manual download** (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
 - Per-country calibration makes thresholds very different across countries (IND low, IDN high). Alternative to try as a sensitivity: pooled σ. Not changed, because thresholds are meant to be fixed from the start.
 - **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
-- Modules 1 and 2 are tested headlessly only; open them in a browser and try box/click selection.
+- Modules 1 to 5 are tested headlessly only; open them in a browser and try box/click selection, the map click, and the Module 3 to Module 5 button.
+- **User study:** the case file `user_study/cases.csv` lists country and month in plain text; hiding is only in the app. The baseline dashboard is not built. Paper forms (docs/03_User_study.docx) need the case codes C1 to C8 filled in; I did not touch the Word file to avoid overwriting your edits.
+- **Fingerprint:** at 3σ the 2013, 2018, 2020 and 2022 panels are 1 to 2 episodes. The proposal's "1997 builds slowly, 2020 collapses at once" is not visible in the effective-force pressure. Decide whether to present the fingerprint with 2σ, or show another metric as the headline.
 - 3σ episodes cluster in 1997 (6) and 2008 (7); 14 of 32 are outside any defined wave. Check whether the wave list in config should be extended (e.g. 1998–99 Russia/Brazil, 2001–02 Turkey/Argentina, 2015–16, 2021–23).

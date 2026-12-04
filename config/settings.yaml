@@ -142,3 +142,15 @@ anti_leakage:
   # Bản tải về có Chinn–Ito đến 2023 nên mọi tháng đến 12/2024 chỉ dùng được năm <= 2022:
   # bước "giữ giá trị 2023 cho 2024" không còn tác dụng trong bảng đến 12/2024.
   sensitivity_drop_fx_and_reserves: true
+
+# Mini user study: chọn ca (script select_cases.py). Quy tắc cố định trước khi xem kết quả.
+user_study:
+  n_true: 4                  # ca có khởi phát khủng hoảng trong 12 tháng sau (cách khởi phát 6 tháng)
+  n_false: 4                 # "báo động giả": tháng bình thường nhưng căng thẳng gần đây cao (EMP/ngưỡng lớn nhất trong 12 tháng)
+  true_offset_months: 6      # tháng khóa = khởi phát - 6
+  false_min_gap_months: 24   # ca báo động giả phải cách mọi khởi phát ít nhất 24 tháng
+  max_per_country: 2         # tối đa 2 ca mỗi nước (tên nước và năm được ẩn); chỉ 2 ca thật còn lại nếu mỗi nước 1 ca
+  same_country_min_gap_months: 36   # hai ca cùng nước phải cách nhau ít nhất 36 tháng
+  exclude_waves: ["2008", "2020"]   # khủng hoảng toàn cầu mà người tham gia có thể biết kết quả
+  exclude_famous: ["ARG 2018-08", "TUR 2018-08", "ARG 2023-12", "TUR 2021-11", "ARG 2019-08"]
+  sets: {S1: [0, 2], S2: [1, 3]}   # chỉ số (theo thứ tự chọn) của ca thật và ca giả đưa vào từng bộ

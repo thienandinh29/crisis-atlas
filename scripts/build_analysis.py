@@ -6,6 +6,7 @@
 Ghi:
   data/processed/state_space_historical.csv, state_space_blind.csv   PC1..PC6 + pha + Lift (không gian main_space, nhãn 3σ)
   data/processed/state_space_historical_percountry.csv                bản chuẩn hóa theo từng nước
+  data/processed/pca_meta.json                                         phương sai giải thích, trustworthiness (cho app)
   reports/pca_summary.md, reports/pca_loadings_*.csv
   reports/ablation_summary.csv, ablation_by_wave.csv, ablation_bootstrap.csv, ablation.md
   reports/figures/pca_*.png
@@ -14,6 +15,7 @@ Ghi:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 import numpy as np
@@ -92,11 +94,13 @@ def main() -> None:
     lines = [f"# PCA và Neighborhood Lift (không gian {main_space})\n",
              f"Mỗi dòng dữ liệu là một quốc gia–tháng của 12 nước; nhãn 3σ. Chế độ historical: chuẩn hóa và PCA fit toàn lịch sử. "
              f"Blind: fit đến {cfg['period']['calibration_end']} rồi đóng băng.\n"]
+    meta: dict = {"space": main_space}
     for mode in ("historical", "blind"):
         run, out = state_space(df, mode, main_space)
         out.to_csv(PROCESSED_DIR / f"state_space_{mode}.csv", index=False)
         run.loadings.round(4).to_csv(REPORTS / f"pca_loadings_{mode}.csv", encoding="utf-8-sig")
         trust = trust_2d(run)
+        meta[mode] = {"explained": [round(float(v), 4) for v in run.explained], "trust": round(trust, 4)}
         sep = phase_separation(run.coords, df.phase_3s)
         lines += [f"## Chế độ {mode}\n",
                   "Phương sai giải thích: " + ", ".join(f"PC{i + 1} {v:.1%}" for i, v in enumerate(run.explained))
@@ -108,6 +112,9 @@ def main() -> None:
         print(f"{mode}: PC1+PC2 {run.explained[:2].sum():.1%}, trust {trust:.3f}")
     run_pc, out_pc = state_space(df, "historical", main_space, scaling="per_country", with_lift=False)
     out_pc.to_csv(PROCESSED_DIR / "state_space_historical_percountry.csv", index=False)
+    run_pc.loadings.round(4).to_csv(REPORTS / "pca_loadings_historical_percountry.csv", encoding="utf-8-sig")
+    meta["historical_percountry"] = {"explained": [round(float(v), 4) for v in run_pc.explained], "trust": round(trust_2d(run_pc), 4)}
+    (PROCESSED_DIR / "pca_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     lines += ["## Chuẩn hóa theo từng nước (historical)\n",
               f"PC1+PC2 = {run_pc.explained[:2].sum():.1%}; trustworthiness = {trust_2d(run_pc):.3f}. "
               "So sánh với bản chuẩn hóa chung ở trên: nếu hai bản đồ cho cùng câu chuyện thì kết luận không phụ thuộc cách chuẩn hóa.", ""]

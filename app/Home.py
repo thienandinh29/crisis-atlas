@@ -11,7 +11,7 @@ st.caption("Hình học của khủng hoảng: ngoại lực và hành trình c�
 
 s = settings()
 ui.sidebar_controls()
-mode = st.sidebar.radio("Chế độ", ["Historical Atlas", "Blind Replay"])
+mode = ui.MODE_LABELS[ui.get_mode()]
 
 st.markdown(
     f"""
@@ -25,9 +25,9 @@ st.markdown(
 | --- | --- |
 | 1 · Global Force Spectrum | có dữ liệu |
 | 2 · Exposure Matrix | có dữ liệu |
-| 3 · Economic State Space | chưa dựng (dữ liệu PCA và Lift đã tính) |
-| 4 · Crisis Fingerprint | chưa dựng |
-| 5 · Blind Replay | chưa dựng |
+| 3 · Economic State Space | có dữ liệu |
+| 4 · Crisis Fingerprint | có dữ liệu |
+| 5 · Blind Replay | có dữ liệu |
 
 Khoảng thời gian và quốc gia chọn ở thanh bên được dùng chung giữa các module.
 """

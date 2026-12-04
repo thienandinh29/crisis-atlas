@@ -14,11 +14,13 @@ PHASE_COLORS = {
     "crisis": "#8B1A2B",  # đỏ sẫm
     "post": "#009E73",    # xanh lục
 }
+PHASE_COLORS["unknown"] = "#BBBBBB"   # chỉ dùng ở Blind Replay: tháng chưa biết kết quả
 PHASE_LABELS_VI = {
     "normal": "Bình thường",
     "pre": "Tiền khủng hoảng (12 tháng)",
     "crisis": "Khủng hoảng",
     "post": "Hậu khủng hoảng (6 tháng)",
+    "unknown": "Chưa biết kết quả",
 }
 
 WAVE_BAND = "rgba(120,120,120,0.16)"   # dải dọc cho các làn sóng khủng hoảng

@@ -1,0 +1,69 @@
+"""Hình cho module 5 (Blind Replay). Mọi hàm chỉ nhận dữ liệu đến hết tháng t, trừ `reveal_fig` (sau khi đã trả lời)."""
+
+from __future__ import annotations
+
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+from crisis_atlas.analysis.fingerprint import CHANNELS
+
+from .fingerprint import CHANNEL_COLORS, CHANNEL_NAMES
+
+ACCENT = "#0072B2"
+
+
+def _x(h: pd.DataFrame, anonymize: bool) -> pd.Series:
+    """Ẩn danh: trục thời gian là số tháng so với t (… −2, −1, 0), không có năm."""
+    if not anonymize:
+        return h["date"]
+    n = len(h)
+    return pd.Series(range(-(n - 1), 1), index=h.index)
+
+
+def series_fig(h: pd.DataFrame, anonymize: bool = False) -> go.Figure:
+    x = _x(h, anonymize)
+    fig = make_subplots(rows=4, cols=1, shared_xaxes=True, vertical_spacing=0.05,
+                        subplot_titles=("Tỷ giá nội tệ/USD (đầu cửa sổ = 100; tăng = mất giá)", "Dự trữ ngoại hối (đầu cửa sổ = 100)",
+                                        "Chỉ số áp lực ngoại hối EMP so với ngưỡng 3σ (1 = chạm ngưỡng)",
+                                        "Ngoại lực hiệu dụng theo 5 kênh (z-score đóng băng đến 2005)"))
+    fig.add_trace(go.Scatter(x=x, y=h["fx_idx"], mode="lines", line=dict(color="#222222", width=2), showlegend=False,
+                             hovertemplate="%{y:.0f}<extra></extra>"), row=1, col=1)
+    fig.add_trace(go.Scatter(x=x, y=h["reserves_idx"], mode="lines", line=dict(color=ACCENT, width=2), showlegend=False,
+                             hovertemplate="%{y:.0f}<extra></extra>"), row=2, col=1)
+    fig.add_trace(go.Scatter(x=x, y=h["emp_ratio"], mode="lines", line=dict(color="#555555", width=1.5), showlegend=False,
+                             hovertemplate="%{y:.2f}<extra></extra>"), row=3, col=1)
+    hit = h[h["exceed_3s"].astype(bool)]
+    if len(hit):
+        fig.add_trace(go.Scatter(x=_x(h, anonymize)[hit.index], y=hit["emp_ratio"], mode="markers", name="Vượt ngưỡng 3σ",
+                                 marker=dict(color="#8B1A2B", size=9, line=dict(color="white", width=1)), showlegend=False,
+                                 hovertemplate="vượt ngưỡng<extra></extra>"), row=3, col=1)
+    fig.add_hline(y=1, line_dash="dash", line_color="#8B1A2B", row=3, col=1)
+    for ch in CHANNELS:
+        fig.add_trace(go.Scatter(x=x, y=h[ch], mode="lines", name=CHANNEL_NAMES[ch], line=dict(color=CHANNEL_COLORS[ch], width=1.8),
+                                 hovertemplate=f"{CHANNEL_NAMES[ch]}: %{{y:.2f}}<extra></extra>"), row=4, col=1)
+    fig.add_vline(x=x.iloc[-1], line_dash="dot", line_color="#111111")
+    fig.update_xaxes(title_text="Tháng so với hiện tại (t = 0)" if anonymize else None, row=4, col=1)
+    fig.update_layout(height=760, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white", hovermode="x unified",
+                      legend=dict(orientation="h", y=-0.07))
+    for a in fig.layout.annotations:
+        a.font.size = 12
+    return fig
+
+
+def reveal_fig(fut: pd.DataFrame, onset: pd.Timestamp | None, anonymize: bool = False) -> go.Figure:
+    """EMP/ngưỡng từ t đến t+24; dải xám là cửa sổ 12 tháng mà câu hỏi hỏi tới."""
+    x = pd.Series(range(len(fut)), index=fut.index) if anonymize else fut["date"]
+    fig = go.Figure(go.Scatter(x=x, y=fut["emp_ratio"], mode="lines+markers", line=dict(color="#555555", width=2),
+                               marker=dict(size=5), showlegend=False, hovertemplate="%{y:.2f}<extra></extra>"))
+    fig.add_hline(y=1, line_dash="dash", line_color="#8B1A2B", annotation_text="ngưỡng 3σ", annotation_position="top left")
+    end12 = x.iloc[min(12, len(x) - 1)]
+    fig.add_vrect(x0=x.iloc[0], x1=end12, fillcolor="rgba(120,120,120,0.12)", line_width=0,
+                  annotation_text="12 tháng được hỏi", annotation_position="top left")
+    if onset is not None:
+        pos = fut.index[fut["date"] == onset]
+        if len(pos):
+            fig.add_vline(x=x[pos[0]], line_color="#8B1A2B", line_width=2, annotation_text="khởi phát", annotation_position="top right")
+    fig.update_xaxes(title_text="Tháng sau t" if anonymize else None)
+    fig.update_layout(height=300, margin=dict(l=10, r=10, t=30, b=10), plot_bgcolor="white", yaxis_title="EMP / ngưỡng 3σ")
+    return fig

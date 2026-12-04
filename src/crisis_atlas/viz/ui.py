@@ -17,6 +17,7 @@ def _init() -> None:
     opts = month_options()
     st.session_state.setdefault("time_range", (opts[0], opts[-1]))
     st.session_state.setdefault("country", core_countries()[0])
+    st.session_state.setdefault("mode", "historical")
 
 
 def get_time_range() -> tuple[pd.Timestamp, pd.Timestamp]:
@@ -35,6 +36,18 @@ def _sync_range() -> None:
     st.session_state["time_range"] = (a, b) if a <= b else (b, a)  # YYYY-MM so sánh chuỗi được
 
 
+MODE_LABELS = {"historical": "Historical Atlas (fit toàn lịch sử)", "blind": "Blind Replay (fit đến 2005, đóng băng)"}
+
+
+def _sync_mode() -> None:
+    st.session_state["mode"] = st.session_state["_mode_widget"]
+
+
+def get_mode() -> str:
+    _init()
+    return st.session_state["mode"]
+
+
 def _sync_country() -> None:
     st.session_state["country"] = st.session_state["_country_widget"]
 
@@ -47,6 +60,8 @@ def sidebar_controls() -> None:
     a, b = st.session_state["time_range"]
     st.session_state["_tr_start"], st.session_state["_tr_end"] = a, b
     st.session_state["_country_widget"] = st.session_state["country"]
+    st.session_state["_mode_widget"] = st.session_state["mode"]
+    st.sidebar.radio("Chế độ", list(MODE_LABELS), format_func=MODE_LABELS.get, key="_mode_widget", on_change=_sync_mode)
     st.sidebar.markdown("**Khoảng thời gian** (hoặc kéo hộp trên biểu đồ)")
     st.sidebar.select_slider("Từ tháng", options=opts, key="_tr_start", on_change=_sync_range)
     st.sidebar.select_slider("Đến tháng", options=opts, key="_tr_end", on_change=_sync_range)
@@ -83,3 +98,21 @@ def apply_selection(event, page: str, set_country: bool = False) -> bool:
                 st.session_state["country"] = code
                 changed = True
     return changed
+
+
+def apply_point_click(event, page: str) -> bool:
+    """Nhấp một điểm có customdata = [nước, tháng YYYY-MM, ...]: đặt quốc gia đang chọn và tháng hiện tại của bản đồ."""
+    pts = (event or {}).get("selection", {}).get("points", []) if event else []
+    pts = [p for p in pts if p.get("customdata")]
+    if not pts:
+        return False
+    cd = pts[-1]["customdata"]
+    country, month = str(cd[0]), str(cd[1])
+    sig = (page, country, month)
+    if st.session_state.get("_last_click") == sig:
+        return False
+    st.session_state["_last_click"] = sig
+    if country in core_countries():
+        st.session_state["country"] = country
+    st.session_state["map_month"] = month
+    return True

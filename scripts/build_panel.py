@@ -5,6 +5,7 @@
 Ghi:
   data/processed/panel.csv          đặc trưng G, B, V, R, E theo quốc gia–tháng
   data/processed/force_spectrum.csv 5 lực toàn cầu (thô và z-score) cho module 1
+  data/processed/fx_reserves.csv    tỷ giá và dự trữ theo tháng (cuối kỳ) cho module 5
   data/processed/labels.csv         EMP, đợt, pha, y12 cho ngưỡng 3σ (chính) và 2σ (độ nhạy)
   reports/emp_episodes.csv          danh sách đợt (cả hai ngưỡng)
   reports/emp_params.csv            σ_e, σ_r, mean, sd, ngưỡng theo nước
@@ -19,7 +20,7 @@ import sys
 import pandas as pd
 
 from crisis_atlas.config import PROCESSED_DIR, ROOT, settings
-from crisis_atlas.features.panel import build_panel, force_spectrum
+from crisis_atlas.features.panel import build_panel, force_spectrum, fx_reserves
 from crisis_atlas.labels.emp import build_labels
 
 REPORTS = ROOT / "reports"
@@ -40,6 +41,9 @@ def main() -> None:
     spectrum = force_spectrum()
     spectrum.to_csv(PROCESSED_DIR / "force_spectrum.csv", index=False)
     print(f"force_spectrum: {spectrum.shape[0]} tháng, thiếu: {int(spectrum.isna().sum().sum())} ô")
+    fxr = fx_reserves()
+    fxr.to_csv(PROCESSED_DIR / "fx_reserves.csv", index=False)
+    print(f"fx_reserves: {len(fxr)} dòng")
 
     # ---- nhãn
     lab_main, eps_main, par_main = build_labels(main_k)

@@ -1,0 +1,128 @@
+"""Blind Replay: mọi thứ người xem thấy ở tháng t chỉ dùng thông tin có đến hết tháng t.
+
+Nguyên tắc (xem CLAUDE.md):
+- bản đồ dùng PCA và chuẩn hóa fit đến hết 2005 rồi đóng băng (chế độ blind);
+- hàm `history` và `map_view` chỉ trả về dòng có date <= t; pha của tháng j chỉ hiện khi đã biết kết quả (j + 12 <= t);
+- các giai đoạn tương tự chỉ lấy từ tháng đã biết kết quả (month_j + 12 <= month_t), cùng quy tắc loại láng giềng như Lift;
+- phần tương lai (nhãn, đợt khủng hoảng kế tiếp, chuỗi sau t) chỉ có trong `reveal`, gọi sau khi người xem đã trả lời.
+Không có dữ liệu theo từng phiên bản công bố nên đây là pseudo-real-time.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from crisis_atlas.config import PROCESSED_DIR, ROOT, settings
+
+from .fingerprint import CHANNELS
+from .lift import analogs, next_onset
+from .pca import run_pca
+from .spaces import Scaler, calibration_mask, load_dataset
+
+HISTORY_MONTHS = 60
+HORIZON = 12
+
+
+@dataclass
+class ReplayData:
+    df: pd.DataFrame            # bảng quốc gia–tháng + nhãn (12 nước)
+    X: np.ndarray               # không gian D đã chuẩn hóa/đóng băng (blind), cùng thứ tự dòng với df
+    coords: pd.DataFrame        # PC1.. của bản đồ blind
+    lift: pd.DataFrame          # Lift blind (từ 2006), cùng thứ tự dòng
+    forces_z: pd.DataFrame      # z của 5 kênh ngoại lực theo scaler đóng băng
+    fxr: pd.DataFrame           # tỷ giá, dự trữ theo tháng
+    episodes: pd.DataFrame
+
+
+def load_replay_data() -> ReplayData:
+    df = load_dataset()
+    run = run_pca(df, "blind", settings()["features"]["main_space"])
+    ss = pd.read_csv(PROCESSED_DIR / "state_space_blind.csv", parse_dates=["date"])
+    lift = df[["date", "country"]].merge(ss[["date", "country", "lift", "lift_lo", "lift_hi", "pi", "n_cand"]],
+                                         on=["date", "country"], how="left", validate="one_to_one")
+    forces = Scaler.fit(df, CHANNELS, mask=calibration_mask(df)).transform(df, CHANNELS)
+    fxr = pd.read_csv(PROCESSED_DIR / "fx_reserves.csv", parse_dates=["date"])
+    episodes = pd.read_csv(ROOT / "reports" / "emp_episodes.csv", parse_dates=["onset", "end", "peak_month"])
+    return ReplayData(df, run.X, run.coords, lift, forces, fxr, episodes)
+
+
+def eligible_months() -> list[str]:
+    """Tháng có thể khóa: từ replay_start đến 12 tháng trước cuối dữ liệu (cần 12 tháng sau để biết kết quả)."""
+    cfg = settings()["period"]
+    last = pd.Timestamp(cfg["end"] + "-01") - pd.DateOffset(months=HORIZON)
+    return [d.strftime("%Y-%m") for d in pd.date_range(cfg["replay_start"] + "-01", last, freq="MS")]
+
+
+def row_index(rd: ReplayData, country: str, month: str) -> int:
+    sel = np.flatnonzero(((rd.df.country == country) & (rd.df.date == pd.Timestamp(month + "-01"))).to_numpy())
+    if len(sel) != 1:
+        raise KeyError(f"Không có dòng cho {country} {month}")
+    return int(sel[0])
+
+
+def history(rd: ReplayData, i: int, months: int = HISTORY_MONTHS) -> pd.DataFrame:
+    """Chuỗi của quốc gia ở dòng i trong `months` tháng đến hết t (không có gì sau t)."""
+    t, c = rd.df.at[i, "date"], rd.df.at[i, "country"]
+    m = (rd.df.country == c) & (rd.df.date <= t) & (rd.df.date > t - pd.DateOffset(months=months))
+    h = rd.df.loc[m, ["date", "emp", "thr_3s", "exceed_3s"]].copy()
+    h["emp_ratio"] = h["emp"] / h["thr_3s"]
+    h = h.merge(rd.fxr[rd.fxr.country == c][["date", "fx", "reserves"]], on="date", how="left")
+    h["fx_idx"] = 100 * h["fx"] / h["fx"].iloc[0]
+    h["reserves_idx"] = 100 * h["reserves"] / h["reserves"].iloc[0]
+    z = rd.forces_z.loc[m].reset_index(drop=True)
+    for ch in CHANNELS:
+        h[ch] = z[ch].to_numpy()
+    assert h["date"].max() <= t
+    return h.reset_index(drop=True)
+
+
+def map_view(rd: ReplayData, i: int) -> pd.DataFrame:
+    """Bản đồ blind ở tháng t: mọi quốc gia–tháng đến hết t; pha chỉ hiện nếu đã biết kết quả (j + 12 <= t)."""
+    t = rd.df.at[i, "date"]
+    m = (rd.df.date <= t).to_numpy()
+    v = rd.coords.loc[m, ["date", "country", "PC1", "PC2"]].copy()
+    known = v["date"] <= t - pd.DateOffset(months=HORIZON)
+    v["phase_3s"] = np.where(known, rd.df.loc[m, "phase_3s"], "unknown")
+    for c in ("lift", "lift_lo", "lift_hi"):
+        v[c] = np.nan
+    assert v["date"].max() <= t
+    return v.reset_index(drop=True)
+
+
+def current_lift(rd: ReplayData, i: int) -> dict:
+    r = rd.lift.loc[i]
+    return {"lift": r.lift, "lo": r.lift_lo, "hi": r.lift_hi, "pi": r.pi, "n_cand": r.n_cand}
+
+
+def analog_table(rd: ReplayData, i: int, n: int = 5) -> pd.DataFrame:
+    """n giai đoạn lịch sử gần nhất (không gian gốc) với tháng t, chỉ từ tháng đã biết kết quả.
+
+    Mỗi nước chỉ giữ một giai đoạn gần nhất (kể cả chính nước đang xem, ở thời điểm cách xa hơn 12 tháng) để bảng so
+    sánh giữa các nước thay vì lặp lại các tháng liền nhau của cùng một nước.
+    """
+    a = analogs(rd.X, rd.df, rd.df["y12_3s"].to_numpy(), rd.df["phase_3s"].to_numpy(), i, mode="blind", n=rd.df.shape[0])
+    a = a.assign(country=rd.df.loc[a["row"], "country"].to_numpy()).drop_duplicates("country").head(n)
+    t = rd.df.at[i, "date"]
+    out = rd.df.loc[a["row"], ["country", "date", "wave"]].reset_index(drop=True)
+    out["distance"] = a["distance"].to_numpy()
+    out["outcome"] = np.where(a["y"].to_numpy() > 0, "có", "không")  # khởi phát trong 12 tháng sau
+    out["months_ago"] = ((t.year - out["date"].dt.year) * 12 + (t.month - out["date"].dt.month)).astype(int)
+    assert (out["date"] + pd.DateOffset(months=HORIZON) <= t).all()  # kết quả của giai đoạn tương tự đã biết ở t
+    return out
+
+
+def reveal(rd: ReplayData, i: int) -> dict:
+    """Chỉ gọi SAU khi người xem đã trả lời: nhãn, đợt kế tiếp và chuỗi 24 tháng sau t."""
+    row = rd.df.loc[i]
+    nxt = next_onset(rd.df.loc[[i]], rd.episodes, 3.0)
+    onset_idx = int(nxt["onset_idx"].iloc[0])
+    onset = None if onset_idx < 0 else pd.Timestamp(year=onset_idx // 12, month=onset_idx % 12 + 1, day=1)
+    t = row["date"]
+    m = (rd.df.country == row["country"]) & (rd.df.date >= t) & (rd.df.date <= t + pd.DateOffset(months=24))
+    fut = rd.df.loc[m, ["date", "emp", "thr_3s"]].copy()
+    fut["emp_ratio"] = fut["emp"] / fut["thr_3s"]
+    return {"y12": float(row["y12_3s"]), "phase": row["phase_3s"], "onset": onset, "future": fut.reset_index(drop=True),
+            "wave": row["wave"]}

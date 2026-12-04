@@ -221,3 +221,17 @@ def force_spectrum() -> pd.DataFrame:
         out[f"raw_{key}"] = raw
         out[f"z_{key}"] = (raw - raw.mean()) / raw.std()
     return out.rename_axis("date").reset_index()
+
+
+def fx_reserves() -> pd.DataFrame:
+    """Tỷ giá nội tệ/USD và dự trữ (USD) cuối tháng của 12 nước chính, trong cửa sổ nghiên cứu (cho module 5)."""
+    cfg = settings()
+    emp = cfg["labels"]["emp"]
+    start, end = pd.Timestamp(cfg["period"]["start"] + "-01"), pd.Timestamp(cfg["period"]["end"] + "-01")
+    fx, rs = _wide(emp["fx_series"]), _wide(emp["reserves_series"])
+    out = []
+    for c in cfg["countries"]:
+        d = pd.DataFrame({"fx": fx[c], "reserves": rs[c]}).loc[start:end]
+        d["country"] = c
+        out.append(d.rename_axis("date").reset_index())
+    return pd.concat(out, ignore_index=True)[["date", "country", "fx", "reserves"]]

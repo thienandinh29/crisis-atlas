@@ -16,6 +16,8 @@ Chế độ blind: chỉ dùng láng giềng j với date_j + h <= date_x (kết
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 
@@ -30,34 +32,59 @@ def sq_dist(Xq: np.ndarray, X: np.ndarray) -> np.ndarray:
     return np.maximum(d2, 0)
 
 
+@dataclass
+class LiftContext:
+    """Mảng dùng chung cho mọi truy vấn: tháng, nước, làn sóng, tập láng giềng hợp lệ, nhãn."""
+
+    m: np.ndarray
+    country: np.ndarray
+    wave: np.ndarray
+    in_pool: np.ndarray
+    y0: np.ndarray
+    h: int
+    lc: dict
+
+
+def make_context(df: pd.DataFrame, y: np.ndarray, phase: np.ndarray) -> LiftContext:
+    cfg = settings()
+    lc = cfg["lift"]
+    return LiftContext(
+        m=df["month_idx"].to_numpy(), country=pd.factorize(df["country"])[0], wave=df["wave"].to_numpy(),
+        in_pool=np.isin(phase, lc["pool_phases"]) & ~np.isnan(y), y0=np.nan_to_num(y),
+        h=cfg["labels"]["pre_crisis_horizon_months"], lc=lc)
+
+
+def candidates(ctx: LiftContext, i: int, mode: str, strict: bool = False) -> tuple[np.ndarray, float]:
+    """Mặt nạ láng giềng hợp lệ của dòng i và tỷ lệ nền π (tính trước khi loại láng giềng riêng của i).
+
+    Quy tắc duy nhất cho cả Lift và bảng giai đoạn tương tự, để hai nơi không lệch nhau.
+    """
+    lc = ctx.lc
+    cand = ctx.in_pool.copy()
+    if mode == "blind":
+        cand &= (ctx.m + ctx.h) <= ctx.m[i]
+    pi = float(ctx.y0[cand].mean()) if cand.any() else np.nan
+    cand &= ~((ctx.country == ctx.country[i]) & (np.abs(ctx.m - ctx.m[i]) <= lc["exclude_same_country_months"]))
+    if lc["exclude_same_wave"] and ctx.wave[i] != "none":
+        cand &= ctx.wave != ctx.wave[i]
+    if strict:
+        cand &= np.abs(ctx.m - ctx.m[i]) > lc["strict_window_months"]
+    return cand, pi
+
+
 def neighbor_lift(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndarray, *, mode: str,
                   query: np.ndarray, ks: list[int] | None = None, strict: bool = False) -> pd.DataFrame:
     """Lift cho các dòng `query` (mảng chỉ số). Trả về DataFrame: lift_k{k}, pi, n_cand (theo thứ tự query)."""
-    cfg = settings()
-    lc = cfg["lift"]
+    ctx = make_context(df, y, phase)
+    lc = ctx.lc
     ks = ks or lc["k_values"]
-    h = cfg["labels"]["pre_crisis_horizon_months"]
-    m = df["month_idx"].to_numpy()
-    country = pd.factorize(df["country"])[0]
-    wave = df["wave"].to_numpy()
-    in_pool = np.isin(phase, lc["pool_phases"]) & ~np.isnan(y)
-    y0 = np.nan_to_num(y)
-
     d2 = sq_dist(X[query], X)
     kmax = max(ks)
     out = np.full((len(query), len(ks)), np.nan)
     pi_out = np.full(len(query), np.nan)
     n_out = np.zeros(len(query), int)
     for r, i in enumerate(query):
-        cand = in_pool.copy()
-        if mode == "blind":
-            cand &= (m + h) <= m[i]
-        pi = y0[cand].mean() if cand.any() else np.nan  # π trước khi loại láng giềng riêng của x
-        cand &= ~((country == country[i]) & (np.abs(m - m[i]) <= lc["exclude_same_country_months"]))
-        if lc["exclude_same_wave"] and wave[i] != "none":
-            cand &= wave != wave[i]
-        if strict:
-            cand &= np.abs(m - m[i]) > lc["strict_window_months"]
+        cand, pi = candidates(ctx, i, mode, strict)
         n = int(cand.sum())
         n_out[r], pi_out[r] = n, pi
         if n < lc["min_neighbors"] or not np.isfinite(pi) or pi <= 0:
@@ -67,10 +94,26 @@ def neighbor_lift(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndar
         sel = idx[np.argpartition(d2[r, idx], kk - 1)[:kk]]
         sel = sel[np.argsort(d2[r, sel])]
         for c, k in enumerate(ks):
-            out[r, c] = y0[sel[:min(k, kk)]].mean() / pi
+            out[r, c] = ctx.y0[sel[:min(k, kk)]].mean() / pi
     res = pd.DataFrame(out, columns=[f"lift_k{k}" for k in ks])
     res["pi"], res["n_cand"] = pi_out, n_out
     return res
+
+
+def analogs(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndarray, i: int, *, mode: str,
+            n: int = 5, strict: bool = False) -> pd.DataFrame:
+    """n giai đoạn lịch sử gần nhất với dòng i trong không gian gốc, chỉ từ các giai đoạn đã biết kết quả.
+
+    Cùng quy tắc loại láng giềng như Lift. Cột: row (chỉ số dòng), distance, y (1 = có khởi phát trong 12 tháng sau).
+    """
+    ctx = make_context(df, y, phase)
+    cand, _ = candidates(ctx, i, mode, strict)
+    idx = np.flatnonzero(cand)
+    if len(idx) == 0:
+        return pd.DataFrame(columns=["row", "distance", "y"])
+    d2 = sq_dist(X[[i]], X[idx])[0]
+    order = np.argsort(d2)[:n]
+    return pd.DataFrame({"row": idx[order], "distance": np.sqrt(d2[order]), "y": ctx.y0[idx[order]]})
 
 
 def summarize_over_k(res: pd.DataFrame) -> pd.DataFrame:
