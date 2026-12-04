@@ -1,0 +1,59 @@
+[project]
+name = "crisis-atlas"
+version = "0.1.0"
+description = "CRISIS ATLAS: trực quan hóa ngoại lực và quỹ đạo của 12 nền kinh tế mới nổi trước các đợt áp lực ngoại hối (1995–2024)."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # xử lý dữ liệu
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "pyarrow>=16",
+    "openpyxl>=3.1",
+    "xlrd>=2.0",
+    "pyyaml>=6.0",
+    "requests>=2.32",
+    "python-dotenv>=1.0",
+    # tải dữ liệu
+    "wbgapi>=1.0.12",          # World Bank WDI
+    "pandas-datareader>=0.10", # FRED (không cần key)
+    # phân tích
+    "scikit-learn>=1.5",
+    "statsmodels>=0.14",
+    # trực quan + app
+    "plotly>=5.22",
+    "streamlit>=1.36",
+    "matplotlib>=3.8",
+    # tài liệu
+    "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+umap = ["umap-learn>=0.5.6"]
+
+[dependency-groups]
+dev = [
+    "jupyterlab>=4.2",
+    "ipykernel>=6.29",
+    "pytest>=8.2",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crisis_atlas"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+ignore = ["ISC004"]  # chuỗi dài nhiều dòng trong list là cố ý
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

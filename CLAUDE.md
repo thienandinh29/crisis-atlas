@@ -1,0 +1,19 @@
+# CRISIS ATLAS: ghi chú cho người và AI làm việc trong repo
+
+Đồ án trực quan hóa, **chỉ mô tả, không dự báo**. Đề xuất gốc: `docs/references/proposal_original.md`.
+
+## Môi trường
+- Python 3.11 qua uv: `uv sync`, chạy mọi thứ bằng `uv run ...`.
+- Test: `uv run pytest`. Lint: `uv run ruff check .`. App: `uv run streamlit run app/Home.py`.
+
+## Quy tắc không được phá
+- Mọi tham số (giai đoạn, ngưỡng EMP, k, làn sóng, ma trận kênh) nằm trong `config/settings.yaml`; không viết cứng.
+- Ngưỡng 3σ là kịch bản chính, 2σ chỉ để phân tích độ nhạy. Không đổi ngưỡng để có thêm sự kiện.
+- Blind Replay: fit chuẩn hóa/PCA đến `calibration_end` rồi đóng băng; không dùng dữ liệu sau tháng đang xem, kể cả nhãn và láng giềng chưa đủ thời gian quan sát.
+- Biến năm chỉ có từ tháng công bố (độ trễ trong config), không nội suy ngược.
+- Mỗi lực toàn cầu chỉ nhân với đúng một biến phơi nhiễm theo `transmission_channels`.
+- Neighborhood Lift tính trên không gian đặc trưng gốc, loại láng giềng cùng nước ±12 tháng và cùng làn sóng.
+- Dữ liệu trong `data/` không commit; phải tái lập được bằng `scripts/download_data.py`.
+
+## Tài liệu
+File Word ở `docs/` được dựng khung bằng `scripts/make_docs.py`. Sau khi người dùng đã sửa tay thì **không chạy lại** script đó (sẽ ghi đè), trừ khi họ yêu cầu.

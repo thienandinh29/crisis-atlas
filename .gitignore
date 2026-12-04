@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Dữ liệu: tải lại bằng scripts/download_data.py
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+!data/external/README.md
+
+# Phản hồi user study có thể chứa thông tin người tham gia
+user_study/responses/*
+!user_study/responses/.gitkeep
+
+# Bí mật và rác
+.env
+~$*.docx
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+# Danh mục nguồn dữ liệu. Mã chuỗi ghi "VERIFY" cần kiểm tra lại ở tuần 1.
+# Nguồn "manual" phải tải tay rồi đặt vào data/external/ (xem README).
+
+global:  # G · áp lực toàn cầu (tháng)
+  fed_funds:   {source: fred, series: FEDFUNDS, freq: M}
+  vix:         {source: fred, series: VIXCLS, freq: D, agg: mean}
+  brent:       {source: fred, series: POILBREUSDM, freq: M}
+  usd_neer:    {source: bis, dataset: WS_EER, key: "M.N.B.US", freq: M, note: "BIS broad NEER của Mỹ; VERIFY key"}
+  gpr_country: {source: manual, file: data_gpr_export.xls, url: "https://www.matteoiacoviello.com/gpr.htm", freq: M}
+
+exposure:  # B · mức phơi nhiễm (năm)
+  st_ext_debt:       {source: wdi, series: DT.DOD.DSTC.CD, freq: A}
+  reserves_usd:      {source: wdi, series: FI.RES.TOTL.CD, freq: A}
+  net_fuel_imports:  {source: wdi, series: TM.VAL.FUEL.ZS.UN, freq: A, note: "cần kết hợp fuel exports TX.VAL.FUEL.ZS.UN để ra số ròng có dấu; VERIFY"}
+  chinn_ito_kaopen:  {source: manual, file: kaopen.xlsx, url: "https://web.pdx.edu/~ito/Chinn-Ito_website.htm", freq: A}
+
+vulnerability:  # V · dễ tổn thương
+  credit_growth:     {source: wdi, series: FS.AST.PRVT.GD.ZS, freq: A, transform: diff}
+  inflation:         {source: wdi, series: FP.CPI.TOTL.ZG, freq: A}
+  current_account:   {source: wdi, series: BN.CAB.XOKA.GD.ZS, freq: A}
+
+resilience:  # R · chống chịu
+  reserves_months_imports: {source: wdi, series: FI.RES.TOTL.MO, freq: A}
+
+label_inputs:  # tháng, dùng cho EMP
+  fx_rate:
+    fred_series: {THA: EXTHUS, KOR: EXKOUS, MYS: EXMAUS, IND: EXINUS, BRA: EXBZUS, MEX: EXMXUS, ZAF: EXSFUS}
+    imf_fallback: [IDN, PHL, ARG, TUR, CHL]  # không có trên FRED H.10 → IMF; VERIFY
+  reserves_monthly: {source: imf, note: "IMF data portal (IFS cũ đã chuyển); VERIFY mã chuỗi"}
+
+reference:
+  laeven_valencia: {source: manual, url: "https://ideas.repec.org/p/imf/imfwpa/2026-094.html", note: "chỉ dùng đối chiếu nhãn"}

@@ -1,0 +1,99 @@
+# CRISIS ATLAS: các tham số chốt từ đề xuất.
+# Đổi tham số ở đây, không viết cứng trong code.
+# Các mục ghi "CHỐT SAU TUẦN 1" chỉ được sửa sau khi kiểm tra độ phủ dữ liệu (cổng 1).
+
+period:
+  start: "1995-01"          # CHỐT SAU TUẦN 1 (phương án dự phòng: 2000-01)
+  end: "2024-12"
+  calibration_end: "2005-12" # chuẩn hóa + PCA cho Blind Replay fit đến đây rồi đóng băng
+  replay_start: "2006-01"    # Blind Replay chỉ phát lại từ tháng này
+
+# Danh sách nước: CHỐT SAU TUẦN 1
+countries:
+  THA: {name_vi: "Thái Lan",     name_en: "Thailand"}
+  IDN: {name_vi: "Indonesia",    name_en: "Indonesia"}
+  KOR: {name_vi: "Hàn Quốc",     name_en: "Korea"}
+  MYS: {name_vi: "Malaysia",     name_en: "Malaysia"}
+  PHL: {name_vi: "Philippines",  name_en: "Philippines"}
+  IND: {name_vi: "Ấn Độ",        name_en: "India"}
+  BRA: {name_vi: "Brazil",       name_en: "Brazil"}
+  MEX: {name_vi: "Mexico",       name_en: "Mexico"}
+  ARG: {name_vi: "Argentina",    name_en: "Argentina"}
+  TUR: {name_vi: "Thổ Nhĩ Kỳ",   name_en: "Turkey"}
+  ZAF: {name_vi: "Nam Phi",      name_en: "South Africa"}
+  CHL: {name_vi: "Chile",        name_en: "Chile"}
+illustrative_cases:
+  VNM: {name_vi: "Việt Nam", name_en: "Vietnam", note: "chỉ minh họa nếu thiếu dự trữ theo tháng"}
+
+# Nhãn: chỉ số áp lực ngoại hối (EMP)
+labels:
+  emp:
+    sigma_source: calibration  # σ_e, σ_r tính trên giai đoạn hiệu chỉnh
+    threshold_main: 3.0        # kịch bản chính, định nghĩa từ đầu, không đổi
+    threshold_sensitivity: 2.0 # chỉ dùng cho phân tích độ nhạy
+    merge_gap_months: 6        # các tháng vượt ngưỡng cách nhau < 6 tháng gộp thành một đợt
+    post_crisis_exclusion_months: 6  # tháng khủng hoảng + 6 tháng sau không tính là "bình thường"
+  pre_crisis_horizon_months: 12      # h trong Neighborhood Lift và câu hỏi user study
+
+# Các làn sóng khủng hoảng (dùng cho module 4 và quy tắc loại láng giềng)
+waves:
+  "1997": {start: "1997-01", end: "1998-12"}
+  "2008": {start: "2008-01", end: "2009-06"}
+  "2013": {start: "2013-04", end: "2014-03"}
+  "2018": {start: "2018-01", end: "2018-12"}
+  "2020": {start: "2020-02", end: "2020-06"}
+  "2022": {start: "2022-01", end: "2022-12"}
+
+event_window:
+  before: -24
+  after: 12
+
+# Ma trận kênh truyền dẫn: mỗi lực toàn cầu chỉ nhân với một biến phơi nhiễm.
+# Biến phơi nhiễm lấy giá trị đã công bố ở kỳ trước (t-1).
+transmission_channels:
+  fed_rate:
+    force: d_fed_funds
+    exposure: st_ext_debt_to_reserves
+    mechanism: "Fed tăng lãi suất thì chi phí tái cấp vốn bằng USD tăng"
+  usd_strength:
+    force: dlog_usd_neer
+    exposure: st_ext_debt_to_reserves
+    mechanism: "USD mạnh lên làm khoản nợ ngoại tệ nặng hơn khi quy đổi"
+  risk_aversion:
+    force: vix
+    exposure: chinn_ito_kaopen
+    mechanism: "Khi nhà đầu tư sợ rủi ro, vốn rút nhanh nhất khỏi nước mở cửa vốn"
+  oil:
+    force: dlog_brent
+    exposure: net_fuel_imports_signed
+    mechanism: "Nước nhập khẩu thâm hụt thêm; nước xuất khẩu tự nhận dấu ngược lại"
+  geopolitics:
+    force: gpr_country
+    exposure: null  # không nhân, dùng thẳng GPR riêng từng nước
+    mechanism: "Rủi ro địa chính trị riêng của từng nước"
+
+# Neighborhood Lift
+lift:
+  k_values: [10, 20, 30, 50]
+  k_default: 20
+  min_neighbors: 10
+  exclude_same_country_months: 12
+  exclude_same_wave: true
+  space: original_features   # không tính trên bản chiếu 2D
+
+# Ablation: không gian đặc trưng
+ablation_spaces:
+  B: [V, R]          # nội tại
+  C: [effective_forces]
+  D: [effective_forces, V, R]
+  G_only: [G]        # báo cáo riêng, không so ngang
+
+# Hai chế độ
+modes:
+  historical_atlas: {fit_on: full_history}
+  blind_replay: {fit_on: calibration, frozen: true}
+
+anti_leakage:
+  annual_vars_available_from: publication_month  # không nội suy ngược
+  annual_publication_lag_months: 12              # CHỐT SAU TUẦN 1 theo từng nguồn
+  sensitivity_drop_fx_and_reserves: true
