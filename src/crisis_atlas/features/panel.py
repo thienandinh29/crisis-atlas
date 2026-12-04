@@ -194,3 +194,30 @@ def _st_debt_source(tbl: pd.DataFrame, country: str, months: pd.DatetimeIndex, l
     s = pd.Series(g["src"].to_numpy(), index=avail).sort_index()
     s = s[~s.index.duplicated(keep="last")]
     return s.reindex(s.index.union(months)).ffill().reindex(months)
+
+
+# ---------------------------------------------------------------- phổ lực toàn cầu (module 1)
+
+SPECTRUM_FORCES = {  # cột -> (nhãn hiển thị, cột nguồn)
+    "fed": ("Lãi suất Fed (Δ tháng, điểm %)", "d_fed_funds"),
+    "usd": ("Sức mạnh USD (Δlog NEER)", "dlog_usd_neer"),
+    "vix": ("VIX (mức)", "vix"),
+    "oil": ("Giá dầu Brent (Δlog)", "dlog_brent"),
+    "gpr": ("Rủi ro địa chính trị (GPR toàn cầu)", "gpr_global"),
+}
+
+
+def force_spectrum() -> pd.DataFrame:
+    """5 lực toàn cầu theo tháng: giá trị thô `raw_*` và z-score `z_*` (chuẩn hóa trên toàn lịch sử, chế độ Historical)."""
+    cfg = settings()
+    months = pd.date_range(cfg["period"]["start"] + "-01", cfg["period"]["end"] + "-01", freq="MS")
+    g = global_forces()
+    x = pd.read_excel(EXTERNAL_DIR / "data_gpr_export.xls")
+    x["month"] = pd.to_datetime(x["month"]).dt.to_period("M").dt.to_timestamp()
+    g["gpr_global"] = x.set_index("month")["GPR"]
+    out = pd.DataFrame(index=months)
+    for key, (_, col) in SPECTRUM_FORCES.items():
+        raw = g[col].reindex(months)
+        out[f"raw_{key}"] = raw
+        out[f"z_{key}"] = (raw - raw.mean()) / raw.std()
+    return out.rename_axis("date").reset_index()

@@ -2,15 +2,16 @@
 
 import streamlit as st
 
-from crisis_atlas.config import countries, settings
+from crisis_atlas.config import settings
+from crisis_atlas.viz import ui
 
 st.set_page_config(page_title="CRISIS ATLAS", layout="wide")
 st.title("CRISIS ATLAS")
 st.caption("Hình học của khủng hoảng: ngoại lực và hành trình của các nền kinh tế trước khi sụp đổ")
 
 s = settings()
+ui.sidebar_controls()
 mode = st.sidebar.radio("Chế độ", ["Historical Atlas", "Blind Replay"])
-st.sidebar.selectbox("Quốc gia", countries(), key="country")
 
 st.markdown(
     f"""
@@ -20,6 +21,14 @@ st.markdown(
 - Hiệu chỉnh (Blind Replay đóng băng): đến {s['period']['calibration_end']}
 - Chế độ đang chọn: **{mode}**
 
-Các module ở thanh bên trái. Dữ liệu chưa được tải: đây là khung app.
+| Module | Trạng thái |
+| --- | --- |
+| 1 · Global Force Spectrum | có dữ liệu |
+| 2 · Exposure Matrix | có dữ liệu |
+| 3 · Economic State Space | chưa dựng (dữ liệu PCA và Lift đã tính) |
+| 4 · Crisis Fingerprint | chưa dựng |
+| 5 · Blind Replay | chưa dựng |
+
+Khoảng thời gian và quốc gia chọn ở thanh bên được dùng chung giữa các module.
 """
 )

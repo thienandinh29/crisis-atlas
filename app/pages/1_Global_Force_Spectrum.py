@@ -1,6 +1,51 @@
+"""Module 1 · Global Force Spectrum: ngoại lực tích tụ khi nào?"""
+
+import pandas as pd
 import streamlit as st
 
+from crisis_atlas.config import settings
+from crisis_atlas.features.panel import SPECTRUM_FORCES
+from crisis_atlas.viz import data, figures, ui
+
+st.set_page_config(page_title="Global Force Spectrum", layout="wide")
+
+
+@st.cache_data
+def _load():
+    spec = data.load_spectrum()
+    eps = data.load_episodes(3.0)
+    return spec, eps, data.onset_counts(eps, pd.DatetimeIndex(spec["date"]))
+
+
+spec, episodes, onsets = _load()
 st.header("1 · Global Force Spectrum")
-st.info("Câu hỏi: Ngoại lực tích tụ khi nào?")
-st.caption("Encoding: Heatmap 5 lực × 360 tháng, màu phân kỳ theo z-score; dải dọc cho các làn sóng.")
-st.warning("Chưa có dữ liệu. Module sẽ được dựng sau tuần 1.")
+st.caption("Ngoại lực tích tụ khi nào? Mỗi hàng là một lực toàn cầu, mỗi cột là một tháng; đỏ = áp lực cao hơn bình thường, "
+           "xanh = thấp hơn (z-score trên toàn lịch sử, cắt ở ±3). Viền chấm là các làn sóng khủng hoảng; "
+           "thanh dưới là số nước (trong 12 nước) có khởi phát khủng hoảng 3σ ở tháng đó.")
+
+fig = figures.force_spectrum_fig(spec, onsets, ui.get_time_range())
+event = st.plotly_chart(fig, key="m1_chart", on_select="rerun", selection_mode=("box",), width="stretch")
+if ui.apply_selection(event, "m1"):
+    st.rerun()
+ui.sidebar_controls()  # sau apply_selection để lựa chọn trên biểu đồ cập nhật được thanh trượt
+
+a, b = ui.get_time_range()
+sel = spec[(spec.date >= a) & (spec.date <= b)]
+n_on = int(((episodes.onset >= a) & (episodes.onset <= b)).sum())
+st.subheader(f"Khoảng đang chọn: {a:%Y-%m} → {b:%Y-%m}")
+left, right = st.columns([3, 2])
+with left:
+    tbl = pd.DataFrame({"Lực": [SPECTRUM_FORCES[k][0] for k in SPECTRUM_FORCES],
+                        "z trung bình": [round(sel[f"z_{k}"].mean(), 2) for k in SPECTRUM_FORCES],
+                        "z lớn nhất": [round(sel[f"z_{k}"].max(), 2) for k in SPECTRUM_FORCES]})
+    st.dataframe(tbl, hide_index=True, width="stretch")
+with right:
+    st.metric("Số đợt khởi phát khủng hoảng (3σ) trong khoảng", n_on)
+    st.caption("Kéo một hộp ngang trên heatmap để chọn khoảng thời gian; Module 2 sẽ tô sáng đúng khoảng này.")
+
+with st.expander("Cách đọc và giới hạn"):
+    st.markdown(
+        "- Z-score tính trên toàn lịch sử 1995–2024 (chế độ Historical Atlas), nên chỉ dùng để phân tích hồi cứu.\n"
+        "- Lãi suất Fed, USD và dầu được vẽ ở dạng **thay đổi theo tháng** (nhiễu hơn mức); VIX và GPR vẽ ở dạng mức.\n"
+        "- Dầu có thể là áp lực với nước nhập khẩu nhưng là lợi với nước xuất khẩu: xem Module 2 để thấy dấu theo từng nước.\n"
+        f"- Làn sóng theo cấu hình: {', '.join(settings()['waves'])}. Một phần đáng kể các đợt khởi phát nằm ngoài các làn sóng này.")

@@ -8,8 +8,8 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | --- | --- | --- |
 | 0 | Workspace, environment, config, Word templates | done |
 | 1 | Download data, coverage check, **Gate 1** (enough monthly data? yes) | done |
-| 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | built; waiting on the L&V manual download |
-| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | not started |
+| 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
+| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); pages not yet seen rendered |
 | 4 | Modules 3, 4, 5, linking; recruit user-study participants | not started |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | not started |
 | 6 | Report, slides, 2-minute video, defense rehearsal | not started |
@@ -22,6 +22,23 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [ ] Laeven–Valencia cross-check: **blocked** (IMF site refuses scripts). Stop-gap done: 18/24 known events matched at 3σ, 20/24 at 2σ
 - [x] Tests for leakage rules, labels, merge rule (19 pass)
 - [x] Reports: panel quality, list of episodes (`reports/`)
+
+## Week 3 steps
+
+- [x] Config: feature groups, spaces B/C/D/G, transforms, equal group weights, Lift rules
+- [x] PCA in two modes (historical full fit; blind fit to 2005, frozen)
+- [x] Neighborhood Lift in the original space (historical and blind; strict-window variant)
+- [x] Ablation B/C/D (+G separately, +no-FX sensitivity) with paired cluster bootstrap
+- [x] Module 1 (Global Force Spectrum) and module 2 (Exposure Matrix) with shared time range and country
+- [x] Tests (36 pass), headless page runs
+- [ ] Look at modules 1 and 2 rendered in a browser and test box/click selection (the pane was hidden)
+
+## Gate 2 assessment
+
+- **Episodes:** 32 at 3σ (20 from 2006) against the ~15 warning level: pass.
+- **Does the map separate phases?** Weakly. 2D PCA keeps 33–35% of variance (trustworthiness 0.78–0.79). Pre-crisis months overlap normal months; crisis/post months sit toward the edges. Lift AUC is 0.52–0.64. Per the proposal's fallback, higher components and Lift in the original space were checked: they add little.
+- **D vs B:** D beats B in every variant, but all bootstrap intervals include 0 and C ≥ D. Report as an initial, uncertain signal; do not claim more.
+- Proposal says to keep going rather than conclude from the 2D map, so weeks 4+ continue; the finding goes into the report as is.
 
 ## Decisions made (and where)
 
@@ -36,10 +53,19 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | Episodes before 1995 kept only as phase context (BRA, MEX, TUR 1994) | MEX 12/1994 crisis months fall in Jan–Mar 1995 | `labels/emp.py` |
 | `y12` is NaN for the last 12 months | the future window is not observed | `labels/emp.py` |
 | Stop-gap check uses a hand-written list of 24 known events | L&V not downloadable; list fixed before seeing results | `config/known_episodes.yaml` |
+| Transforms before z-score (asinh inflation/GPR, log1p FX/reserves changes), clip ±5 | inflation reaches 2076%; heavy tails would dominate PCA and distances | `config/settings.yaml` |
+| Equal weight per group (C, V, R); each group's columns scaled by 1/sqrt(n) | "each group weighted equally" in the ablation | `analysis/spaces.py` |
+| Space G = 4 common global forces (GPR left in C) | G must be identical across countries in a month | `config/settings.yaml` |
+| Lift pool = normal + pre months with known outcome; crisis/post excluded | those months are not "normal" | `config/settings.yaml` |
+| Blind Lift uses only neighbors with month_j + 12 <= month_x, π likewise | outcome of j must be known at x | `analysis/lift.py` |
+| Ablation metric = Lift at pre months minus Lift at normal months (+ descriptive AUC), mean over k | mean Lift over all rows is about 1 by construction | `analysis/ablation.py` |
+| Time range = two sliders (from, to) + chart box-select, shared across pages | a single select_slider cannot hold a range | `viz/ui.py` |
 
 ## Open questions
 
 - Short-term debt proxy is weak in ARG, THA, ZAF: run the Fed and USD channels with and without it in the ablation.
 - **Laeven & Valencia file needs a manual download** (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
 - Per-country calibration makes thresholds very different across countries (IND low, IDN high). Alternative to try as a sensitivity: pooled σ. Not changed, because thresholds are meant to be fixed from the start.
+- **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
+- Modules 1 and 2 are tested headlessly only; open them in a browser and try box/click selection.
 - 3σ episodes cluster in 1997 (6) and 2008 (7); 14 of 32 are outside any defined wave. Check whether the wave list in config should be extended (e.g. 1998–99 Russia/Brazil, 2001–02 Turkey/Argentina, 2015–16, 2021–23).

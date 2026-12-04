@@ -83,17 +83,47 @@ transmission_channels:
 lift:
   k_values: [10, 20, 30, 50]
   k_default: 20
-  min_neighbors: 10
-  exclude_same_country_months: 12
-  exclude_same_wave: true
+  min_neighbors: 10          # số láng giềng có nhãn tối thiểu thì mới hiển thị Lift
+  exclude_same_country_months: 12   # loại láng giềng cùng nước trong ±12 tháng
+  exclude_same_wave: true    # loại láng giềng cùng làn sóng (theo `waves`); tháng ngoài mọi làn sóng không bị loại thêm
+  strict_window_months: 6    # biến thể nghiêm hơn cho độ nhạy: loại mọi láng giềng của MỌI nước trong ±6 tháng
+  pool_phases: [normal, pre] # tháng khủng hoảng và 6 tháng sau không được dùng làm láng giềng "bình thường"
   space: original_features   # không tính trên bản chiếu 2D
+  # Blind Replay: láng giềng j chỉ hợp lệ khi date_j + h <= date_x (kết quả của j đã biết ở thời điểm x),
+  # tỷ lệ nền π cũng chỉ tính trên các j đó.
 
-# Ablation: không gian đặc trưng
-ablation_spaces:
-  B: [V, R]          # nội tại
-  C: [effective_forces]
-  D: [effective_forces, V, R]
-  G_only: [G]        # báo cáo riêng, không so ngang
+# Không gian đặc trưng (tuần 3). Mỗi đặc trưng được biến đổi, chuẩn hóa z-score rồi cắt ở ±zscore_clip.
+# Mỗi NHÓM đóng góp trọng số bằng nhau (mỗi cột nhân 1/sqrt(số cột trong nhóm)).
+features:
+  groups:
+    G: [d_fed_funds, dlog_usd_neer, vix, dlog_brent]     # lực toàn cầu thô, mọi nước cùng tháng giống hệt nhau
+    V: [credit_growth, inflation, current_account]       # dễ tổn thương
+    R: [reserves_months_imports, reserves_chg_12m_lag1, fx_chg_12m_lag1]  # chống chịu; hai cột sau là giá trị tháng trước
+    R_nofx: [reserves_months_imports]                    # độ nhạy: bỏ biến tỷ giá và dự trữ theo tháng
+    C: [E_fed_rate, E_usd_strength, E_risk_aversion, E_oil, E_geopolitics]  # ngoại lực hiệu dụng
+  spaces:                # tên: danh sách nhóm
+    B: [V, R]            # nội tại
+    C: [C]               # ngoại lực hiệu dụng
+    D: [C, V, R]         # kết hợp
+    G: [G]               # báo cáo riêng, không so ngang với B, C, D
+    B_nofx: [V, R_nofx]  # độ nhạy
+    D_nofx: [C, V, R_nofx]
+  main_space: D          # không gian dùng cho bản đồ (module 3)
+  # Biến đổi trước khi chuẩn hóa, để vài giá trị cực đoan (lạm phát 2000%) không chi phối khoảng cách.
+  transforms:
+    inflation: {asinh_scale: 10}        # asinh(x/10): gần tuyến tính ở vùng thấp, nén đuôi dày, giữ dấu
+    gpr_country: {asinh_scale: 0.1}
+    reserves_chg_12m_lag1: {log1p: true}   # log(1 + tăng trưởng) = log tỷ lệ
+    fx_chg_12m_lag1: {log1p: true}
+  zscore_clip: 5.0       # sau chuẩn hóa, cắt giá trị ở ±5
+  pca_components: 6      # số thành phần lưu lại; bản đồ dùng PC1, PC2
+  scaling: pooled        # chuẩn hóa chung cho mọi nước; có thêm bản per_country để so sánh
+
+# Ablation: so Lift trung bình của B, C, D (G báo cáo riêng). Tháng "bình thường" và "tiền khủng hoảng" lấy theo pha.
+ablation:
+  spaces: [B, C, D]
+  report_separately: [G]
+  sensitivity_spaces: [B_nofx, D_nofx]
 
 # Hai chế độ
 modes:

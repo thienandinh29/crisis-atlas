@@ -24,6 +24,7 @@ Thêm UMAP (tùy chọn): `uv sync --extra umap`.
 | Kiểm tra độ phủ (cổng 1) | `uv run python scripts/check_coverage.py` |
 | Dựng bảng quốc gia–tháng và nhãn EMP | `uv run python scripts/build_panel.py` |
 | Kiểm tra nhãn với các đợt nổi tiếng | `uv run python scripts/check_labels.py` |
+| PCA, Neighborhood Lift, ablation (thêm `--quick` để bỏ ablation) | `uv run python scripts/build_analysis.py` |
 | Chạy app | `uv run streamlit run app/Home.py` |
 | Chạy test | `uv run pytest` |
 | Lint | `uv run ruff check .` |
