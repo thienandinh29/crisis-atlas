@@ -9,7 +9,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | 0 | Workspace, environment, config, Word templates | done |
 | 1 | Download data, coverage check, **Gate 1** (enough monthly data? yes) | done |
 | 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
-| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); seen rendered 2026-12-05; VIX channel fixed and wave rule changed 2026-12-05; results not rebuilt yet |
+| 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); seen rendered 2026-12-05; VIX channel fixed and wave rule changed 2026-12-05 (see Gate 2) |
 | 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; modules 3 and 5 seen rendered 2026-12-05 (module 4 not yet) |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | baseline dashboard built and tested headlessly; deploy and study not started |
 | 6 | Report, slides, 2-minute video, defense rehearsal | not started |
@@ -63,6 +63,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - **Does the map separate phases?** Weakly. 2D PCA keeps 33–35% of variance (trustworthiness 0.78–0.79). Pre-crisis months overlap normal months; crisis/post months sit toward the edges. Lift AUC is 0.52–0.64. Per the proposal's fallback, higher components and Lift in the original space were checked: they add little.
 - **D vs B:** D beats B in every variant, but all bootstrap intervals include 0 and C ≥ D. Report as an initial, uncertain signal; do not claim more.
 - Proposal says to keep going rather than conclude from the 2D map, so weeks 4+ continue; the finding goes into the report as is.
+- **Update 2026-12-05 (ka_open + next-onset wave rule, main):** historical 3σ gaps are B −0.26, C +0.15, D +0.01; D − B +0.27 with cluster bootstrap [+0.03, +0.54] (episode) and [0.00, +0.55] (wave); C − B +0.41 [+0.07, +0.74]. D alone no longer separates pre from normal months, so the positive D − B comes from B getting worse, not from D. Blind: D − B +0.18, intervals include 0. Calendar rule (sensitivity) gives D − B +0.22, intervals touching 0. Report: the external-force space C is the only one with a gap clearly above B in historical mode; adding internal variables (D) does not help. Full tables in `reports/ablation.md`.
 
 ## Decisions made (and where)
 
@@ -98,7 +99,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 ## Open questions
 
 - Short-term debt proxy is weak in ARG, THA, ZAF: run the Fed and USD channels with and without it in the ablation.
-- **Laeven & Valencia file needs a manual download** (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
+- **Laeven & Valencia file needs a manual download** (still open 2026-12-05; `scripts/compare_laeven_valencia.py` and `reports/emp_episode_list.csv` are ready, the matching step is written once the file's layout is known) (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
 - Per-country calibration makes thresholds very different across countries (IND low, IDN high). Alternative to try as a sensitivity: pooled σ. Not changed, because thresholds are meant to be fixed from the start.
 - **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
 - Modules 1 to 5 are tested headlessly only; open them in a browser and try box/click selection, the map click, and the Module 3 to Module 5 button.
@@ -112,9 +113,9 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - Module 1 draws Fed, USD and oil as monthly changes, which look like a barcode; the proposal's "lực tích tụ" reads better with a 12-month change or level for display (the transmission matrix can keep monthly changes).
 - The proposal's before/after section (12 overlaid exchange-rate lines next to module 2) is not built yet.
 - Free-mode reveal says "EMP không vượt ngưỡng 3σ" whenever no new onset follows, which is wrong for 7 crisis-phase months 2006–2023 where EMP exceeds again within the same episode. Study cases are not affected.
-- Small: `config/sources.yaml` still says Chinn–Ito 2024 carries 2023 forward (moot with the 18-month lag); no `.python-version`, so uv may pick 3.12 while CLAUDE.md says 3.11; `.claude/launch.json` fixes port 8501, so a preview fails if another app holds it.
+- Small: `config/sources.yaml` said (fixed in the rule commit) Chinn–Ito 2024 carries 2023 forward (moot with the 18-month lag); no `.python-version`, so uv may pick 3.12 while CLAUDE.md says 3.11; `.claude/launch.json` fixes port 8501, so a preview fails if another app holds it.
 
-## Plan for the rebuild (2026-12-05, written before re-running)
+## Plan for the rebuild (2026-12-05, written before re-running) · steps 1–3 done, step 5 partly (L&V file missing), steps 4 and 6 pending
 
 1. `ka_open` for the VIX channel only. Interim run done with the OLD calendar rule (kept in the scratchpad for comparison): D − B at 3σ moved from +0.21 to +0.22 (historical) and from +0.22 to +0.17 (blind), all bootstrap intervals still include 0; study cases unchanged (labels do not depend on features).
 2. Wave rule `onset` becomes the main rule; `calendar` is a sensitivity. Ablation tables (B/C/D, 3σ and 2σ, historical and blind) and cluster bootstrap are reported for both rules.

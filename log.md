@@ -126,3 +126,17 @@ Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; ma
 
 - **VIX channel:** `features/panel.py::chinn_ito` now reads `ka_open` (0–1) instead of `kaopen` (−1.9..+2.3). No other channel changed. Test `test_chinn_ito_openness_is_zero_to_one` (openness in [0, 1], VIX pressure never negative).
 - **Same-wave rule:** `config/settings.yaml` `lift.wave_rule: onset`, `wave_rule_sensitivity: calendar`. `analysis/lift.py::wave_arrays` gives each row the wave of its next onset within 12 months when that onset lies in a wave, otherwise the calendar wave. Blind mode: the query row keeps the calendar wave (its own next onset is the future); neighbors use their onset wave (known because j + 12 <= t). Used by Lift (`state_space_*.csv`), the ablation, and the similar-periods table in Blind Replay. Tests: toy case where the onset rule drops 10 same-wave neighbors the calendar rule keeps; KOR 1996-12 gets wave 1997; blind query never uses its own onset wave.
+- **Ablation for both rules** (`reports/ablation.md`, `ablation_summary.csv`, `ablation_by_wave.csv`, `ablation_bootstrap.csv` all have a `rule` column). Lift gap = Lift at pre months − Lift at normal months, 3σ:
+
+  | mode | rule | B | C | D | D − B | C − B |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | historical | onset (main) | −0.26 | +0.15 | +0.01 | +0.27 | +0.41 |
+  | historical | calendar | −0.05 | +0.24 | +0.17 | +0.22 | +0.29 |
+  | blind | onset (main) | +0.16 | +0.26 | +0.34 | +0.18 | +0.10 |
+  | blind | calendar | +0.16 | +0.26 | +0.33 | +0.18 | +0.10 |
+
+  Cluster bootstrap 95% intervals (3σ): historical, onset: D − B [+0.03, +0.54] by episode, [0.00, +0.55] by wave; C − B [+0.07, +0.74] and [+0.09, +0.70]. Historical, calendar: D − B [−0.05, +0.50] and [−0.00, +0.48]. Blind, both rules: D − B [−0.08, +0.45] and about [−0.05, +0.49]; C − B includes 0.
+  **How to read it:** under the main rule, D on its own no longer separates pre from normal months (gap +0.01, AUC 0.54); D − B is positive mainly because B gets worse (−0.26), not because D gets better. The one interval clearly above 0 is C − B in historical mode. Blind numbers barely move between rules, as expected (neighbors there are already at least 12 months older than the query).
+- **Rebuilt:** `scripts/build_panel.py`, `scripts/build_analysis.py`, `scripts/select_cases.py`. Labels are unchanged (32 episodes at 3σ, 69 at 2σ). **Study cases unchanged** (`user_study/cases.csv` identical); only the Lift column in the git-ignored key changed. PCA: PC1+PC2 34.6% historical, 33.6% blind; trustworthiness 0.79 / 0.78.
+- **Episode list:** `reports/emp_episode_list.csv` (country, threshold, onset month, end month, `length_months`, months above the threshold, wave, before-window flag), both thresholds, 12 countries, 109 rows. `length_months` also added to `reports/emp_episodes.csv`.
+- **Laeven & Valencia: not compared.** The file is not on this machine (not in `data/external/`, not in Downloads) and the IMF site refuses scripts. `scripts/compare_laeven_valencia.py` is written: with no file it says so and exits; with a file it lists sheets and columns and only proceeds if it finds a currency-crisis column. The matching step is not written because the file's layout is unknown.
