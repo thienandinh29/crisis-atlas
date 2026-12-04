@@ -32,6 +32,8 @@ Thêm UMAP (tùy chọn): `uv sync --extra umap`.
 | Notebook | `uv run jupyter lab` |
 | Dựng lại các file Word khung | `uv run python scripts/make_docs.py` |
 
+Mini user study: giao diện A = trang 5 (Blind Replay), giao diện B = trang 6 (Baseline chuỗi thời gian); bật "Chế độ nghiên cứu" và nhập mã P1–P8.
+
 Nhật ký công việc: [log.md](log.md). Kế hoạch và quyết định: [plan.md](plan.md).
 
 ## Cấu trúc

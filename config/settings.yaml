@@ -154,3 +154,14 @@ user_study:
   exclude_waves: ["2008", "2020"]   # khủng hoảng toàn cầu mà người tham gia có thể biết kết quả
   exclude_famous: ["ARG 2018-08", "TUR 2018-08", "ARG 2023-12", "TUR 2021-11", "ARG 2019-08"]
   sets: {S1: [0, 2], S2: [1, 3]}   # chỉ số (theo thứ tự chọn) của ca thật và ca giả đưa vào từng bộ
+  # Sơ đồ đối trọng 2 × 2 (docs/03_User_study.docx), mỗi ô 2 người. A = CRISIS ATLAS (Blind Replay), B = baseline chuỗi thời gian.
+  # Mỗi phần: [giao diện, bộ tình huống]. Đảo cả thứ tự giao diện lẫn bộ ca để học dần và độ khó không lẫn vào kết quả.
+  design:
+    P1: [[A, S1], [B, S2]]
+    P2: [[A, S1], [B, S2]]
+    P3: [[A, S2], [B, S1]]
+    P4: [[A, S2], [B, S1]]
+    P5: [[B, S1], [A, S2]]
+    P6: [[B, S1], [A, S2]]
+    P7: [[B, S2], [A, S1]]
+    P8: [[B, S2], [A, S1]]

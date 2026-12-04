@@ -11,7 +11,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
 | 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); pages not yet seen rendered |
 | 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; not yet seen rendered |
-| 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | not started |
+| 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | baseline dashboard built and tested headlessly; deploy and study not started |
 | 6 | Report, slides, 2-minute video, defense rehearsal | not started |
 
 ## Week 2 steps
@@ -46,6 +46,17 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [ ] Build the baseline time-series dashboard (same variables, same future hiding) for the user study
 - [ ] Look at modules 3 to 5 rendered in a browser; try click selection and the open-in-replay button
 
+## Week 5 steps
+
+- [x] Baseline time-series dashboard (page 6): same variables, same window, same future hiding
+- [x] Shared case / answer / reveal / log code for both interfaces
+- [x] Participant code, 2 × 2 plan in config, only the planned set offered per interface; log has participant and interface
+- [x] Tests (76 pass)
+- [ ] Look at the baseline page and page 5 rendered in a browser (the pane was hidden)
+- [ ] Dry run of the whole protocol on one person (about 20 minutes), then fix wording
+- [ ] Script to summarize `user_study/responses/*.csv` (descriptive only: means, dot plots, quotes; no significance claims)
+- [ ] Deploy the app publicly (Gate 3) and make a 2-minute backup video
+
 ## Gate 2 assessment
 
 - **Episodes:** 32 at 3σ (20 from 2006) against the ~15 warning level: pass.
@@ -77,6 +88,9 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | Study false alarms chosen by recent stress (max EMP/threshold in last 12 months), not by Lift | picking by Lift biased the set against the new interface | `scripts/select_cases.py` |
 | Study cases: up to 2 per country (36 months apart); Argentina 2015-12 removed from the "famous" list | only 2 true cases existed with one per country | `config/settings.yaml` |
 | Study mode hides country, year, hover and legend; relative months on axes | participants must not identify the case | `viz/replay.py`, `viz/map.py` |
+| Baseline = 15 raw-variable line charts, same 60-month window and rows as ATLAS | "same variables, same period, same future-hiding rule; only presentation differs" | `analysis/baseline.py` |
+| One shared UI module for case, question, confidence, reveal, log | the two interfaces cannot differ in anything but the display | `viz/replay_ui.py` |
+| 2 × 2 design stored in config; the app offers only the planned set per interface | prevents the coordinator picking the wrong set | `config/settings.yaml`, `analysis/study.py` |
 
 ## Open questions
 
@@ -85,6 +99,8 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - Per-country calibration makes thresholds very different across countries (IND low, IDN high). Alternative to try as a sensitivity: pooled σ. Not changed, because thresholds are meant to be fixed from the start.
 - **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
 - Modules 1 to 5 are tested headlessly only; open them in a browser and try box/click selection, the map click, and the Module 3 to Module 5 button.
+- **Baseline fairness limit:** ATLAS's similar-periods table and Lift draw on other countries' histories; the baseline shows only the case country's own series plus global series. That is part of what is being compared, but a committee could call it unfair. A stronger baseline would let the viewer switch to other countries' series up to the locked month (anonymized). Not built; your call.
+- **Deploying:** `data/` is git-ignored, so a hosted copy needs either the processed files shipped with it or a build step; the raw download cannot run on a typical free host if it depends on the IMF and BIS endpoints. Decide where to host before building (Streamlit Community Cloud needs the repo on GitHub).
 - **User study:** the case file `user_study/cases.csv` lists country and month in plain text; hiding is only in the app. The baseline dashboard is not built. Paper forms (docs/03_User_study.docx) need the case codes C1 to C8 filled in; I did not touch the Word file to avoid overwriting your edits.
 - **Fingerprint:** at 3σ the 2013, 2018, 2020 and 2022 panels are 1 to 2 episodes. The proposal's "1997 builds slowly, 2020 collapses at once" is not visible in the effective-force pressure. Decide whether to present the fingerprint with 2σ, or show another metric as the headline.
 - 3σ episodes cluster in 1997 (6) and 2008 (7); 14 of 32 are outside any defined wave. Check whether the wave list in config should be extended (e.g. 1998–99 Russia/Brazil, 2001–02 Turkey/Argentina, 2015–16, 2021–23).

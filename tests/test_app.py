@@ -12,7 +12,8 @@ PAGE2 = str(ROOT / "app/pages/2_Exposure_Matrix.py")
 PAGE3 = str(ROOT / "app/pages/3_Economic_State_Space.py")
 PAGE4 = str(ROOT / "app/pages/4_Crisis_Fingerprint.py")
 PAGE5 = str(ROOT / "app/pages/5_Blind_Replay.py")
-PAGES = [str(ROOT / "app/Home.py"), PAGE1, PAGE2, PAGE3, PAGE4, PAGE5]
+PAGE6 = str(ROOT / "app/pages/6_Baseline_TimeSeries.py")
+PAGES = [str(ROOT / "app/Home.py"), PAGE1, PAGE2, PAGE3, PAGE4, PAGE5, PAGE6]
 
 
 @pytest.mark.parametrize("page", [p for p in PAGES if "Crisis_Fingerprint" not in p])  # trang 4 cố ý cảnh báo ở 3σ
@@ -76,9 +77,9 @@ def test_page5_answer_and_reveal_flow():
     at.run()
     assert not at.exception and not at.warning
     assert not any("2018-08" in str(m.value) for m in at.markdown)  # chưa lộ khởi phát
-    assert at.button(key="open_TUR|2018-02").disabled  # phải chọn Bất ổn/Ổn trước
-    at.radio(key="mark_TUR|2018-02").set_value("Ổn").run()
-    at.button(key="open_TUR|2018-02").click().run()
+    assert at.button(key="open_atlas|TUR|2018-02").disabled  # phải chọn Bất ổn/Ổn trước
+    at.radio(key="mark_atlas|TUR|2018-02").set_value("Ổn").run()
+    at.button(key="open_atlas|TUR|2018-02").click().run()
     assert not at.exception
     log = at.session_state["replay_log"]
     assert len(log) == 1 and log[0]["truth_unstable"] is True and log[0]["correct"] is False and log[0]["kind"] == "bỏ sót"
@@ -89,7 +90,7 @@ def test_page5_study_mode_hides_country_and_year():
     if not (ROOT / "user_study" / "cases.csv").exists():
         pytest.skip("chưa chạy scripts/select_cases.py")
     at = AppTest.from_file(PAGE5, default_timeout=300)
-    at.session_state["rp_study"] = True
+    at.session_state["study_mode"] = True
     at.run()
     assert not at.exception
     text = " ".join(str(x.value) for x in [*at.subheader, *at.markdown, *at.caption])
