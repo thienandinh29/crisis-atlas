@@ -148,3 +148,9 @@ Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; ma
 - **Verified:** 82 tests pass (6 new), ruff clean.
 - **Not verified:** pages 3 and 6 were not reopened after the changes (their page tests pass); the x-axis title in module 4 still crowds the bottom tick labels; nothing committed.
 - **Commits:** split into three (rule and VIX fix, ablation results, interface). The order is not proof that the rule was fixed before the results were seen: all three commits were made after the results existed. The record of the order of decisions is plan.md's section "Plan for the rebuild (written before re-running)", which was written before the rebuild but after the review's strict-variant numbers and an interim run with `ka_open` under the old calendar rule.
+
+## 2026-12-05 · Public repo and pull request
+
+- Created the public GitHub repo `thienandinh29/crisis-atlas` (the project had no remote), pushed `master` as the default branch and this branch, and opened PR #1 into `master`: https://github.com/thienandinh29/crisis-atlas/pull/1
+- Before pushing, scanned all history for keys, tokens, emails and phone numbers: none found (`.env.example` has an empty `FRED_API_KEY`); the Word files only carry the author `python-docx`. `data/` and `user_study/cases_key.csv` are git-ignored and were not pushed.
+- No CI workflow in the repo, so the PR has no checks; tests were run locally (82 pass).

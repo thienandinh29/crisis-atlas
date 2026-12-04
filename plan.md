@@ -127,3 +127,4 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 4. Module 1 on 12-month changes; reveal wording; new page 7 "Before / After".
 5. `reports/emp_episode_list.csv` (country, onset, length) and a Laeven & Valencia comparison script. **The L&V file is not on this machine** (not in `data/external/`, not in Downloads), so the comparison cannot run yet.
 6. `.python-version` (3.11), `config/sources.yaml`, `.claude/launch.json` port.
+- **Public repo and the user study:** `user_study/cases.csv` (country and month of the 8 study cases) and `reports/emp_episodes.csv` are now public, so anyone who finds the repo can work out the answers. If participants might see it, make the repo private until the study is done (`gh repo edit thienandinh29/crisis-atlas --visibility private --accept-visibility-change-consequences`) or move the case list out of git.
