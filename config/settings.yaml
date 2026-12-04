@@ -10,20 +10,20 @@ period:
 
 # Danh sách nước: CHỐT SAU TUẦN 1
 countries:
-  THA: {name_vi: "Thái Lan",     name_en: "Thailand"}
-  IDN: {name_vi: "Indonesia",    name_en: "Indonesia"}
-  KOR: {name_vi: "Hàn Quốc",     name_en: "Korea"}
-  MYS: {name_vi: "Malaysia",     name_en: "Malaysia"}
-  PHL: {name_vi: "Philippines",  name_en: "Philippines"}
-  IND: {name_vi: "Ấn Độ",        name_en: "India"}
-  BRA: {name_vi: "Brazil",       name_en: "Brazil"}
-  MEX: {name_vi: "Mexico",       name_en: "Mexico"}
-  ARG: {name_vi: "Argentina",    name_en: "Argentina"}
-  TUR: {name_vi: "Thổ Nhĩ Kỳ",   name_en: "Turkey"}
-  ZAF: {name_vi: "Nam Phi",      name_en: "South Africa"}
-  CHL: {name_vi: "Chile",        name_en: "Chile"}
+  THA: {iso2: "TH", name_vi: "Thái Lan",     name_en: "Thailand"}
+  IDN: {iso2: "ID", name_vi: "Indonesia",    name_en: "Indonesia"}
+  KOR: {iso2: "KR", name_vi: "Hàn Quốc",     name_en: "Korea"}
+  MYS: {iso2: "MY", name_vi: "Malaysia",     name_en: "Malaysia"}
+  PHL: {iso2: "PH", name_vi: "Philippines",  name_en: "Philippines"}
+  IND: {iso2: "IN", name_vi: "Ấn Độ",        name_en: "India"}
+  BRA: {iso2: "BR", name_vi: "Brazil",       name_en: "Brazil"}
+  MEX: {iso2: "MX", name_vi: "Mexico",       name_en: "Mexico"}
+  ARG: {iso2: "AR", name_vi: "Argentina",    name_en: "Argentina"}
+  TUR: {iso2: "TR", name_vi: "Thổ Nhĩ Kỳ",   name_en: "Turkey"}
+  ZAF: {iso2: "ZA", name_vi: "Nam Phi",      name_en: "South Africa"}
+  CHL: {iso2: "CL", name_vi: "Chile",        name_en: "Chile"}
 illustrative_cases:
-  VNM: {name_vi: "Việt Nam", name_en: "Vietnam", note: "chỉ minh họa nếu thiếu dự trữ theo tháng"}
+  VNM: {iso2: "VN", name_vi: "Việt Nam", name_en: "Vietnam", note: "chỉ minh họa nếu thiếu dự trữ theo tháng"}
 
 # Nhãn: chỉ số áp lực ngoại hối (EMP)
 labels:

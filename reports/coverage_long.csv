@@ -1,0 +1,265 @@
+﻿country,variable,label,freq,first,last,n_obs,n_expected,pct,max_gap
+ALL,fed_funds,Lãi suất Fed,M,1995-01,2024-12,360,360,100.0,0
+ALL,vix,VIX,M,1995-01,2024-12,360,360,100.0,0
+ALL,brent,Giá dầu Brent,M,1995-01,2024-12,360,360,100.0,0
+ALL,usd_neer,NEER USD (BIS),M,1995-01,2024-12,360,360,100.0,0
+THA,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+IDN,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+KOR,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+MYS,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+PHL,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+IND,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+BRA,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+MEX,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+ARG,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+TUR,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+ZAF,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+CHL,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+VNM,imf_fx_eop,Tỷ giá cuối kỳ (IMF),M,1995-01,2024-12,359,360,99.7,1
+THA,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+IDN,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+KOR,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+MYS,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+PHL,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+IND,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+BRA,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+MEX,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+ARG,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+TUR,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+ZAF,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+CHL,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+VNM,imf_fx_avg,Tỷ giá TB kỳ (IMF),M,1995-01,2024-12,360,360,100.0,0
+THA,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+IDN,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+KOR,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+MYS,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+PHL,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+IND,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+BRA,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+MEX,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+ARG,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+TUR,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+ZAF,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+CHL,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,360,360,100.0,0
+VNM,imf_reserves_usd,Dự trữ tháng (IMF),M,1995-01,2024-12,346,360,96.1,2
+THA,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+IDN,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+KOR,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+MYS,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+PHL,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+IND,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+BRA,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+MEX,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+ARG,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+TUR,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+ZAF,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+CHL,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+VNM,gpr_country,GPR nước,M,1995-01,2024-12,360,360,100.0,0
+THA,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,,,0,30,0.0,30
+MYS,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,,,0,30,0.0,30
+PHL,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,,,0,30,0.0,30
+VNM,wdi_st_debt_to_reserves,Nợ NH/dự trữ % (WDI),A,1995,2024,30,30,100.0,0
+THA,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,,,0,30,0.0,30
+MYS,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,,,0,30,0.0,30
+PHL,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,,,0,30,0.0,30
+VNM,wdi_st_ext_debt,Nợ NN ngắn hạn USD (WDI),A,1995,2024,30,30,100.0,0
+THA,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_reserves_usd_annual,Dự trữ năm USD (WDI),A,1995,2024,30,30,100.0,0
+THA,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_fuel_imports_pct,Nhiên liệu % NK (WDI),A,1997,2023,27,30,90.0,0
+THA,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_fuel_exports_pct,Nhiên liệu % XK (WDI),A,1997,2023,27,30,90.0,0
+THA,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_credit_private_gdp,Tín dụng tư/GDP (WDI),A,1995,2022,28,30,93.3,0
+THA,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,2007,2024,18,30,60.0,0
+IDN,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,2009,2024,16,30,53.3,0
+KOR,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1997,2024,28,30,93.3,0
+ARG,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,29,30,96.7,1
+TUR,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,2008,2024,17,30,56.7,0
+ZAF,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,2001,2024,24,30,80.0,0
+VNM,wdi_credit_private_gdp_alt,Tín dụng tư/GDP alt (WDI),A,1995,2022,28,30,93.3,0
+THA,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_inflation,Lạm phát (WDI),A,2018,2024,7,30,23.3,0
+TUR,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_inflation,Lạm phát (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_inflation,Lạm phát (WDI),A,1996,2024,29,30,96.7,0
+THA,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_inflation_deflator,Lạm phát deflator (WDI),A,1995,2024,30,30,100.0,0
+THA,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_current_account,CA/GDP (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_current_account,CA/GDP (WDI),A,1996,2024,29,30,96.7,0
+THA,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+IDN,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+KOR,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+MYS,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+PHL,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+IND,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+BRA,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+MEX,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+ARG,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+TUR,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+ZAF,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+CHL,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1995,2024,30,30,100.0,0
+VNM,wdi_reserves_months_imports,Dự trữ tháng NK (WDI),A,1996,2024,29,30,96.7,0
+THA,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+IDN,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+KOR,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+MYS,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+PHL,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+IND,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+BRA,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+MEX,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+ARG,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+TUR,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+ZAF,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+CHL,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1995,2024,30,30,100.0,0
+VNM,net_fuel_imports_gdp,NK ròng nhiên liệu/GDP (tính),A,1997,2023,27,30,90.0,0
+THA,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+IDN,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+KOR,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+MYS,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+PHL,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+IND,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+BRA,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+MEX,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+ARG,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+TUR,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+ZAF,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+CHL,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+VNM,bis_st_claims_usd,Yêu cầu NH ≤1 năm (BIS),Q,1995-06,2024-12,110,120,91.7,1
+THA,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+IDN,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+KOR,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+MYS,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+PHL,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+IND,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+BRA,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+MEX,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+ARG,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+TUR,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+ZAF,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+CHL,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+VNM,st_debt_final,"Nợ NH/dự trữ: dùng cuối (WDI, thiếu thì BIS)",A,1995,2024,30,30,100.0,0
+THA,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+IDN,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+KOR,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+MYS,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+PHL,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+IND,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+BRA,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+MEX,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+ARG,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+TUR,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+ZAF,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+CHL,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1995,2024,30,30,100.0,0
+VNM,inflation_final,Lạm phát: dùng cuối (CPI; ARG deflator),A,1996,2024,29,30,96.7,0
+THA,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+IDN,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+KOR,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+MYS,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+PHL,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+IND,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+BRA,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+MEX,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+ARG,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+TUR,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+ZAF,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+CHL,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0
+VNM,kaopen,Chinn–Ito (Excel),A,1995,2023,29,30,96.7,0

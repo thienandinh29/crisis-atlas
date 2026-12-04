@@ -1,32 +1,46 @@
-# Danh mục nguồn dữ liệu. Mã chuỗi ghi "VERIFY" cần kiểm tra lại ở tuần 1.
+# Danh mục nguồn dữ liệu (đã kiểm tra ở tuần 1).
 # Nguồn "manual" phải tải tay rồi đặt vào data/external/ (xem README).
 
 global:  # G · áp lực toàn cầu (tháng)
   fed_funds:   {source: fred, series: FEDFUNDS, freq: M}
   vix:         {source: fred, series: VIXCLS, freq: D, agg: mean}
   brent:       {source: fred, series: POILBREUSDM, freq: M}
-  usd_neer:    {source: bis, dataset: WS_EER, key: "M.N.B.US", freq: M, note: "BIS broad NEER của Mỹ; VERIFY key"}
-  gpr_country: {source: manual, file: data_gpr_export.xls, url: "https://www.matteoiacoviello.com/gpr.htm", freq: M}
+  usd_neer:    {source: bis, key: "M.N.B.US", freq: M, note: "NEER danh nghĩa rộng của Mỹ, BIS có từ 1994-01 (chuỗi cũ trên FRED mới là cái chỉ có từ 2006)"}
+  gpr_country: {source: external, file: data_gpr_export.xls, columns: "GPRC_<ISO3>", url: "https://www.matteoiacoviello.com/gpr.htm", freq: M}
 
 exposure:  # B · mức phơi nhiễm (năm)
-  st_ext_debt:       {source: wdi, series: DT.DOD.DSTC.CD, freq: A}
-  reserves_usd:      {source: wdi, series: FI.RES.TOTL.CD, freq: A}
-  net_fuel_imports:  {source: wdi, series: TM.VAL.FUEL.ZS.UN, freq: A, note: "cần kết hợp fuel exports TX.VAL.FUEL.ZS.UN để ra số ròng có dấu; VERIFY"}
-  chinn_ito_kaopen:  {source: manual, file: kaopen.xlsx, url: "https://web.pdx.edu/~ito/Chinn-Ito_website.htm", freq: A}
+  st_debt_to_reserves: {source: wdi, series: DT.DOD.DSTC.IR.ZS, freq: A, note: "nợ ngắn hạn/dự trữ (%) có sẵn trực tiếp; tính lại từ DT.DOD.DSTC.CD / FI.RES.TOTL.CD để so"}
+  st_ext_debt:         {source: wdi, series: DT.DOD.DSTC.CD, freq: A}
+  reserves_usd_annual: {source: wdi, series: FI.RES.TOTL.CD, freq: A}
+  fuel_imports_pct:    {source: wdi, series: TM.VAL.FUEL.ZS.UN, freq: A, note: "% nhập khẩu hàng hóa"}
+  fuel_exports_pct:    {source: wdi, series: TX.VAL.FUEL.ZS.UN, freq: A, note: "% xuất khẩu hàng hóa"}
+  merch_imports_usd:   {source: wdi, series: TM.VAL.MRCH.CD.WT, freq: A}
+  merch_exports_usd:   {source: wdi, series: TX.VAL.MRCH.CD.WT, freq: A}
+  gdp_usd:             {source: wdi, series: NY.GDP.MKTP.CD, freq: A, note: "nhập khẩu ròng nhiên liệu/GDP = (fuel_imp% × merch_imp − fuel_exp% × merch_exp) / GDP"}
+  chinn_ito_kaopen:    {source: external, file: kaopen_2023.xls, column: kaopen, url: "https://web.pdx.edu/~ito/Chinn-Ito_website.htm", freq: A, note: "bản mới nhất là 2023 (đã kiểm tra, không có 2024); 2024 giữ giá trị 2023"}
+  bis_st_claims_usd:   {source: bis, flow: WS_CBS_PUB, key: "Q.S.5A.4R.F.I.A.U.TO1.A.<iso2>", freq: Q, note: "triệu USD; thay nợ ngắn hạn WDI cho KOR, MYS, CHL và dùng đồng nhất cho đối chiếu"}
 
 vulnerability:  # V · dễ tổn thương
-  credit_growth:     {source: wdi, series: FS.AST.PRVT.GD.ZS, freq: A, transform: diff}
-  inflation:         {source: wdi, series: FP.CPI.TOTL.ZG, freq: A}
-  current_account:   {source: wdi, series: BN.CAB.XOKA.GD.ZS, freq: A}
+  credit_private_gdp:  {source: wdi, series: FD.AST.PRVT.GD.ZS, freq: A, note: "DÙNG CHUỖI NÀY (đủ 100% cho 12 nước, 1995–2024); tăng trưởng tín dụng = sai phân năm. Chuỗi FS.AST.PRVT.GD.ZS thiếu nhiều năm ở THA, IDN, TUR"}
+  credit_private_gdp_alt: {source: wdi, series: FS.AST.PRVT.GD.ZS, freq: A, note: "chỉ để đối chiếu, không dùng"}
+  inflation:           {source: wdi, series: FP.CPI.TOTL.ZG, freq: A}
+  inflation_deflator:  {source: wdi, series: NY.GDP.DEFL.KD.ZG, freq: A, note: "chỉ dùng thay CPI cho ARG (CPI chỉ có từ 2018 ở WDI, 2016-12 ở IMF)"}
+  current_account:     {source: wdi, series: BN.CAB.XOKA.GD.ZS, freq: A}
 
 resilience:  # R · chống chịu
   reserves_months_imports: {source: wdi, series: FI.RES.TOTL.MO, freq: A}
 
-label_inputs:  # tháng, dùng cho EMP
-  fx_rate:
-    fred_series: {THA: EXTHUS, KOR: EXKOUS, MYS: EXMAUS, IND: EXINUS, BRA: EXBZUS, MEX: EXMXUS, ZAF: EXSFUS}
-    imf_fallback: [IDN, PHL, ARG, TUR, CHL]  # không có trên FRED H.10 → IMF; VERIFY
-  reserves_monthly: {source: imf, note: "IMF data portal (IFS cũ đã chuyển); VERIFY mã chuỗi"}
+label_inputs:  # tháng, dùng cho EMP; cả 12 nước (+ VNM) lấy cùng một nguồn IMF cho đồng nhất
+  fx_eop:   {source: imf, flow: ER, key: "<ISO3>.XDC_USD.EOP_RT.M", note: "nội tệ/USD, cuối kỳ"}
+  fx_avg:   {source: imf, flow: ER, key: "<ISO3>.XDC_USD.PA_RT.M", note: "nội tệ/USD, trung bình kỳ"}
+  reserves_usd_monthly: {source: imf, flow: IL, key: "<ISO3>.RXF11_REVS.USD.M", note: "dự trữ không gồm vàng, USD"}
+  fx_fred_crosscheck: {source: fred, series: {THA: EXTHUS, KOR: EXKOUS, MYS: EXMAUS, IND: EXINUS, BRA: EXBZUS, MEX: EXMXUS, ZAF: EXSFUS}, note: "chỉ để đối chiếu IMF"}
+
+# Khoảng trống phát hiện ở tuần 1 và cách xử lý (xem reports/coverage_summary.md)
+known_gaps_resolved:
+  - {var: st_debt_to_reserves, countries: [KOR, MYS, CHL], issue: "WDI không có nợ NN ngắn hạn", fix: "dùng bis_st_claims_usd (yêu cầu ≤1 năm của ngân hàng báo cáo BIS) chia dự trữ IMF; hẹp hơn định nghĩa WDI; so với WDI ở các nước có cả hai (reports/bis_vs_wdi.csv)"}
+  - {var: inflation, countries: [ARG], issue: "không có CPI trước 2017 ở WDI, IMF, FRED", fix: "dùng inflation_deflator (chỉ số giảm phát GDP) cho ARG"}
+  - {var: chinn_ito_kaopen, countries: [all], issue: "bản mới nhất đến 2023", fix: "2024 giữ giá trị 2023, ghi rõ trong báo cáo"}
 
 reference:
-  laeven_valencia: {source: manual, url: "https://ideas.repec.org/p/imf/imfwpa/2026-094.html", note: "chỉ dùng đối chiếu nhãn"}
+  laeven_valencia: {source: manual, url: "https://ideas.repec.org/p/imf/imfwpa/2026-094.html", note: "chưa tải: chỉ dùng đối chiếu nhãn"}
