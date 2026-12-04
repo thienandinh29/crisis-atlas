@@ -5,7 +5,7 @@
 N_k(x): k láng giềng gần nhất của x trong KHÔNG GIAN GỐC (đã chuẩn hóa, nhân trọng số nhóm), không phải bản chiếu 2D.
 Loại khỏi tập láng giềng:
   - cùng nước trong ±exclude_same_country_months tháng (kể cả chính x);
-  - cùng làn sóng (nếu x nằm trong một làn sóng trong config);
+  - cùng làn sóng (quy tắc `lift.wave_rule`: làn sóng của đợt khởi phát kế tiếp là chính, làn sóng theo lịch là độ nhạy);
   - (biến thể nghiêm hơn) mọi nước trong ±strict_window_months tháng;
   - tháng ở pha khủng hoảng / hậu khủng hoảng (không dùng làm láng giềng "bình thường");
   - tháng chưa biết y (cửa sổ tương lai chưa quan sát hết).
@@ -38,18 +38,41 @@ class LiftContext:
 
     m: np.ndarray
     country: np.ndarray
-    wave: np.ndarray
+    wave_q: np.ndarray   # làn sóng của dòng truy vấn
+    wave_n: np.ndarray   # làn sóng của dòng khi đóng vai láng giềng
     in_pool: np.ndarray
     y0: np.ndarray
     h: int
     lc: dict
 
 
-def make_context(df: pd.DataFrame, y: np.ndarray, phase: np.ndarray) -> LiftContext:
+def wave_arrays(df: pd.DataFrame, episodes: pd.DataFrame | None, k: float, mode: str,
+                rule: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """(làn sóng dòng truy vấn, làn sóng dòng khi là láng giềng) theo quy tắc `rule` (mặc định: lift.wave_rule).
+
+    calendar: làn sóng theo lịch của tháng, cho cả hai.
+    onset:    nếu dòng có khởi phát kế tiếp trong 12 tháng và đợt đó nằm trong một làn sóng thì lấy làn sóng đó, không thì theo lịch.
+              Chế độ blind: dòng truy vấn chỉ dùng làn sóng theo lịch (khởi phát kế tiếp của nó là thông tin tương lai); láng giềng
+              dùng làn sóng theo khởi phát vì kết quả của j đã biết ở thời điểm t (j + 12 <= t).
+    """
+    rule = rule or settings()["lift"]["wave_rule"]
+    cal = df["wave"].astype(str).to_numpy()
+    if rule == "calendar":
+        return cal, cal
+    if rule != "onset":
+        raise ValueError(f"wave_rule không hợp lệ: {rule}")
+    nxt = next_onset(df, episodes, k)["wave"].astype(str).to_numpy()
+    event = np.where((nxt != "") & (nxt != "none"), nxt, cal)
+    return (event if mode == "historical" else cal), event
+
+
+def make_context(df: pd.DataFrame, y: np.ndarray, phase: np.ndarray,
+                 waves: tuple[np.ndarray, np.ndarray] | None = None) -> LiftContext:
     cfg = settings()
     lc = cfg["lift"]
+    wave_q, wave_n = waves if waves is not None else (df["wave"].to_numpy(),) * 2
     return LiftContext(
-        m=df["month_idx"].to_numpy(), country=pd.factorize(df["country"])[0], wave=df["wave"].to_numpy(),
+        m=df["month_idx"].to_numpy(), country=pd.factorize(df["country"])[0], wave_q=wave_q, wave_n=wave_n,
         in_pool=np.isin(phase, lc["pool_phases"]) & ~np.isnan(y), y0=np.nan_to_num(y),
         h=cfg["labels"]["pre_crisis_horizon_months"], lc=lc)
 
@@ -65,17 +88,21 @@ def candidates(ctx: LiftContext, i: int, mode: str, strict: bool = False) -> tup
         cand &= (ctx.m + ctx.h) <= ctx.m[i]
     pi = float(ctx.y0[cand].mean()) if cand.any() else np.nan
     cand &= ~((ctx.country == ctx.country[i]) & (np.abs(ctx.m - ctx.m[i]) <= lc["exclude_same_country_months"]))
-    if lc["exclude_same_wave"] and ctx.wave[i] != "none":
-        cand &= ctx.wave != ctx.wave[i]
+    if lc["exclude_same_wave"] and ctx.wave_q[i] != "none":
+        cand &= ctx.wave_n != ctx.wave_q[i]
     if strict:
         cand &= np.abs(ctx.m - ctx.m[i]) > lc["strict_window_months"]
     return cand, pi
 
 
 def neighbor_lift(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndarray, *, mode: str,
-                  query: np.ndarray, ks: list[int] | None = None, strict: bool = False) -> pd.DataFrame:
-    """Lift cho các dòng `query` (mảng chỉ số). Trả về DataFrame: lift_k{k}, pi, n_cand (theo thứ tự query)."""
-    ctx = make_context(df, y, phase)
+                  query: np.ndarray, ks: list[int] | None = None, strict: bool = False,
+                  waves: tuple[np.ndarray, np.ndarray] | None = None) -> pd.DataFrame:
+    """Lift cho các dòng `query` (mảng chỉ số). Trả về DataFrame: lift_k{k}, pi, n_cand (theo thứ tự query).
+
+    waves: kết quả của `wave_arrays`; không truyền thì dùng làn sóng theo lịch của `df`.
+    """
+    ctx = make_context(df, y, phase, waves)
     lc = ctx.lc
     ks = ks or lc["k_values"]
     d2 = sq_dist(X[query], X)
@@ -101,12 +128,12 @@ def neighbor_lift(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndar
 
 
 def analogs(X: np.ndarray, df: pd.DataFrame, y: np.ndarray, phase: np.ndarray, i: int, *, mode: str,
-            n: int = 5, strict: bool = False) -> pd.DataFrame:
+            n: int = 5, strict: bool = False, waves: tuple[np.ndarray, np.ndarray] | None = None) -> pd.DataFrame:
     """n giai đoạn lịch sử gần nhất với dòng i trong không gian gốc, chỉ từ các giai đoạn đã biết kết quả.
 
     Cùng quy tắc loại láng giềng như Lift. Cột: row (chỉ số dòng), distance, y (1 = có khởi phát trong 12 tháng sau).
     """
-    ctx = make_context(df, y, phase)
+    ctx = make_context(df, y, phase, waves)
     cand, _ = candidates(ctx, i, mode, strict)
     idx = np.flatnonzero(cand)
     if len(idx) == 0:

@@ -145,7 +145,9 @@ def build_labels(k: float) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
             span = emp.loc[e["onset"]:e["end"]]
             episode_rows.append({
                 "country": c, "k": k, "episode": n, "onset": e["onset"], "end": e["end"],
-                "n_exceed_months": e["n_exceed"], "peak_emp": span.max(), "peak_month": span.idxmax(),
+                "n_exceed_months": e["n_exceed"],
+                "length_months": (e["end"].year - e["onset"].year) * 12 + e["end"].month - e["onset"].month + 1,
+                "peak_emp": span.max(), "peak_month": span.idxmax(),
                 "pre_window": e["onset"] < pd.Timestamp(start + "-01"),
                 "in_calibration": e["onset"] <= pd.Timestamp(cal_end + "-01"),
                 "wave": _wave_of(e["onset"], cfg["waves"]),

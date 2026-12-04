@@ -21,8 +21,8 @@ import sys
 import numpy as np
 import pandas as pd
 
-from crisis_atlas.analysis.ablation import paired_bootstrap, run_ablation
-from crisis_atlas.analysis.lift import neighbor_lift, summarize_over_k
+from crisis_atlas.analysis.ablation import paired_bootstrap, rules, run_ablation
+from crisis_atlas.analysis.lift import neighbor_lift, summarize_over_k, wave_arrays
 from crisis_atlas.analysis.pca import phase_separation, run_pca, trust_2d
 from crisis_atlas.analysis.spaces import load_dataset
 from crisis_atlas.config import FIGURES_DIR, PROCESSED_DIR, ROOT, settings
@@ -31,7 +31,8 @@ from crisis_atlas.viz.colors import PHASE_COLORS, PHASE_LABELS_VI, PHASE_ORDER
 REPORTS = ROOT / "reports"
 
 
-def state_space(df: pd.DataFrame, mode: str, space: str, scaling: str | None = None, with_lift: bool = True):
+def state_space(df: pd.DataFrame, mode: str, space: str, scaling: str | None = None, with_lift: bool = True,
+                episodes: pd.DataFrame | None = None):
     run = run_pca(df, mode, space, scaling)
     out = run.coords.copy()
     out["phase_3s"], out["y12_3s"], out["wave"] = df["phase_3s"].to_numpy(), df["y12_3s"].to_numpy(), df["wave"].to_numpy()
@@ -41,7 +42,8 @@ def state_space(df: pd.DataFrame, mode: str, space: str, scaling: str | None = N
             query = np.flatnonzero((df.date >= pd.Timestamp(cfg["period"]["replay_start"] + "-01")).to_numpy())
         else:
             query = np.arange(len(df))
-        res = neighbor_lift(run.X, df, df.y12_3s.to_numpy(), df.phase_3s.to_numpy(), mode=mode, query=query)
+        waves = wave_arrays(df, episodes, 3.0, mode)  # quy tắc làn sóng chính (lift.wave_rule)
+        res = neighbor_lift(run.X, df, df.y12_3s.to_numpy(), df.phase_3s.to_numpy(), mode=mode, query=query, waves=waves)
         s = summarize_over_k(res)
         for c in ("lift", "lift_lo", "lift_hi"):
             out[c] = np.nan
@@ -96,7 +98,7 @@ def main() -> None:
              f"Blind: fit đến {cfg['period']['calibration_end']} rồi đóng băng.\n"]
     meta: dict = {"space": main_space}
     for mode in ("historical", "blind"):
-        run, out = state_space(df, mode, main_space)
+        run, out = state_space(df, mode, main_space, episodes=episodes)
         out.to_csv(PROCESSED_DIR / f"state_space_{mode}.csv", index=False)
         run.loadings.round(4).to_csv(REPORTS / f"pca_loadings_{mode}.csv", encoding="utf-8-sig")
         trust = trust_2d(run)
@@ -130,11 +132,12 @@ def main() -> None:
     by_wave.round(4).to_csv(REPORTS / "ablation_by_wave.csv", index=False)
 
     boots = []
-    for mode in ("historical", "blind"):
-        for label in ("3s", "2s"):
-            for cluster in ("ep_cluster", "wave_cluster"):
-                boots.append(paired_bootstrap(details, [("D", "B"), ("D", "C"), ("C", "B"), ("D_nofx", "B_nofx")],
-                                              mode, label, False, cluster))
+    for rule in rules():
+        for mode in ("historical", "blind"):
+            for label in ("3s", "2s"):
+                for cluster in ("ep_cluster", "wave_cluster"):
+                    boots.append(paired_bootstrap(details, [("D", "B"), ("D", "C"), ("C", "B"), ("D_nofx", "B_nofx")],
+                                                  mode, label, False, cluster, rule=rule))
     boot = pd.concat(boots, ignore_index=True)
     boot.round(4).to_csv(REPORTS / "ablation_bootstrap.csv", index=False)
     write_ablation_report(summ, by_wave, boot)
@@ -142,6 +145,10 @@ def main() -> None:
 
 
 def write_ablation_report(summ: pd.DataFrame, by_wave: pd.DataFrame, boot: pd.DataFrame) -> None:
+    main_rule, sens_rule = rules()
+    names = {main_rule: f"quy tắc chính: làn sóng của đợt khởi phát kế tiếp ({main_rule})",
+             sens_rule: f"độ nhạy: làn sóng theo lịch ({sens_rule})"}
+
     def fmt(g: pd.DataFrame) -> pd.DataFrame:
         t = g.assign(**{"Lift tại tháng pre (khoảng qua k)": g.apply(
             lambda r: f"{r.lift_pre:.2f} ({r.lift_pre_min:.2f}–{r.lift_pre_max:.2f})", axis=1)})
@@ -151,32 +158,51 @@ def write_ablation_report(summ: pd.DataFrame, by_wave: pd.DataFrame, boot: pd.Da
     out = ["# Ablation: không gian nào lộ ra cấu trúc khủng hoảng?\n",
            "B = nội tại (V, R); C = ngoại lực hiệu dụng; D = C + B; G = lực toàn cầu thô, báo cáo riêng. "
            "Lift tính trên không gian gốc, trung bình qua k = 10, 20, 30, 50; hiệu = Lift tháng pre − Lift tháng normal. "
-           "**Đây là số liệu mô tả trong mẫu, không phải dự báo.**\n"]
+           "**Đây là số liệu mô tả trong mẫu, không phải dự báo.**\n",
+           "Hai quy tắc loại láng giềng cùng làn sóng được báo cáo song song: "
+           f"**{main_rule}** (chính, chốt 2026-12-05) gán cho mỗi tháng làn sóng của đợt khởi phát kế tiếp (chế độ blind: tháng truy vấn dùng làn sóng theo lịch, "
+           f"vì khởi phát kế tiếp của nó là tương lai) và **{sens_rule}** (độ nhạy) chỉ dùng làn sóng theo lịch của tháng.\n"]
+
+    # bảng tóm tắt hai quy tắc cạnh nhau (3σ, hiệu pre − normal, không gian B/C/D)
+    cmp_rows = []
     for mode in ("historical", "blind"):
-        for label, name in (("3s", "3σ (chính)"), ("2s", "2σ (độ nhạy)")):
-            g = summ[(summ["mode"] == mode) & (summ.label == label) & (~summ.strict) & summ.space.isin(["B", "C", "D", "G"])]
-            out += [f"## {mode} · {name}\n", fmt(g).to_markdown(index=False), ""]
-    g = summ[(summ["mode"] == "historical") & (summ.label == "3s") & (summ.strict) & summ.space.isin(["B", "C", "D", "G"])]
-    out += ["## historical · 3σ · biến thể nghiêm (loại mọi nước trong ±6 tháng)\n", fmt(g).to_markdown(index=False),
-            "Ở chế độ blind biến thể này trùng với bản thường vì láng giềng đã phải cách ít nhất 12 tháng.\n"]
-    for mode in ("historical", "blind"):
-        g = summ[(summ["mode"] == mode) & (summ.label == "3s") & (~summ.strict) & summ.space.isin(["B_nofx", "D_nofx", "B", "D"])]
-        out += [f"## Độ nhạy: bỏ tỷ giá và dự trữ theo tháng khỏi nhóm R · {mode} · 3σ\n", fmt(g).to_markdown(index=False), ""]
-    w = by_wave[(by_wave.label == "3s") & (~by_wave.strict) & by_wave.space.isin(["B", "C", "D"])].copy()
-    w["hiệu"] = w.lift_pre - w.lift_normal
-    for mode in ("historical", "blind"):
-        pv = w[w["mode"] == mode].pivot(index="wave", columns="space", values="hiệu").round(2)
-        n = w[(w["mode"] == mode) & (w.space == "D")].set_index("wave")["n_pre"]
-        pv["n_pre (tháng)"] = n
-        pv["D > B?"] = np.where(pv["D"] > pv["B"], "có", "không")
-        out += [f"## Theo làn sóng của đợt kế tiếp · hiệu (pre − normal) · {mode} · 3σ\n", pv.to_markdown(), "",
-                f"D hơn B ở {int((pv['D'] > pv['B']).sum())}/{len(pv)} làn sóng; D hơn C ở {int((pv['D'] > pv['C']).sum())}/{len(pv)}.\n"]
-    b = boot[boot.label == "3s"].copy()
-    b["khoảng 95%"] = b.apply(lambda r: f"[{r.ci_lo:.2f}, {r.ci_hi:.2f}]", axis=1)
-    out += ["## Bootstrap theo cụm, ghép đôi giữa hai không gian (3σ)\n",
-            "Cụm theo đợt coi các nước cùng làn sóng là độc lập nên khoảng quá hẹp (lạc quan). "
-            "Cụm theo làn sóng thận trọng hơn nhưng có ít cụm. Khoảng chứa 0 nghĩa là chưa thấy khác biệt đáng tin.\n",
-            b[["mode", "cluster", "pair", "diff_point", "khoảng 95%", "share_positive", "n_clusters_pre"]].round(3).to_markdown(index=False), ""]
+        for rule in (main_rule, sens_rule):
+            g = summ[(summ["mode"] == mode) & (summ.label == "3s") & (~summ.strict) & (summ.rule == rule)].set_index("space")
+            cmp_rows.append({"chế độ": mode, "quy tắc": rule, **{f"{sp}": round(g.loc[sp, "diff"], 3) for sp in ("B", "C", "D")},
+                             "D − B": round(g.loc["D", "diff"] - g.loc["B", "diff"], 3),
+                             "C − B": round(g.loc["C", "diff"] - g.loc["B", "diff"], 3)})
+    out += ["## Tóm tắt: hiệu (Lift pre − Lift normal), 3σ, theo hai quy tắc\n", pd.DataFrame(cmp_rows).to_markdown(index=False), ""]
+
+    for rule in (main_rule, sens_rule):
+        out += [f"# Bảng B/C/D · {names[rule]}\n"]
+        for mode in ("historical", "blind"):
+            for label, name in (("3s", "3σ (chính)"), ("2s", "2σ (độ nhạy)")):
+                g = summ[(summ["mode"] == mode) & (summ.label == label) & (~summ.strict) & (summ.rule == rule)
+                         & summ.space.isin(["B", "C", "D", "G"])]
+                out += [f"## {mode} · {name} · {rule}\n", fmt(g).to_markdown(index=False), ""]
+        g = summ[(summ["mode"] == "historical") & (summ.label == "3s") & (summ.strict) & (summ.rule == rule)
+                 & summ.space.isin(["B", "C", "D", "G"])]
+        out += [f"## historical · 3σ · biến thể nghiêm (loại mọi nước trong ±6 tháng) · {rule}\n", fmt(g).to_markdown(index=False),
+                "Ở chế độ blind biến thể này trùng với bản thường vì láng giềng đã phải cách ít nhất 12 tháng.\n"]
+        for mode in ("historical", "blind"):
+            g = summ[(summ["mode"] == mode) & (summ.label == "3s") & (~summ.strict) & (summ.rule == rule)
+                     & summ.space.isin(["B_nofx", "D_nofx", "B", "D"])]
+            out += [f"## Độ nhạy: bỏ tỷ giá và dự trữ theo tháng khỏi nhóm R · {mode} · 3σ · {rule}\n", fmt(g).to_markdown(index=False), ""]
+        w = by_wave[(by_wave.label == "3s") & (~by_wave.strict) & (by_wave.rule == rule) & by_wave.space.isin(["B", "C", "D"])].copy()
+        w["hiệu"] = w.lift_pre - w.lift_normal
+        for mode in ("historical", "blind"):
+            pv = w[w["mode"] == mode].pivot(index="wave", columns="space", values="hiệu").round(2)
+            n = w[(w["mode"] == mode) & (w.space == "D")].set_index("wave")["n_pre"]
+            pv["n_pre (tháng)"] = n
+            pv["D > B?"] = np.where(pv["D"] > pv["B"], "có", "không")
+            out += [f"## Theo làn sóng của đợt kế tiếp · hiệu (pre − normal) · {mode} · 3σ · {rule}\n", pv.to_markdown(), "",
+                    f"D hơn B ở {int((pv['D'] > pv['B']).sum())}/{len(pv)} làn sóng; D hơn C ở {int((pv['D'] > pv['C']).sum())}/{len(pv)}.\n"]
+        b = boot[(boot.label == "3s") & (boot.rule == rule)].copy()
+        b["khoảng 95%"] = b.apply(lambda r: f"[{r.ci_lo:.2f}, {r.ci_hi:.2f}]", axis=1)
+        out += [f"## Bootstrap theo cụm, ghép đôi giữa hai không gian (3σ) · {rule}\n",
+                "Cụm theo đợt coi các nước cùng làn sóng là độc lập nên khoảng quá hẹp (lạc quan). "
+                "Cụm theo làn sóng thận trọng hơn nhưng có ít cụm. Khoảng chứa 0 nghĩa là chưa thấy khác biệt đáng tin.\n",
+                b[["mode", "cluster", "pair", "diff_point", "khoảng 95%", "share_positive", "n_clusters_pre"]].round(3).to_markdown(index=False), ""]
     (REPORTS / "ablation.md").write_text("\n".join(out), encoding="utf-8")
 
 

@@ -8,6 +8,7 @@ Ghi:
   data/processed/fx_reserves.csv    tỷ giá và dự trữ theo tháng (cuối kỳ) cho module 5
   data/processed/labels.csv         EMP, đợt, pha, y12 cho ngưỡng 3σ (chính) và 2σ (độ nhạy)
   reports/emp_episodes.csv          danh sách đợt (cả hai ngưỡng)
+  reports/emp_episode_list.csv      bản gọn: nước, tháng khởi phát, độ dài (cả hai ngưỡng, 12 nước chính)
   reports/emp_params.csv            σ_e, σ_r, mean, sd, ngưỡng theo nước
   reports/panel_quality.md          thiếu dữ liệu, nguồn nợ ngắn hạn
   reports/labels_summary.md         số đợt theo nước/làn sóng, số tháng theo pha
@@ -57,6 +58,12 @@ def main() -> None:
     episodes = pd.concat([eps_main, eps_sens], ignore_index=True)
     episodes.to_csv(REPORTS / "emp_episodes.csv", index=False, encoding="utf-8-sig")
     pd.concat([par_main, par_sens]).round(5).to_csv(REPORTS / "emp_params.csv", index=False, encoding="utf-8-sig")
+
+    # bản gọn của danh sách đợt (nước, tháng khởi phát, độ dài) để đối chiếu và nộp
+    lst = episodes[episodes.country.isin(core)].copy()
+    lst["threshold"] = lst.k.map(lambda k: f"{k:g}σ")
+    lst["onset_month"], lst["end_month"] = lst.onset.dt.strftime("%Y-%m"), lst.end.dt.strftime("%Y-%m")
+    lst[["country", "threshold", "onset_month", "end_month", "length_months", "n_exceed_months", "wave", "pre_window"]]         .sort_values(["threshold", "onset_month", "country"])         .to_csv(REPORTS / "emp_episode_list.csv", index=False, encoding="utf-8-sig")
 
     # ---- báo cáo chất lượng bảng
     cols = [c for c in panel.columns if c not in ("date", "country", "st_debt_src")]

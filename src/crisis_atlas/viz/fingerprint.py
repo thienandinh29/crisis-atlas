@@ -89,6 +89,8 @@ def fingerprint_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_lab
     fig.update_yaxes(title_text=metric_label if nrow == 1 else None, col=1)
     fig.update_layout(height=250 * nrow + 120, margin=dict(l=10, r=10, t=50, b=10), plot_bgcolor="white",
                       legend=dict(orientation="h", y=-0.08))
-    for a in fig.layout.annotations:
+    for a in fig.layout.annotations:  # tiêu đề ô: chữ tối trên nền trắng để đọc được cả ở theme tối của Streamlit
         a.font.size = 12
+        a.font.color = "#222222"
+        a.bgcolor = "rgba(255,255,255,0.9)"
     return fig
