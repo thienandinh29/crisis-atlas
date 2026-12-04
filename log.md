@@ -154,3 +154,4 @@ Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; ma
 - Created the public GitHub repo `thienandinh29/crisis-atlas` (the project had no remote), pushed `master` as the default branch and this branch, and opened PR #1 into `master`: https://github.com/thienandinh29/crisis-atlas/pull/1
 - Before pushing, scanned all history for keys, tokens, emails and phone numbers: none found (`.env.example` has an empty `FRED_API_KEY`); the Word files only carry the author `python-docx`. `data/` and `user_study/cases_key.csv` are git-ignored and were not pushed.
 - No CI workflow in the repo, so the PR has no checks; tests were run locally (82 pass).
+- Made the repo private (user decision) so the study case list is not public before the user study. It was public for a short time first; anything fetched in that window cannot be taken back.
