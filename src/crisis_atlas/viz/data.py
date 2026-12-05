@@ -46,6 +46,13 @@ def load_episodes(k: float = 3.0) -> pd.DataFrame:
     return e[(e.k == k) & (~e.pre_window) & e.country.isin(core_countries())].reset_index(drop=True)
 
 
+def emp_ratio_matrix() -> pd.DataFrame:
+    """EMP / ngưỡng 3σ theo nước × tháng (1 = chạm ngưỡng); đọc thẳng từ labels.csv, không tính lại nhãn."""
+    lab = pd.read_csv(PROCESSED_DIR / "labels.csv", parse_dates=["date"])
+    lab = lab[lab.country.isin(core_countries())]
+    return lab.assign(ratio=lab.emp / lab.thr_3s).pivot(index="country", columns="date", values="ratio").reindex(core_countries())
+
+
 def onset_counts(episodes: pd.DataFrame, months: pd.DatetimeIndex) -> pd.Series:
     return episodes.groupby("onset").size().reindex(months, fill_value=0)
 

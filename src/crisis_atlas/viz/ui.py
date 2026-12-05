@@ -100,6 +100,22 @@ def apply_selection(event, page: str, set_country: bool = False) -> bool:
     return changed
 
 
+def apply_country_click(event, page: str) -> bool:
+    """Nhấp một nước trên bản đồ (customdata[0] = mã ISO-3): đặt quốc gia đang chọn dùng chung. Không đổi tháng hay khoảng thời gian."""
+    pts = (event or {}).get("selection", {}).get("points", []) if event else []
+    pts = [p for p in pts if p.get("customdata")]
+    if not pts:
+        return False
+    country = str(pts[-1]["customdata"][0])
+    sig = (page, country)
+    if st.session_state.get("_last_country_click") == sig or country not in core_countries():
+        return False
+    st.session_state["_last_country_click"] = sig
+    changed = country != st.session_state["country"]
+    st.session_state["country"] = country
+    return changed
+
+
 def apply_point_click(event, page: str) -> bool:
     """Nhấp một điểm có customdata = [nước, tháng YYYY-MM, ...]: đặt quốc gia đang chọn và tháng hiện tại của bản đồ."""
     pts = (event or {}).get("selection", {}).get("points", []) if event else []
