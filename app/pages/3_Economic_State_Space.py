@@ -7,6 +7,7 @@ from crisis_atlas.config import settings
 from crisis_atlas.viz import data, ui
 from crisis_atlas.viz import map as vmap
 from crisis_atlas.viz.colors import PHASE_LABELS_VI
+from crisis_atlas.viz.dist_fig import lift_over_k_fig
 
 st.set_page_config(page_title="Economic State Space", layout="wide")
 
@@ -66,7 +67,23 @@ fig = vmap.state_space_fig(ss, loadings, explained, layer, (a, b), country, curr
 event = st.plotly_chart(fig, key=f"m3_chart_{mode}_{layer}_{per_country}", on_select="rerun", selection_mode=("points",), width="stretch")
 if ui.apply_point_click(event, "m3"):
     st.rerun()
+# ngay dưới bản đồ: mức méo của bản chiếu 2D (số cụ thể, để người xem biết bản đồ đáng tin tới đâu)
+st.caption(f"**Bản chiếu 2D này:** PC1 giữ {explained[0]:.0%} và PC2 giữ {explained[1]:.0%} phương sai (PC1 + PC2 = {sum(explained[:2]):.0%}; "
+           f"phần còn lại nằm ở các chiều không vẽ được). Độ tin cậy láng giềng (trustworthiness, 20 láng giềng) = {trust:.2f}, "
+           "trong đó 1 là hoàn hảo: hai điểm gần nhau trên bản đồ có thể không gần nhau trong không gian gốc.")
 ui.sidebar_controls()
+
+if not per_country:
+    # Lift của nước đang chọn theo thời gian, kèm khoảng qua k; ẩn khi không đủ láng giềng tối thiểu
+    min_n = settings()["lift"]["min_neighbors"]
+    sc = ss[(ss.country == country) & (ss.date >= a) & (ss.date <= b)]
+    n_hidden = int((sc.lift.isna() | (sc.n_cand < min_n)).sum())
+    st.markdown(f"**Lift của {names[country]} theo thời gian** (đường = k 20, dải = khoảng qua k 10–50)")
+    st.plotly_chart(lift_over_k_fig(sc, current, min_n), key=f"m3_liftk_{mode}_{country}", width="stretch")
+    st.caption(f"Lift = tỷ lệ tiền khủng hoảng ở vùng lân cận chia cho tỷ lệ nền (1 = bằng nền), tính trên không gian gốc. "
+               f"Dải rộng nghĩa là kết quả đổi nhiều theo số láng giềng k. Lift **bị ẩn** ở {n_hidden} tháng trong khoảng đang chọn "
+               f"vì không đủ {min_n} láng giềng đã biết kết quả (ở chế độ blind: mọi tháng trước 2006). "
+               "Số liệu mô tả trong mẫu, không phải dự báo. Nguồn: data/processed/state_space_*.csv.")
 
 if current is not None:
     row = ss[(ss.country == country) & (ss.date == current)]

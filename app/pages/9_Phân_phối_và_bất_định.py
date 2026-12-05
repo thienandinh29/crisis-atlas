@@ -5,7 +5,12 @@ import streamlit as st
 
 from crisis_atlas.config import PROCESSED_DIR, ROOT, settings
 from crisis_atlas.viz import data, ui
-from crisis_atlas.viz.dist_fig import emp_small_multiples, lift_box
+from crisis_atlas.viz.dist_fig import (
+    emp_small_multiples,
+    forest_fig,
+    forest_rows,
+    lift_box,
+)
 
 st.set_page_config(page_title="Phân phối & bất định", layout="wide")
 
@@ -69,4 +74,35 @@ else:
         + ", ".join(f"{s} {v:+.2f}" for s, v in gap.items())
         + " (trùng với reports/ablation.md). B = nội tại, C = ngoại lực hiệu dụng, D = C + B. Số liệu mô tả trong mẫu, không phải "
         "dự báo. Nguồn: data/processed/lift_rows.csv (cùng lần chạy ablation).")
+
+# ---------------------------------------------------------------- 3. bất định: forest plot
+st.divider()
+boot = pd.read_csv(ROOT / "reports" / "ablation_bootstrap.csv")
+main_rule, sens_rule = CFG["lift"]["wave_rule"], CFG["lift"]["wave_rule_sensitivity"]
+c1, c2 = st.columns(2)
+rule = c1.radio("Quy tắc loại láng giềng", [main_rule, sens_rule], horizontal=True, key="dist_rule",
+                format_func={main_rule: "đợt khởi phát kế tiếp (chính)", sens_rule: "theo lịch (độ nhạy)"}.get)
+label = c2.radio("Ngưỡng nhãn", ["3s", "2s"], horizontal=True, key="dist_label", format_func={"3s": "3σ (chính)", "2s": "2σ (độ nhạy)"}.get)
+fr = forest_rows(boot, rule, label)
+sure = fr[fr.status == "không chứa 0"]
+edge = fr[fr.status == "sát 0"]
+if len(sure):
+    where = ", ".join(sorted(set(sure["mode"])))
+    what = " và ".join(sorted(set(sure.pair)))
+    lead = f"Chỉ {len(sure)}/{len(fr)} khoảng tin cậy không chứa 0 một cách rõ ràng, đều ở chế độ {where} ({what})"
+    if len(edge):
+        lead += f"; thêm {len(edge)} khoảng chỉ vừa lọt khỏi 0 (cận {edge.ci_lo.abs().min():.3f})"
+elif len(edge):
+    lead = f"Không khoảng nào không chứa 0 một cách rõ ràng; {len(edge)}/{len(fr)} khoảng chỉ vừa lọt khỏi 0"
+else:
+    lead = f"Cả {len(fr)} khoảng tin cậy đều chứa 0"
+blind_all = (fr[fr["mode"] == "blind"].status != "chứa 0").any()
+st.subheader("3 · " + lead + ("" if blind_all else "; ở chế độ blind mọi khoảng đều chứa 0"))
+st.plotly_chart(forest_fig(fr), key=f"dist_forest_{rule}_{label}", width="stretch")
+st.caption(
+    "Mỗi dòng là hiệu giữa hai không gian của chỉ số Lift tháng tiền khủng hoảng − Lift tháng bình thường (ví dụ C − B > 0: không gian "
+    "ngoại lực hiệu dụng tách tiền khủng hoảng tốt hơn không gian nội tại). Điểm = ước lượng; thanh = khoảng 95% bootstrap ghép đôi "
+    "theo cụm (2.000 lần lấy mẫu). **Khoảng chứa 0 = chưa thấy khác biệt đáng tin** (vạch đỏ sẫm ở 0); hình thoi rỗng là khoảng có cận cách 0 chưa tới 0,01, kết luận chưa vững với số lần lấy mẫu này. \"Cụm theo đợt\" coi các nước cùng "
+    "làn sóng là độc lập nên khoảng hẹp hơn (lạc quan); \"cụm theo làn sóng\" thận trọng hơn nhưng có ít cụm. Số liệu mô tả trong mẫu, "
+    "không phải dự báo. Nguồn: reports/ablation_bootstrap.csv.")
 ui.sidebar_controls()
