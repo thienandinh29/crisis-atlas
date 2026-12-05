@@ -155,3 +155,9 @@ Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; ma
 - Before pushing, scanned all history for keys, tokens, emails and phone numbers: none found (`.env.example` has an empty `FRED_API_KEY`); the Word files only carry the author `python-docx`. `data/` and `user_study/cases_key.csv` are git-ignored and were not pushed.
 - No CI workflow in the repo, so the PR has no checks; tests were run locally (82 pass).
 - Made the repo private (user decision) so the study case list is not public before the user study. It was public for a short time first; anything fetched in that window cannot be taken back.
+
+## 2026-12-05 · PR #1 merged; rubric work started
+
+- PR #1 merged into `master` with a merge commit (`8959e0b`), keeping the five commits. The main checkout (`D:\anthien\lmao\ProjectK`) was fast-forwarded to it; its one uncommitted line in `log.md` (`- Commit 0b8a759.`) was already in the merged file, so it was dropped (diff kept in the scratchpad). Its `data/processed/` is still the build from before the `ka_open` fix (see dolater.md).
+- New branch `feat/rubric` from `master`, no upstream (nothing is pushed). Plan, the two user stories and the decisions are in plan.md ("Rubric work on branch feat/rubric").
+- New `dolater.md`: what only the user can do or must check.
