@@ -140,8 +140,8 @@ User stories (verbatim from the user):
 | # | Rubric | Item | Status |
 | --- | --- | --- | --- |
 | 0 | | Branch, plan, log of PR #1 merge, dolater.md | done `911a635` |
-| 1 | 2.1 | Colors in HSL (blue–orange diverging, 4 phase colors with distinct lightness + marker/dash backup), `scripts/check_palette.py` (Machado 2009 + grayscale), contrast fixes | done (see log) |
-| 2 | 2.1 | Data-ink pass on every module; 3 more before/after pairs | pending |
+| 1 | 2.1 | Colors in HSL (blue–orange diverging, 4 phase colors with distinct lightness + marker/dash backup), `scripts/check_palette.py` (Machado 2009 + grayscale), contrast fixes | done `1026784` |
+| 2 | 2.1 | Data-ink pass on every module; 3 more before/after pairs | done (see log) |
 | 3 | 1.1, 2.3 | Page "Dữ liệu & dữ liệu thiếu": variable taxonomy, pipeline diagram, missing-data heatmap (present / substituted / not yet published / truly missing) | pending |
 | 4 | 2.2 | EMP distributions (12 small multiples); Lift distribution pre vs normal for B, C, D | pending |
 | 5 | 2.2 | Forest plot from `ablation_bootstrap.csv`; Lift error bars over k in Module 3 | pending |

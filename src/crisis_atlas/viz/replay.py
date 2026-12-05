@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -9,7 +10,8 @@ from plotly.subplots import make_subplots
 from crisis_atlas.analysis.fingerprint import CHANNELS
 
 from .colors import ACCENT, CHANNEL_COLORS, CHANNEL_DASH, NEUTRAL, TEXT, THRESHOLD, WAVE_BAND, style
-from .fingerprint import CHANNEL_NAMES
+from .fingerprint import CHANNEL_NAMES, CHANNEL_SHORT
+from .labels import end_labels
 
 
 def _x(h: pd.DataFrame, anonymize: bool) -> pd.Series:
@@ -40,12 +42,15 @@ def series_fig(h: pd.DataFrame, anonymize: bool = False) -> go.Figure:
     fig.add_hline(y=1, line_dash="dash", line_color=THRESHOLD, row=3, col=1)
     for ch in CHANNELS:
         fig.add_trace(go.Scatter(x=x, y=h[ch], mode="lines", name=CHANNEL_NAMES[ch], line=dict(color=CHANNEL_COLORS[ch], width=1.8, dash=CHANNEL_DASH[ch]),
-                                 hovertemplate=f"{CHANNEL_NAMES[ch]}: %{{y:.2f}}<extra></extra>"), row=4, col=1)
+                                 showlegend=False, hovertemplate=f"{CHANNEL_NAMES[ch]}: %{{y:.2f}}<extra></extra>"), row=4, col=1)
+    # nhãn trực tiếp ở đầu cuối đường thay cho chú giải dưới hình (mắt không phải đi lại giữa chú giải và đường)
+    zz = h[CHANNELS].to_numpy(dtype=float)
+    end_labels(fig, [(CHANNEL_SHORT[ch], float(h[ch].iloc[-1]), CHANNEL_COLORS[ch]) for ch in CHANNELS], x=x.iloc[-1],
+               y_span=float(np.nanmax(zz) - np.nanmin(zz)) or 1.0, row=4, col=1, gap_frac=0.11)
     fig.add_vline(x=x.iloc[-1], line_dash="dot", line_color=TEXT)
     fig.update_xaxes(title_text="Tháng so với hiện tại (t = 0)" if anonymize else None, row=4, col=1)
-    fig.update_layout(height=760, margin=dict(l=10, r=10, t=40, b=10), hovermode="x unified",
-                      legend=dict(orientation="h", y=-0.07))
-    for a in fig.layout.annotations:
+    fig.update_layout(height=760, margin=dict(l=10, r=50, t=40, b=10), hovermode="x unified", showlegend=False)
+    for a in fig.layout.annotations[:4]:  # 4 tiêu đề ô (các nhãn trực tiếp giữ cỡ riêng)
         a.font.size = 12
     return style(fig)
 
