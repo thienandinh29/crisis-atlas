@@ -33,9 +33,13 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Báo cáo và bảo vệ
 
-- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Các chương 1, 2, 5.1–5.6, 7, 8 vẫn là ghi chú khung màu xám cần bạn viết; chỉ các mục có đánh dấu `rubric x.y` đã có nội dung. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
+- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Từ nay file này là bản nháp đầy đủ (tóm tắt, chương 1–8, phụ lục); chữ đỏ `[CẦN ĐIỀN]` là chỗ chỉ bạn điền được (Ctrl+F): kết quả user study, đối chiếu Laeven & Valencia, câu trả lời Q3, ngày tải dữ liệu, phụ lục C. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
 - [ ] **Đọc `docs/rubric_mapping.md`** và điền đủ ảnh thay chỗ nào bạn muốn ảnh độ phân giải cao hơn (ảnh hiện là 800×500).
 - [ ] **Đọc lại cách diễn giải ablation** trước khi đưa vào báo cáo: với quy tắc chính, D tự nó không tách được tháng tiền khủng hoảng (+0,01); D − B dương là do B tệ đi. Chỉ C − B (historical) có khoảng tin cậy nằm hẳn trên 0. Đừng viết "kết hợp nội tại + ngoại lực tốt hơn".
+- [ ] **Đọc lại chương 2 của báo cáo với từng bài gốc.** Tôi viết mô tả mỗi bài từ hiểu biết chung, chưa mở bài nào; sai ý nào thì sửa, và xác nhận tên tác giả Ostrensky & Frota (2023).
+- [ ] **Chọn bản kịch bản bảo vệ.** `docs/04_Kich_ban_bao_ve.docx` còn ba câu không khớp kết quả (Fed 2013, "Lift cho thấy vùng nguy hiểm", "so 1997 với 2020"). Bản khớp số liệu ở `docs/kich_ban_bao_ve_v2.md`; đọc, sửa giọng, rồi chép vào Word hoặc dùng luôn. Tôi không sửa file Word của bạn.
+- [ ] **Chạy thử `user_study/protocol_us1_us2.md` với 1 người và đo giờ.** Ước lượng 30 phút là của tôi, chưa đo; bản Word `docs/03_User_study.docx` ghi 20 phút cho riêng US2.
+- [ ] **Slide và video 2 phút:** tôi chưa làm; nếu muốn tôi soạn khung slide từ kịch bản v2 thì báo.
 - [ ] **Quyết định câu chuyện "Fed thắt chặt 2013"** trong kịch bản bảo vệ: chuỗi lãi suất Fed phẳng năm 2013 (taper tantrum là lợi suất dài hạn). Dùng 2022 hoặc 2004–06 thay thế, hoặc yêu cầu thêm lợi suất 10 năm (đổi định nghĩa lực, cần bạn quyết).
 - [ ] **Quyết định Module 4 dùng 3σ hay 2σ** làm mặc định khi trình bày: ở 3σ các làn sóng 2013, 2018, 2020, 2022 chỉ có 1–2 đợt.
 - [ ] **Quay video dự phòng 2 phút** (đề xuất yêu cầu).

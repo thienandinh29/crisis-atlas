@@ -4,7 +4,7 @@
     uv run python scripts/make_docs.py --force   # ghi đè (mất phần đã sửa tay!)
     uv run python scripts/make_docs.py --v2      # chỉ dựng lại docs/01_Bao_cao_do_an_v2.docx (các file khác không đụng tới)
 
-Bản v2 của báo cáo là file riêng, sinh hoàn toàn từ app và reports/figures/, nên dựng lại bao nhiêu lần cũng không mất phần sửa tay
+Bản v2 của báo cáo là file riêng, sinh hoàn toàn từ reports/, config và reports/figures/ (nội dung ở scripts/report_v2.py), nên dựng lại bao nhiêu lần cũng không mất phần sửa tay
 nào ở sáu file kia. Sau khi bạn sửa tay v2 thì đừng chạy --v2 nữa (sẽ ghi đè).
 """
 
@@ -454,7 +454,7 @@ def _v2_eval(doc, H2) -> None:
 # ---------------------------------------------------------------- 01 báo cáo
 
 
-def build_report(path: Path, v2: bool = False) -> None:
+def build_report(path: Path) -> None:
     doc = new_doc()
     title_page(doc, "CRISIS ATLAS", SUBTITLE,
                [COURSE, "Sinh viên thực hiện: ……………………", "Giảng viên hướng dẫn: ……………………",
@@ -463,8 +463,6 @@ def build_report(path: Path, v2: bool = False) -> None:
 
     H1 = lambda t: doc.add_paragraph(t, style="Heading 1")
     H2 = lambda t: doc.add_paragraph(t, style="Heading 2")
-    if v2:
-        note(doc, "Bản v2: thêm các mục theo rubric (đánh dấu rubric x.y ở tiêu đề). Đối chiếu từng mục rubric: docs/rubric_mapping.md.")
 
     H1("Tóm tắt")
     note(doc, "150–250 chữ: vấn đề, dữ liệu (12 nước × 1995–2024 × tháng), 5 module, "
@@ -549,8 +547,6 @@ def build_report(path: Path, v2: bool = False) -> None:
     formula(doc, FORMULAS[2])
     note(doc, "Tỷ lệ phương sai giữ lại của PC1–PC2; Lift tính trên không gian gốc; quy tắc loại láng giềng; "
               "k = 10/20/30/50 và khoảng biến động.")
-    if v2:
-        _v2_data(doc, H2)
 
     H1("Chương 4. Thiết kế trực quan")
     H2("4.1. Trừu tượng hóa dữ liệu và nhiệm vụ (khung Munzner)")
@@ -583,8 +579,6 @@ def build_report(path: Path, v2: bool = False) -> None:
     H2("4.5. Before / after")
     figure_slot(doc, "Hình 4.6. Trái: 12 đường tỷ giá chồng nhau. Phải: Exposure Matrix")
     note(doc, "Giải thích từng quyết định thiết kế đã sửa gì.")
-    if v2:
-        _v2_design(doc, H2)
 
     H1("Chương 5. Kết quả khám phá")
     for t, n in [("5.1. Ngoại lực tích tụ trước các làn sóng (Q1)", "Module 1."),
@@ -601,8 +595,6 @@ def build_report(path: Path, v2: bool = False) -> None:
         ["D", "C + B", "", "", ""],
     ], [2.5, 4.5, 2.5, 3, 3.5])
     caption(doc, "Bảng 5.x. Kết quả ablation")
-    if v2:
-        _v2_results(doc, H2)
 
     H1("Chương 6. Đánh giá: mini user study (Q3)")
     note(doc, "Thiết kế within-subjects 2 × 2, 8 người, 4 tình huống mỗi giao diện. Báo cáo mô tả: độ chính xác, "
@@ -614,8 +606,6 @@ def build_report(path: Path, v2: bool = False) -> None:
         ["Độ tự tin (1–5, TB)", "", ""],
         ["Báo động giả", "", ""],
     ], [6.5, 4.5, 5])
-    if v2:
-        _v2_eval(doc, H2)
 
     H1("Chương 7. Thảo luận và giới hạn")
     H2("7.1. Kiểm soát sai lệch")
@@ -917,7 +907,14 @@ def build_plan(path: Path) -> None:
 
 
 def build_report_v2(path: Path) -> None:
-    build_report(path, v2=True)
+    """Bản nháp đầy đủ: nội dung ở scripts/report_v2.py, các mục rubric ở các hàm _v2_* phía trên."""
+    import importlib.util
+    from types import SimpleNamespace
+
+    spec = importlib.util.spec_from_file_location("report_v2", Path(__file__).with_name("report_v2.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.build(path, SimpleNamespace(**globals()))
 
 
 # ---------------------------------------------------------------- main
