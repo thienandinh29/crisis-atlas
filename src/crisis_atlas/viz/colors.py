@@ -100,6 +100,17 @@ GROUP_COLORS = {"C": hsl(326, 39, 43), "V": hsl(205, 100, 35), "R": hsl(0, 0, 13
 
 WAVE_BAND = hsl(0, 0, 47, 0.16)   # dải xám nhạt (cửa sổ 12 tháng được hỏi, v.v.)
 
+# Trạng thái dữ liệu (trang "Dữ liệu & dữ liệu thiếu"): xếp theo độ sáng để in xám vẫn đọc được;
+# "thiếu thật" tối nhất (thuộc tính tiền chú ý: mắt thấy ngay), "có" gần như không có mực.
+MISSING_COLORS = {
+    "có": hsl(0, 0, 95),
+    "chưa công bố": hsl(0, 0, 76),            # xám: không phải lỗi, chỉ là chưa tới tháng công bố
+    "thay bằng nguồn khác": hsl(205, 45, 52),  # xanh dương trầm: đã xử lý, khác hẳn màu nhấn ACCENT (S 100, L 35)
+    "thiếu thật": hsl(0, 0, 15),
+}
+# % độ phủ: 100% = trắng, càng thiếu càng tối
+COVERAGE_SCALE = [[0, hsl(0, 0, 15)], [0.5, hsl(0, 0, 55)], [0.9, hsl(0, 0, 85)], [1, hsl(0, 0, 97)]]
+
 
 def style(fig, *, legend: bool | None = None):
     """Kiểu chung cho mọi hình Plotly: nền trắng, chữ tối, lưới rất nhạt, không viền.
