@@ -33,6 +33,8 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Báo cáo và bảo vệ
 
+- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Các chương 1, 2, 5.1–5.6, 7, 8 vẫn là ghi chú khung màu xám cần bạn viết; chỉ các mục có đánh dấu `rubric x.y` đã có nội dung. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
+- [ ] **Đọc `docs/rubric_mapping.md`** và điền đủ ảnh thay chỗ nào bạn muốn ảnh độ phân giải cao hơn (ảnh hiện là 800×500).
 - [ ] **Đọc lại cách diễn giải ablation** trước khi đưa vào báo cáo: với quy tắc chính, D tự nó không tách được tháng tiền khủng hoảng (+0,01); D − B dương là do B tệ đi. Chỉ C − B (historical) có khoảng tin cậy nằm hẳn trên 0. Đừng viết "kết hợp nội tại + ngoại lực tốt hơn".
 - [ ] **Quyết định câu chuyện "Fed thắt chặt 2013"** trong kịch bản bảo vệ: chuỗi lãi suất Fed phẳng năm 2013 (taper tantrum là lợi suất dài hạn). Dùng 2022 hoặc 2004–06 thay thế, hoặc yêu cầu thêm lợi suất 10 năm (đổi định nghĩa lực, cần bạn quyết).
 - [ ] **Quyết định Module 4 dùng 3σ hay 2σ** làm mặc định khi trình bày: ở 3σ các làn sóng 2013, 2018, 2020, 2022 chỉ có 1–2 đợt.
