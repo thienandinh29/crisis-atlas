@@ -146,7 +146,7 @@ User stories (verbatim from the user):
 | 4 | 2.2 | EMP distributions (12 small multiples); Lift distribution pre vs normal for B, C, D | done `f925f9e` |
 | 5 | 2.2 | Forest plot from `ablation_bootstrap.csv`; Lift error bars over k in Module 3 | done `9858447` |
 | 6 | 2.3 | Offline choropleth (Natural Earth 110m GeoJSON in repo) on the Module 2 page, linked to the heatmap | done (see log) |
-| 7 | 1.2, 1.3 | Page "User Stories & wireframe", wireframe PNGs, pre-attentive and Gestalt list with screenshots | pending |
+| 7 | 1.2, 1.3 | Page "User Stories & wireframe", wireframe PNGs, pre-attentive and Gestalt list with screenshots | done (see log) |
 | 8 | 2.3 | US1 tasks in the study (baseline gets a 12-country line chart), page "Đáp ứng User Stories" | pending |
 | 9 | | `docs/rubric_mapping.md`; `make_docs.py` writes `docs/01_Bao_cao_do_an_v2.docx` only | pending |
 

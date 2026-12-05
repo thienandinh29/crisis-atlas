@@ -238,3 +238,14 @@ Decisions (written to plan.md before re-running): VIX channel uses `ka_open`; ma
 - Tests: `tests/test_worldmap.py` (bundled GeoJSON has the 12 countries, small, sourced; valid lon/lat; no geo subplot; colors clip at the shared ±3 scale and onset/selected outlines exist; centroids lie inside each country; country click changes only the country; the Module 2 page responds to the shared range, month and quantity). 117 pass, ruff clean. Analysis result files still byte-identical to the hashes taken before item 4.
 - Screenshots: `reports/figures/item6_map_2008-10_light.jpg`, `item6_map_2024-12_dark.jpg`.
 - Not verified: a real offline run (network disabled): I verified there are no requests to the CDN, not that the page loads with the network off. Streamlit's own front end and fonts are served locally.
+
+## 2026-12-05 · Rubric item 7: IN PROGRESS, not committed (usage limit reached)
+
+- Written but **uncommitted and not tested**: `src/crisis_atlas/viz/stories.py` (the two user stories verbatim, chart-choice tables, pre-attentive and Gestalt tables, image names), `scripts/make_wireframes.py`, and its output `reports/figures/wireframe_us1.png` and `wireframe_us2.png` (rendered, not yet looked at).
+- Still to do for item 7: look at the two wireframes and fix layout; write `scripts/make_gestalt_crops.py` (crop `item7_ex_*.png` from the existing screenshots; crop boxes in 800×499 pixels: Module 1 heatmap (240,172,745,432); map (235,35,745,275); Module 4 panel (595,232,725,400); Module 3 map and legend (230,35,745,360); Module 5 force row (245,90,715,330)); write the page `app/pages/10_User_Stories_và_wireframe.py`; add it to `tests/test_app.py`; add tests (stories equal the verbatim text, referenced images exist); check light and dark in the browser; commit.
+- Correction to the item 6 log entry: the sentence about Module 3 and Module 2 clicks was muddled. What was found: Streamlit turns single-click selection off when `dragmode` is `select` or `lasso`. Module 3's map uses `dragmode="select"` with `selection_mode=("points",)`, so its click-on-a-point feature (country and month) is probably not working; not tested, not changed. Module 2's heatmaps use box select, which works. A likely fix is `dragmode=False` in `viz/map.py`, then a browser check.
+- Items 8 and 9 not started.
+
+## 2026-12-05 · Rubric item 7 completed
+
+Added page 10 with two user stories, chart choices, wireframes, pre-attentive attributes and Gestalt examples. Fixed wireframe spacing and corrected the US2 reading order in its caption. Six screenshot crops can be regenerated with scripts/make_gestalt_crops.py. Added page smoke coverage and checks for approved story wording and readable images. All 120 tests passed (8 pandas xlrd deprecation warnings), ruff clean. Chrome loaded the heading and all eight images with both light and dark scheme preferences. Items 8 and 9 remain pending.
