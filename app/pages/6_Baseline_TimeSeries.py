@@ -4,8 +4,8 @@ import streamlit as st
 
 from crisis_atlas.analysis import replay as rp
 from crisis_atlas.analysis.baseline import baseline_view
+from crisis_atlas.viz import data, ui, us1_ui
 from crisis_atlas.viz import replay_ui as rui
-from crisis_atlas.viz import ui
 from crisis_atlas.viz.baseline import baseline_fig
 
 st.set_page_config(page_title="Baseline chuỗi thời gian", layout="wide")
@@ -22,6 +22,12 @@ st.caption("Giao diện đối chứng của mini user study: các biến gốc 
            "Cùng dữ liệu, cùng quy tắc che tương lai (không có gì sau tháng khóa), cùng câu hỏi và cách trả lời như Blind Replay; "
            "không có bản đồ, Lift hay giai đoạn tương tự. Biến năm hiện từ tháng được công bố (trễ 12–18 tháng). "
            "Hãy tự phán đoán trước khi mở kết quả.")
+
+if us1_ui.task_type_selector() == "US1":  # nhiệm vụ US1: cùng câu hỏi và cách trả lời ở cả hai giao diện
+    us1_ui.us1_task("baseline", data.load_panel(), data.load_episodes(3.0))
+    rui.session_log(True)
+    ui.sidebar_controls()
+    st.stop()
 
 case = rui.select_case(rd, "baseline")
 if case is None:

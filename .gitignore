@@ -26,3 +26,6 @@ Thumbs.db
 
 # Đáp án mini user study (không để người tham gia thấy)
 user_study/cases_key.csv
+
+# Đáp án nhiệm vụ US1
+user_study/us1_tasks_key.csv

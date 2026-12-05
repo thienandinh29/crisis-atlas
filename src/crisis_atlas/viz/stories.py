@@ -92,3 +92,34 @@ WIREFRAMES = {
     "US1": ("wireframe_us1.png", "Wireframe US1: đọc từ trên xuống (1 → 4). Bấm một nước ở bản đồ thì hàng của nước đó sáng lên ở Module 2."),
     "US2": ("wireframe_us2.png", "Wireframe US2: chọn nước và tháng (1), đối chiếu trạng thái với lịch sử (2, 3), đọc các giai đoạn tương tự (4), so các làn sóng (5), rồi tự phán đoán và mở kết quả (6)."),
 }
+
+# ---------------------------------------------------------------- hạng mục 8: đáp ứng User Stories
+EVAL_COLUMNS = ["Tiêu chí (từ câu chữ của story)", "Module đáp ứng", "Mức đáp ứng", "Bằng chứng"]
+LEVELS = ["Đủ", "Một phần", "Chưa đánh giá"]
+
+EVALUATION = {
+    "US1": [
+        ("Thấy ngoại lực toàn cầu tích tụ khi nào", "Module 1", "Đủ",
+         "Thay đổi 12 tháng làm các đợt Fed thắt chặt 2004–06, 2017–18, 2022 hiện thành khối liền (ảnh item1_m1_light.jpg)."),
+        ("Biết nước nào phơi nhiễm nhiều nhất, qua kênh nào", "Module 2 (một tab mỗi kênh, bảng 3 nước), bản đồ", "Đủ",
+         "Tháng 10/2008 bản đồ viền đỏ sẫm đúng 6 nước khởi phát; tab VIX tô đậm các nước mở cửa vốn (ảnh item6_map_2008-10_light.jpg)."),
+        ("Quyết định trước khi áp lực bùng phát", "Module 1, 2; forest plot", "Một phần",
+         "Đồ án chỉ mô tả, không dự báo: ở chế độ blind mọi khoảng tin cậy của C − B và D − B đều chứa 0 (ảnh item5_forest_dark.jpg)."),
+        ("Đọc ra đúng và nhanh (nhiệm vụ US1 trong user study)", "Module 2 và bản đồ so với baseline 12 đường", "Chưa đánh giá",
+         "Điền sau khi chạy user study (bảng kết quả bên dưới tự tính khi có file trong user_study/responses/)."),
+    ],
+    "US2": [
+        ("So sánh trạng thái hiện tại với các giai đoạn tương tự", "Module 3, bảng Giai đoạn tương tự (Module 5)", "Đủ",
+         "Bản đồ PCA giữ 35% phương sai (độ tin cậy 0,79) nên khoảng cách và Lift tính trên không gian gốc; bảng chỉ lấy giai đoạn đã biết kết cục."),
+        ("Xem các giai đoạn đó kết thúc ra sao", "Cột kết cục ở Module 5, Module 4", "Đủ",
+         "Module 4: mỗi làn sóng một ô từ −24 đến +12 tháng; ô chỉ có 1–2 đợt được cảnh báo là chưa đủ để nói mẫu hình."),
+        ("Viết báo cáo cảnh báo có căn cứ", "Lift qua k (Module 3), forest plot, phân phối", "Một phần",
+         "Lift tháng tiền khủng hoảng gần như trùng tháng bình thường (chênh B −0,26, C +0,15, D +0,01): căn cứ mang tính mô tả, không phải xác suất."),
+        ("Phán đoán bất ổn đúng hơn (nhiệm vụ US2 trong user study)", "Blind Replay so với baseline", "Chưa đánh giá",
+         "Điền sau khi chạy user study."),
+    ],
+}
+EVIDENCE_IMAGES = {
+    "US1": [("item1_m1_light.jpg", "Module 1: tích tụ ngoại lực"), ("item6_map_2008-10_light.jpg", "Bản đồ 10/2008: 6 nước khởi phát")],
+    "US2": [("item5_m3_lift_k_light.jpg", "Module 3: Lift kèm khoảng qua k"), ("item2_m4_labels_light.jpg", "Module 4: các làn sóng")],
+}

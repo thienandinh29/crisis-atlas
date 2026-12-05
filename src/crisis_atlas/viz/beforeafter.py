@@ -126,4 +126,14 @@ DECISIONS = [
     ("Lưới dọc và lưới ngang đậm trên mọi biểu đồ thời gian",
      "Bỏ lưới dọc (trục thời gian), giữ lưới ngang rất nhạt (xám 92%); bản đồ PCA giữ lưới nhạt cả hai trục",
      "Lưới chỉ để đọc giá trị trên trục cần đọc; lưới đậm là mực không mang dữ liệu."),
+    # ---- hạng mục 8 (nhiệm vụ US1, 2026-12-05)
+    ("Bản baseline cho US2 chỉ có chuỗi của một nước, không thể trả lời \"3 nước nào chịu ngoại lực lớn nhất\"",
+     "Nhiệm vụ US1 của baseline là biểu đồ 12 đường thông thường của cùng kênh, cùng cửa sổ 60 tháng, cùng z-score, có chú giải màu (bảng ColorBrewer Paired, 12 màu khác nhau)",
+     "Công bằng giữa hai giao diện: cùng dữ liệu, cùng thời điểm bị che, chỉ khác cách trình bày; biểu đồ 12 đường là cách đọc thông dụng nhất, và dùng 12 màu khác nhau để baseline không bị thiệt vì trùng màu."),
+    ("Nhiệm vụ US1 có thể bị chọn theo hướng làm ATLAS trông tốt (tháng đẹp, kênh dễ)",
+     "Luật chọn cố định trong config trước khi chạy (4 kênh khác nhau, tháng trong 2006–2023, loại làn sóng 2008 và 2020, khoảng cách hạng 3 và hạng 4 ít nhất 0,3, cách nhau 12 tháng, hạt giống cố định); đáp án tính từ ma trận Module 2 và để ngoài git",
+     "Tháng 2008 và 2020 làm nhiều nước cùng nóng nên đáp án dễ đoán theo tin tức; khoảng cách 0,3 loại ca có đáp án mơ hồ. Luật và hạt giống cố định thì người ngoài chạy lại ra đúng bộ nhiệm vụ."),
+    ("Ở Module 3 bấm vào điểm trên bản đồ PCA không đổi nước (chế độ kéo là \"select\")",
+     "Đặt chế độ kéo là \"pan\" và clickmode \"event+select\"",
+     "Streamlit ép clickmode về \"event\" khi dragmode là select hoặc lasso, làm cú bấm không chọn được; đã kiểm tra trên trình duyệt: bấm điểm Mexico 2016-04 đổi nước ở thanh bên sang Mexico."),
 ]

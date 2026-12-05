@@ -119,7 +119,7 @@ def style(fig, *, legend: bool | None = None):
     """
     # Theme của Streamlit đặt màu riêng cho chữ chú giải, tiêu đề và thanh màu: phải ghi đè từng chỗ, không chỉ font chung.
     fig.update_layout(paper_bgcolor=BG, plot_bgcolor=BG, font=dict(color=TEXT, size=12),
-                      title_font=dict(color=TEXT), legend=dict(font=dict(color=TEXT), bgcolor="rgba(0,0,0,0)"),
+                      title_font=dict(color=TEXT), legend=dict(font=dict(color=TEXT), title_font=dict(color=TEXT), bgcolor="rgba(0,0,0,0)"),
                       hoverlabel=dict(bgcolor=BG, font_color=TEXT))
     for tr in fig.data:  # chỉ trace đã có thang màu; chạm vào .colorbar của trace khác sẽ làm Plotly vẽ thêm thanh màu
         d = tr.to_plotly_json()

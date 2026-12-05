@@ -27,9 +27,9 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 ## User study
 
 - [ ] **Tuyển 8 người** (tối thiểu 5 nếu thiếu, khi đó báo cáo là đánh giá định tính).
-- [ ] **Chạy thử toàn bộ quy trình với 1 người** (khoảng 25 phút sau khi thêm nhiệm vụ US1), sửa câu chữ chỗ nào người đó hiểu sai.
-- [ ] **Giữ file đáp án ngoài git:** `user_study/cases_key.csv` (và đáp án US1 khi có) chỉ nằm trên máy bạn. Đừng gửi cho người tham gia, đừng chụp màn hình có đáp án.
-- [ ] **Điền kết quả** vào trang "Đáp ứng User Stories" sau khi chạy (phần đó để trống có chủ đích).
+- [ ] **Chạy thử toàn bộ quy trình với 1 người** (khoảng 25 phút sau khi thêm nhiệm vụ US1), sửa câu chữ chỗ nào người đó hiểu sai. Thử riêng 4 nhiệm vụ US1 (U1–U4, trang Blind Replay và Baseline, chọn "US1" ở đầu trang): mỗi nhiệm vụ nên xong trong khoảng 2 phút; nếu lâu hơn nhiều thì báo tôi để giảm số nhiệm vụ.
+- [ ] **Giữ file đáp án ngoài git:** `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` chỉ nằm trên máy bạn (máy khác chạy US1 mà thiếu file này thì app báo không chấm được). Đừng gửi cho người tham gia, đừng chụp màn hình có đáp án.
+- [ ] **Lưu nhật ký sau mỗi buổi:** ở trang Blind Replay và Baseline bấm "Tải nhật ký (CSV)", đặt file vào `user_study/responses/` (thư mục không đưa lên git). Trang "Đáp ứng User Stories" tự tính bảng kết quả mô tả từ đó; cột "Chưa đánh giá" của hai story bạn tự cập nhật trong `src/crisis_atlas/viz/stories.py` (`EVALUATION`) sau khi có số.
 
 ## Báo cáo và bảo vệ
 

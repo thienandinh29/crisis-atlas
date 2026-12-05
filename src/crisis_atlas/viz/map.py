@@ -116,7 +116,9 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
     fig.update_xaxes(title=f"PC1 ({explained[0]:.0%} phương sai)", zeroline=True)
     fig.update_yaxes(title=f"PC2 ({explained[1]:.0%} phương sai)", zeroline=True,
                      scaleanchor="x", scaleratio=1)
-    fig.update_layout(height=640, margin=dict(l=10, r=10, t=10, b=10), dragmode="select",
+    # dragmode KHÔNG được là "select"/"lasso": khi đó Streamlit ép clickmode về "event" và bấm một điểm sẽ không chọn được gì
+    # (đã kiểm trên trình duyệt ở bản đồ thế giới, hạng mục 6). Trang chỉ dùng chọn bằng cú bấm (selection_mode="points").
+    fig.update_layout(height=640, margin=dict(l=10, r=10, t=10, b=10), dragmode="pan", hovermode="closest",
                       legend=dict(orientation="h", y=-0.12, itemsizing="constant"), clickmode="event+select")
     style(fig)
     fig.update_xaxes(showgrid=True, gridcolor=hsl(0, 0, 94))  # bản đồ 2 chiều: lưới nhạt cả hai trục để đọc vị trí

@@ -83,14 +83,14 @@ def _fill(v: float) -> str:
     return sample_colorscale(DIVERGING, [(float(np.clip(v, -Z_RANGE, Z_RANGE)) + Z_RANGE) / (2 * Z_RANGE)])[0]
 
 
-def _line_trace(codes: list[str], color: str, width: float, name: str) -> go.Scatter:
+def _line_trace(codes: list[str], color: str, width: float, name: str, showlegend: bool = True) -> go.Scatter:
     xs, ys = [], []
     for c in codes:
         x, y = _paths()[c]
         xs.append(x)
         ys.append(y)
     return go.Scatter(x=np.concatenate(xs) if xs else [None], y=np.concatenate(ys) if ys else [None], mode="lines",
-                      line=dict(color=color, width=width), name=name, hoverinfo="skip")
+                      line=dict(color=color, width=width), name=name, hoverinfo="skip", showlegend=showlegend)
 
 
 def choropleth_fig(values: pd.Series, names: dict[str, str], month: str, colorbar_title: str, hover_extra: pd.Series | None = None,
@@ -110,7 +110,9 @@ def choropleth_fig(values: pd.Series, names: dict[str, str], month: str, colorba
         fig.add_trace(go.Scatter(x=x, y=y, mode="lines", fill="toself", fillcolor=_fill(values[c]), line=dict(color=BORDER, width=0.8),
                                  hoverinfo="skip", showlegend=False))
     fig.add_trace(_line_trace([c for c in (onset or []) if c in iso], THRESHOLD, 3.5, "khởi phát khủng hoảng 3σ trong tháng này"))
-    fig.add_trace(_line_trace([selected] if selected in iso else [], ACCENT, 3.0, "quốc gia đang chọn"))
+    # không có nước nào được chọn (vd. nhiệm vụ US1) thì không hiện mục chú giải rỗng
+    fig.add_trace(_line_trace([selected] if selected in iso else [], ACCENT, 3.0, "quốc gia đang chọn",
+                              showlegend=selected is not None))
     cx = np.array([_centroids()[c][0] for c in iso])
     cy = np.array([_centroids()[c][1] for c in iso])
     # chữ mã nước (nhãn trực tiếp), cùng màu chữ tối; ở nước có màu đậm dùng chữ trắng để đọc được

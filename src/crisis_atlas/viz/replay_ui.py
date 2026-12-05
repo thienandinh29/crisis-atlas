@@ -152,10 +152,17 @@ def session_log(study: bool) -> None:
     if log.empty:
         return
     st.subheader("Nhật ký phiên")
-    scored = log[log.kind != "trong đợt"]
-    acc = f"{scored.correct.mean():.0%}" if len(scored) else "—"
-    st.caption(f"{len(log)} ca · đúng {acc} · báo động giả {int((log.kind == 'báo động giả').sum())} "
-               f"· bỏ sót {int((log.kind == 'bỏ sót').sum())}"
-               + (f" · {int((log.kind == 'trong đợt').sum())} ca ở tháng đang trong đợt (không chấm)" if len(scored) < len(log) else ""))
+    us1 = log[log.kind == "US1"]
+    us2 = log[log.kind != "US1"]
+    scored = us2[us2.kind != "trong đợt"]
+    parts = []
+    if len(us2):
+        acc = f"{scored.correct.mean():.0%}" if len(scored) else "—"
+        parts.append(f"US2: {len(us2)} ca · đúng {acc} · báo động giả {int((us2.kind == 'báo động giả').sum())} "
+                     f"· bỏ sót {int((us2.kind == 'bỏ sót').sum())}"
+                     + (f" · {int((us2.kind == 'trong đợt').sum())} ca ở tháng đang trong đợt (không chấm)" if len(scored) < len(us2) else ""))
+    if len(us1):
+        parts.append(f"US1: {len(us1)} nhiệm vụ · trung bình {us1['score'].mean():.1f}/3 nước đúng")
+    st.caption(" | ".join(parts))
     st.dataframe(log.drop(columns=["truth_unstable"]) if study else log, hide_index=True, width="stretch")
     st.download_button("Tải nhật ký (CSV)", log.to_csv(index=False).encode("utf-8-sig"), "replay_log.csv", "text/csv")
