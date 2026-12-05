@@ -30,6 +30,31 @@ def expected_set(participant: str, interface: str) -> str | None:
     return next((s for i, s in pl if i == code), None)
 
 
+def load_responses(folder=None) -> pd.DataFrame | None:
+    """Gộp mọi nhật ký đã tải về (CSV từ nút "Tải nhật ký") trong user_study/responses/. None nếu chưa có file nào."""
+    folder = folder or ROOT / "user_study" / "responses"
+    files = sorted(p for p in folder.glob("*.csv"))
+    if not files:
+        return None
+    return pd.concat([pd.read_csv(p, encoding="utf-8-sig").assign(file=p.name) for p in files], ignore_index=True)
+
+
+def summarize_responses(log: pd.DataFrame) -> pd.DataFrame:
+    """Chỉ số MÔ TẢ theo loại nhiệm vụ × giao diện (không kiểm định thống kê; 8 người là quá ít)."""
+    log = log.copy()
+    log["task_type"] = log["kind"].map(lambda k: "US1" if k == "US1" else "US2")
+    rows = []
+    for (tt, iface), g in log.groupby(["task_type", "interface"]):
+        scored = g if tt == "US1" else g[g["kind"] != "trong đợt"]
+        rows.append({
+            "Nhiệm vụ": tt, "Giao diện": INTERFACE_NAMES[INTERFACE_CODE[iface]], "Số người": g["participant"].nunique(),
+            "Số câu": len(g),
+            "Đúng (US2: tỷ lệ; US1: trung bình số nước/3)": round(scored["score"].mean(), 2) if tt == "US1" else round(scored["correct"].mean(), 2),
+            "Thời gian trung vị (giây)": round(g["seconds"].median(), 1), "Độ tự tin trung bình (1–5)": round(g["confidence"].mean(), 1),
+        })
+    return pd.DataFrame(rows)
+
+
 def plan_text(participant: str) -> str:
     pl = plan(participant)
     if pl is None:

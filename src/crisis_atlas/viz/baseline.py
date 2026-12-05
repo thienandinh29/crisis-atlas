@@ -8,8 +8,9 @@ from plotly.subplots import make_subplots
 
 from crisis_atlas.analysis.baseline import PANELS
 
-LINE = "#333333"
-THRESHOLD = "#8B1A2B"
+from .colors import TEXT, THRESHOLD, style
+
+LINE = TEXT
 
 
 def baseline_fig(b: pd.DataFrame, anonymize: bool = False) -> go.Figure:
@@ -27,13 +28,12 @@ def baseline_fig(b: pd.DataFrame, anonymize: bool = False) -> go.Figure:
                 fig.add_trace(go.Scatter(x=x[hit.index], y=hit["emp_ratio"], mode="markers", marker=dict(color=THRESHOLD, size=8),
                                          showlegend=False, hovertemplate="vượt ngưỡng 3σ<extra></extra>"), row=r, col=c)
             fig.add_hline(y=1, line_dash="dash", line_color=THRESHOLD, row=r, col=c)
-    fig.update_xaxes(showgrid=False, tickfont=dict(size=10))
-    fig.update_yaxes(gridcolor="#eeeeee", tickfont=dict(size=10))
     if anonymize:
         fig.update_xaxes(title_text="Tháng so với hiện tại (t = 0)", row=nrow, title_font=dict(size=10))
-    fig.update_layout(height=1000, margin=dict(l=10, r=10, t=40, b=10), plot_bgcolor="white", hovermode="x")
-    for a in fig.layout.annotations:  # tiêu đề ô: chữ tối trên nền trắng để đọc được cả ở theme tối của Streamlit
+    fig.update_layout(height=1000, margin=dict(l=10, r=10, t=40, b=10), hovermode="x")
+    for a in fig.layout.annotations:
         a.font.size = 11
-        a.font.color = "#222222"
-        a.bgcolor = "rgba(255,255,255,0.9)"
+    style(fig)
+    fig.update_xaxes(tickfont=dict(size=10))
+    fig.update_yaxes(tickfont=dict(size=10))
     return fig

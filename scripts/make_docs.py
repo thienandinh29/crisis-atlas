@@ -2,6 +2,10 @@
 
     uv run python scripts/make_docs.py           # chỉ tạo file chưa có
     uv run python scripts/make_docs.py --force   # ghi đè (mất phần đã sửa tay!)
+    uv run python scripts/make_docs.py --v2      # chỉ dựng lại docs/01_Bao_cao_do_an_v2.docx (các file khác không đụng tới)
+
+Bản v2 của báo cáo là file riêng, sinh hoàn toàn từ app và reports/figures/, nên dựng lại bao nhiêu lần cũng không mất phần sửa tay
+nào ở sáu file kia. Sau khi bạn sửa tay v2 thì đừng chạy --v2 nữa (sẽ ghi đè).
 """
 
 from __future__ import annotations
@@ -335,10 +339,122 @@ def build_proposal(path: Path) -> None:
     doc.save(path)
 
 
+# ---------------------------------------------------------------- 01 báo cáo, bản v2 (các mục theo rubric)
+# Mỗi mục thêm vào lấy nội dung từ chính app (viz/catalog.py, viz/stories.py, viz/beforeafter.py) và ảnh trong
+# reports/figures/, nên báo cáo và app không lệch nhau. Đối chiếu từng mục rubric: docs/rubric_mapping.md.
+
+
+def picture(doc, name: str, label: str, width_cm: float = 15.0) -> None:
+    """Chèn ảnh trong reports/figures/; nếu thiếu ảnh thì để ô trống để người dùng chèn tay."""
+    from crisis_atlas.config import FIGURES_DIR
+
+    path = FIGURES_DIR / name
+    if not path.exists():
+        figure_slot(doc, label + f" (thiếu ảnh {name})")
+        return
+    doc.add_picture(str(path), width=Cm(width_cm))
+    doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    caption(doc, label)
+
+
+def _v2_data(doc, H2) -> None:
+    from crisis_atlas.viz import catalog
+
+    H2("3.7. Phân loại biến và quy trình dữ liệu (rubric 1.1)")
+    para(doc, "Mỗi biến được phân theo thang đo (định danh, thứ tự, khoảng, tỉ lệ) và hai kiểu riêng của môn học là thời gian "
+              "và không gian. Nhóm: G = lực toàn cầu, B = phơi nhiễm, V = dễ tổn thương, R = chống chịu.")
+    table(doc, list(catalog.COLUMNS), [list(r) for r in catalog.VARIABLES], [4.4, 1.3, 2.3, 3.6, 2.2, 2.2], font_pt=9)
+    caption(doc, "Bảng 3.7. Danh mục biến. Nguồn: app/pages/8_Dữ_liệu_và_dữ_liệu_thiếu.py (viz/catalog.py).")
+    picture(doc, "item3_pipeline_light.jpg", "Hình 3.7. Quy trình từ dữ liệu thô đến dashboard")
+    H2("3.8. Dữ liệu thiếu và cách xử lý (rubric 2.3)")
+    para(doc, "Ô nào thiếu được phân loại thành bốn trạng thái: có dữ liệu, thay thế bằng chuỗi khác, chưa công bố tại tháng đó "
+              "và thiếu thật. Biến năm chỉ xuất hiện từ tháng công bố (độ trễ ghi trong config), chỉ điền xuôi, không nội suy ngược, "
+              "để Blind Replay không dùng thông tin chưa có.")
+    picture(doc, "item3_coverage_light.jpg", "Hình 3.8. Độ phủ dữ liệu theo nước, biến và thời gian (theme sáng)")
+    picture(doc, "item3_missing_vnm_light.jpg", "Hình 3.9. Dữ liệu thiếu của một nước (Việt Nam)")
+
+
+def _v2_design(doc, H2) -> None:
+    from crisis_atlas.viz import beforeafter, stories
+
+    H2("4.6. User Stories, chọn nhóm biểu đồ và wireframe (rubric 1.2, 1.3)")
+    for sid, s in stories.USER_STORIES.items():
+        doc.add_paragraph(f"{sid} ({s['level']})", style="Heading 3")
+        para(doc, s["text"])
+        para(doc, f"**Đáp ứng bởi:** {s['modules']}.")
+        table(doc, list(stories.CHOICE_COLUMNS), [list(r) for r in stories.CHART_CHOICES[sid]], [3.1, 2.9, 2.5, 3.1, 4.4], font_pt=9)
+        caption(doc, f"Bảng 4.6 ({sid}). Chọn nhóm biểu đồ theo câu hỏi của người dùng")
+        name, label = stories.WIREFRAMES[sid]
+        picture(doc, name, "Hình. " + label)
+    H2("4.7. Thuộc tính tiền chú ý và nguyên lý Gestalt (rubric 1.3)")
+    table(doc, list(stories.PREATTENTIVE_COLUMNS), [list(r) for r in stories.PREATTENTIVE], [3.4, 7.4, 5.2], font_pt=9)
+    caption(doc, "Bảng 4.7a. Thuộc tính tiền chú ý được dùng trong app")
+    table(doc, list(stories.GESTALT_COLUMNS), [list(r) for r in stories.GESTALT], [3.4, 7.4, 5.2], font_pt=9)
+    caption(doc, "Bảng 4.7b. Nguyên lý Gestalt được dùng trong app")
+    for name, label in stories.EXAMPLE_IMAGES.values():
+        picture(doc, name, "Hình. " + label, width_cm=13)
+    H2("4.8. Màu HSL, trắng đen và người mù màu (rubric 2.1)")
+    para(doc, "Mọi màu định nghĩa bằng HSL trong viz/colors.py. Thang phân kỳ xanh dương (thấp) – cam (cao) có độ sáng CIELAB "
+              "đối xứng quanh điểm giữa; bốn pha có độ sáng L khác nhau (kèm marker khác nhau) để in xám vẫn phân biệt được. "
+              "Màu đỏ sẫm dành riêng cho khủng hoảng và ngưỡng 3σ. Kiểm tra bằng mô phỏng Machado (2009) và ảnh xám "
+              "(scripts/check_palette.py); chưa kiểm chứng bằng giấy in hay người mù màu thật.")
+    picture(doc, "palette_check.png", "Hình 4.8. Kiểm tra bảng màu: bình thường, deuteranopia, protanopia, tritanopia, thang xám")
+    picture(doc, "item1_m3_light.jpg", "Hình 4.9. Module 3 sau khi áp bảng màu mới (theme sáng)", width_cm=13)
+    picture(doc, "item1_m3_dark.jpg", "Hình 4.10. Module 3 (theme tối)", width_cm=13)
+    H2("4.9. Bảng quyết định thiết kế (rubric 2.1)")
+    para(doc, "Mỗi dòng ghi lỗi của bản trước, quyết định thiết kế và lý do; bản đầy đủ nằm ở trang Before/After của app.")
+    table(doc, ["Lỗi của bản trước", "Quyết định thiết kế", "Lý do"], [list(r) for r in beforeafter.DECISIONS], [5, 5.5, 5.5], font_pt=9)
+    caption(doc, "Bảng 4.9. Bảng quyết định thiết kế")
+    for name, label in [("item2_beforeafter_pair2_light.jpg", "Hình 4.11. Cặp trước/sau 2"),
+                        ("item2_beforeafter_pair4_light.jpg", "Hình 4.12. Cặp trước/sau 4"),
+                        ("item2_beforeafter_pair3_dark.jpg", "Hình 4.13. Cặp trước/sau 3 (theme tối)")]:
+        picture(doc, name, label, width_cm=14)
+
+
+def _v2_results(doc, H2) -> None:
+    H2("5.7. Phân phối (rubric 2.2)")
+    para(doc, "Phân phối EMP của 12 nước vẽ chung thang trục, kèm vạch trung bình, ngưỡng 3σ, 2σ và tô riêng giai đoạn hiệu chỉnh "
+              "1995–2005. Số đợt khác nhau giữa các nước vì σ tính riêng từng nước. Phân phối Lift của tháng tiền khủng hoảng "
+              "so với tháng bình thường vẽ cho ba không gian B, C, D.")
+    picture(doc, "item4_emp_distribution_light.jpg", "Hình 5.7. Phân phối EMP của 12 nước (nguồn: data/processed, đơn vị: độ lệch chuẩn)")
+    picture(doc, "item4_lift_distribution_dark.jpg", "Hình 5.8. Phân phối Neighborhood Lift, tháng tiền khủng hoảng và bình thường")
+    H2("5.8. Bất định và khoảng tin cậy (rubric 2.2)")
+    para(doc, "Forest plot lấy trực tiếp từ reports/ablation_bootstrap.csv, không tính lại. Khoảng chứa 0 nghĩa là chưa thấy khác biệt "
+              "đáng tin. Ở quy tắc chính 3σ, chỉ các khoảng của C − B (historical) nằm hẳn trên 0 ở cả hai kiểu cụm; D − B theo làn sóng "
+              "chỉ vừa qua 0 (cận dưới +0,0047). Module 3 hiển thị Lift kèm dải theo k, ẩn khi thiếu láng giềng tối thiểu.")
+    picture(doc, "item5_forest_dark.jpg", "Hình 5.9. Forest plot chênh lệch Lift giữa các không gian (bootstrap)")
+    picture(doc, "item5_m3_lift_k_light.jpg", "Hình 5.10. Module 3: Lift theo thời gian, dải theo k", width_cm=14)
+    H2("5.9. Dữ liệu không gian (rubric 2.3)")
+    para(doc, "Bản đồ 12 nước chạy ngoại tuyến (đa giác Natural Earth 110m đóng gói trong repo, miền công cộng), liên kết với heatmap "
+              "của Module 2: bấm một nước thì hàng của nước đó sáng lên. Viền đỏ sẫm đánh dấu nước khởi phát trong tháng.")
+    picture(doc, "item6_map_2008-10_light.jpg", "Hình 5.11. Bản đồ tháng 10/2008: 6 nước khởi phát", width_cm=14)
+    picture(doc, "item6_map_2024-12_dark.jpg", "Hình 5.12. Bản đồ tháng 12/2024 (theme tối)", width_cm=14)
+
+
+def _v2_eval(doc, H2) -> None:
+    from crisis_atlas.viz import stories
+
+    H2("6.1. Đáp ứng User Stories (rubric 2.3)")
+    para(doc, "Mức đáp ứng: \"Đủ\" khi có module trả lời được và có bằng chứng; \"Một phần\" khi trả lời được nhưng có giới hạn đã nói rõ; "
+              "\"Chưa đánh giá\" là phần chờ kết quả user study (chưa có người tham gia, để trống có chủ đích).")
+    for sid, s in stories.USER_STORIES.items():
+        doc.add_paragraph(f"{sid} ({s['level']})", style="Heading 3")
+        table(doc, list(stories.EVAL_COLUMNS), [list(r) for r in stories.EVALUATION[sid]], [4, 3.6, 2, 6.4], font_pt=9)
+        caption(doc, f"Bảng 6.1 ({sid}). Tiêu chí, module, mức đáp ứng và bằng chứng")
+    H2("6.2. Nhiệm vụ của user study theo story")
+    para(doc, "Nhiệm vụ US1: trong tháng X, theo kênh Y, ba nước nào chịu ngoại lực hiệu dụng lớn nhất. Chọn theo luật cố định đặt trong "
+              "config trước khi chạy (bốn kênh khác nhau, 2006–2023, loại làn sóng 2008 và 2020, khoảng cách hạng 3 và hạng 4 từ 0,3 "
+              "trở lên); đáp án nằm ngoài git. Baseline hiển thị biểu đồ 12 đường cùng dữ liệu, cùng cửa sổ 60 tháng. Nhiệm vụ US2: "
+              "phán đoán bất ổn 12 tháng tới ở chế độ Blind Replay.")
+    picture(doc, "item8_us1_atlas_heatmap_light.jpg", "Hình 6.1. Nhiệm vụ US1 trên CRISIS ATLAS: heatmap 60 tháng", width_cm=14)
+    picture(doc, "item8_us1_atlas_map_light.jpg", "Hình 6.2. Nhiệm vụ US1 trên CRISIS ATLAS: bản đồ tại tháng hỏi", width_cm=14)
+    picture(doc, "item8_us1_baseline_lines_light.jpg", "Hình 6.3. Nhiệm vụ US1 trên baseline: 12 đường", width_cm=14)
+
+
 # ---------------------------------------------------------------- 01 báo cáo
 
 
-def build_report(path: Path) -> None:
+def build_report(path: Path, v2: bool = False) -> None:
     doc = new_doc()
     title_page(doc, "CRISIS ATLAS", SUBTITLE,
                [COURSE, "Sinh viên thực hiện: ……………………", "Giảng viên hướng dẫn: ……………………",
@@ -347,6 +463,8 @@ def build_report(path: Path) -> None:
 
     H1 = lambda t: doc.add_paragraph(t, style="Heading 1")
     H2 = lambda t: doc.add_paragraph(t, style="Heading 2")
+    if v2:
+        note(doc, "Bản v2: thêm các mục theo rubric (đánh dấu rubric x.y ở tiêu đề). Đối chiếu từng mục rubric: docs/rubric_mapping.md.")
 
     H1("Tóm tắt")
     note(doc, "150–250 chữ: vấn đề, dữ liệu (12 nước × 1995–2024 × tháng), 5 module, "
@@ -431,6 +549,8 @@ def build_report(path: Path) -> None:
     formula(doc, FORMULAS[2])
     note(doc, "Tỷ lệ phương sai giữ lại của PC1–PC2; Lift tính trên không gian gốc; quy tắc loại láng giềng; "
               "k = 10/20/30/50 và khoảng biến động.")
+    if v2:
+        _v2_data(doc, H2)
 
     H1("Chương 4. Thiết kế trực quan")
     H2("4.1. Trừu tượng hóa dữ liệu và nhiệm vụ (khung Munzner)")
@@ -463,6 +583,8 @@ def build_report(path: Path) -> None:
     H2("4.5. Before / after")
     figure_slot(doc, "Hình 4.6. Trái: 12 đường tỷ giá chồng nhau. Phải: Exposure Matrix")
     note(doc, "Giải thích từng quyết định thiết kế đã sửa gì.")
+    if v2:
+        _v2_design(doc, H2)
 
     H1("Chương 5. Kết quả khám phá")
     for t, n in [("5.1. Ngoại lực tích tụ trước các làn sóng (Q1)", "Module 1."),
@@ -479,6 +601,8 @@ def build_report(path: Path) -> None:
         ["D", "C + B", "", "", ""],
     ], [2.5, 4.5, 2.5, 3, 3.5])
     caption(doc, "Bảng 5.x. Kết quả ablation")
+    if v2:
+        _v2_results(doc, H2)
 
     H1("Chương 6. Đánh giá: mini user study (Q3)")
     note(doc, "Thiết kế within-subjects 2 × 2, 8 người, 4 tình huống mỗi giao diện. Báo cáo mô tả: độ chính xác, "
@@ -490,6 +614,8 @@ def build_report(path: Path) -> None:
         ["Độ tự tin (1–5, TB)", "", ""],
         ["Báo động giả", "", ""],
     ], [6.5, 4.5, 5])
+    if v2:
+        _v2_eval(doc, H2)
 
     H1("Chương 7. Thảo luận và giới hạn")
     H2("7.1. Kiểm soát sai lệch")
@@ -790,8 +916,13 @@ def build_plan(path: Path) -> None:
     doc.save(path)
 
 
+def build_report_v2(path: Path) -> None:
+    build_report(path, v2=True)
+
+
 # ---------------------------------------------------------------- main
 
+REPORT_V2 = "01_Bao_cao_do_an_v2.docx"
 DOCS_TO_BUILD = {
     "00_De_xuat_do_an.docx": build_proposal,
     "01_Bao_cao_do_an.docx": build_report,
@@ -799,6 +930,7 @@ DOCS_TO_BUILD = {
     "03_User_study.docx": build_user_study,
     "04_Kich_ban_bao_ve.docx": build_defense,
     "05_Ke_hoach_va_tien_do.docx": build_plan,
+    REPORT_V2: build_report_v2,
 }
 
 
@@ -806,11 +938,14 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="ghi đè file đã có")
+    ap.add_argument("--v2", action="store_true", help=f"chỉ dựng lại {REPORT_V2}, không đụng các file khác")
     args = ap.parse_args()
     DOCS.mkdir(exist_ok=True)
     for name, fn in DOCS_TO_BUILD.items():
+        if args.v2 and name != REPORT_V2:
+            continue
         out = DOCS / name
-        if out.exists() and not args.force:
+        if out.exists() and not args.force and not (args.v2 and name == REPORT_V2):
             print(f"bỏ qua (đã có): {out.name}")
             continue
         fn(out)

@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from crisis_atlas.analysis import replay as rp
-from crisis_atlas.viz import data, ui
+from crisis_atlas.viz import data, ui, us1_ui
 from crisis_atlas.viz import map as vmap
 from crisis_atlas.viz import replay as vr
 from crisis_atlas.viz import replay_ui as rui
@@ -22,6 +22,12 @@ st.header("5 · Blind Replay")
 st.caption("Nếu đứng ở quá khứ, ta có nhận ra không? Bạn đứng ở một tháng đã khóa và chỉ thấy dữ liệu có đến hết tháng đó "
            "(bản đồ dùng PCA fit đến hết 2005 rồi đóng băng). Hãy tự phán đoán trước khi mở kết quả. "
            "Đây là **pseudo-real-time**: không có dữ liệu theo từng phiên bản công bố, nên chỉ che tương lai chứ không tái hiện đúng số liệu lúc đó.")
+
+if us1_ui.task_type_selector() == "US1":  # nhiệm vụ US1: cùng câu hỏi và cách trả lời ở cả hai giao diện
+    us1_ui.us1_task("atlas", data.load_panel(), data.load_episodes(3.0))
+    rui.session_log(True)
+    ui.sidebar_controls()
+    st.stop()
 
 case = rui.select_case(rd, "atlas")
 if case is None:

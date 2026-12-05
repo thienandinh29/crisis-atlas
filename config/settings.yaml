@@ -172,3 +172,16 @@ user_study:
     P6: [[B, S1], [A, S2]]
     P7: [[B, S2], [A, S1]]
     P8: [[B, S2], [A, S1]]
+  # Nhiệm vụ US1 (cấp chiến lược): "Trong tháng X, theo kênh Y, 3 nước nào chịu ngoại lực hiệu dụng lớn nhất?"
+  # Quy tắc chốt với người làm đồ án 2026-12-05, ghi TRƯỚC khi chạy scripts/select_us1_tasks.py.
+  us1:
+    n_tasks: 4                       # mỗi nhiệm vụ một kênh khác nhau
+    sets: {S1: [1, 2], S2: [3, 4]}   # số thứ tự nhiệm vụ trong từng bộ; giữ nguyên sơ đồ 2 × 2 ở trên
+    months: ["2006-01", "2023-12"]
+    exclude_waves: ["2008", "2020"]  # như các ca US2
+    min_gap_3rd_4th: 0.3             # z của nước thứ 3 phải hơn nước thứ 4 ít nhất ngần này (đáp án không mơ hồ)
+    min_months_apart: 12             # hai nhiệm vụ cách nhau ít nhất 12 tháng
+    window_months: 60                # cả hai giao diện cho xem 60 tháng đến hết tháng X, không có gì sau X
+    seed: 20261205
+    # Đáp án = 3 nước có z ngoại lực hiệu dụng cao nhất ở tháng X (đúng z của heatmap Module 2), để ngoài git.
+    # Chấm điểm: số nước trùng đáp án (0–3), thời gian, độ tự tin 1–5.

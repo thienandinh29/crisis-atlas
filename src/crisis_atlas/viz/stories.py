@@ -1,0 +1,125 @@
+"""Hai User Story (nguyên văn theo yêu cầu của người làm đồ án), lý do chọn nhóm biểu đồ, thuộc tính tiền chú ý và nguyên lý Gestalt.
+
+Nguồn duy nhất cho trang "User Stories & wireframe" (hạng mục 7), trang "Đáp ứng User Stories" (hạng mục 8) và các test.
+Mọi mô tả "ở đâu trong app" phải đúng với code; test kiểm các ảnh minh họa có tồn tại.
+"""
+
+from __future__ import annotations
+
+# Nguyên văn, không sửa chữ.
+USER_STORIES = {
+    "US1": {
+        "level": "cấp chiến lược",
+        "role": "giám đốc rủi ro của một quỹ đầu tư vào thị trường mới nổi",
+        "text": ("Là giám đốc rủi ro của một quỹ đầu tư vào thị trường mới nổi, tôi muốn xem ngoại lực toàn cầu đang tích tụ ở đâu "
+                 "và nước nào phơi nhiễm nhiều nhất để quyết định giảm tỷ trọng ở những thị trường dễ tổn thương trước khi áp lực bùng phát."),
+        "modules": "Module 1, Module 2, bản đồ",
+    },
+    "US2": {
+        "level": "cấp chuyên viên",
+        "role": "chuyên viên phân tích rủi ro quốc gia",
+        "text": ("Là chuyên viên phân tích rủi ro quốc gia, tôi muốn so sánh trạng thái hiện tại của một nước với các giai đoạn lịch sử "
+                 "tương tự và xem chúng đã kết thúc ra sao để viết báo cáo cảnh báo có căn cứ."),
+        "modules": "Module 3, Module 4, Module 5",
+    },
+}
+
+CHOICE_COLUMNS = ["Câu hỏi của người dùng", "Dữ liệu", "Nhóm biểu đồ", "Biểu đồ trong app", "Vì sao (kênh thị giác, nguyên tắc)"]
+
+CHART_CHOICES = {
+    "US1": [
+        ("Ngoại lực toàn cầu tích tụ khi nào?", "5 lực × 360 tháng (khoảng, tỉ lệ)", "Xu hướng theo thời gian, nhiều chuỗi cùng lúc",
+         "Module 1: heatmap lực × tháng",
+         "5 đường × 360 tháng chồng nhau thì rối; heatmap để màu mang giá trị nên thấy ngay lúc nhiều lực cùng cam (xem trang Before/After)."),
+        ("Nước nào phơi nhiễm nhiều nhất, qua kênh nào?", "12 nước (định danh) × tháng × 5 kênh", "So sánh theo hạng mục, theo thời gian",
+         "Module 2: heatmap nước × tháng, mỗi kênh một tab; bảng 3 nước đầu",
+         "Mỗi nước một hàng, chung một thang màu: so sánh bằng vị trí và màu. Bảng cho con số xếp hạng chính xác."),
+        ("Áp lực nằm ở đâu trên thế giới?", "Mã ISO-3 (không gian) × giá trị tại một tháng", "Không gian (choropleth)",
+         "Bản đồ dưới Module 2, bấm nước để chọn",
+         "Bản đồ cho thấy cụm địa lý (ví dụ nhiều nước châu Á cùng khởi phát 1997); chọn nước ở bản đồ làm sáng hàng ở heatmap."),
+        ("Áp lực bùng phát khi nào, để quyết định trước?", "Sự kiện khởi phát 3σ trên trục thời gian", "Chú thích sự kiện lên biểu đồ chính",
+         "Chấm trắng viền đen ở tháng khởi phát; viền chấm quanh các làn sóng",
+         "Gắn sự kiện vào đúng ô thời gian để mắt so ngoại lực trước, trong và sau khởi phát mà không phải chuyển sang biểu đồ khác."),
+    ],
+    "US2": [
+        ("Trạng thái hiện tại của một nước so với lịch sử?", "12 nước × 360 tháng, nhiều biến thu về 2 chiều", "Phân tán (quan hệ, khoảng cách)",
+         "Module 3: bản đồ trạng thái PCA, quỹ đạo của nước đang chọn",
+         "Khoảng cách trên bản đồ = mức giống nhau; màu và marker theo pha. Có ghi phương sai giữ lại và độ tin cậy vì PCA 2 chiều làm méo khoảng cách."),
+        ("Giai đoạn lịch sử nào giống nhất, kết cục ra sao?", "5 giai đoạn gần nhất (định danh, thời gian) + kết cục", "Bảng xếp hạng",
+         "Module 5: tab Giai đoạn tương tự",
+         "Cần đọc từng giai đoạn và kết cục có/không: bảng cho giá trị chính xác, 5 hàng đủ ít để đọc hết."),
+        ("Các làn sóng khủng hoảng kết thúc giống hay khác nhau?", "Chuỗi theo thời gian sự kiện (−24 đến +12 tháng)", "So sánh nhiều chuỗi cùng thang",
+         "Module 4: small multiples, mỗi làn sóng một ô",
+         "Cùng trục, cùng bố cục nên mắt so hình dạng ngay (Munzner: small multiples); ô ít đợt được cảnh báo là chưa đủ để nói mẫu hình."),
+        ("Tin kết quả tới đâu khi viết báo cáo?", "Ước lượng kèm khoảng, phân phối", "Bất định và phân phối",
+         "Lift qua k ở Module 3; forest plot; phân phối EMP và Lift",
+         "Thanh sai số và khoảng tin cậy cho biết chỗ nào chưa vững: khoảng chứa 0 nghĩa là chưa thấy khác biệt đáng tin."),
+    ],
+}
+
+# Lưu ý với ablation (đã chốt với người làm đồ án): chỉ C − B ở chế độ historical có khoảng tin cậy nằm hẳn trên 0.
+
+PREATTENTIVE_COLUMNS = ["Thuộc tính", "Dùng ở đâu trong app", "Để kéo mắt tới"]
+PREATTENTIVE = [
+    ("Màu (sắc độ)", "Module 1, 2, bản đồ: thang xanh dương – cam quanh một điểm giữa gần trắng", "khối cam = ngoại lực cao hơn bình thường"),
+    ("Cường độ (độ đậm)", "Heatmap và bản đồ: ô càng đậm thì |z| càng lớn; z gần 0 gần như không có mực", "những ô cực đoan trong một biểu đồ 12 × 360 ô"),
+    ("Hình dạng (marker)", "Module 3: tròn (bình thường), tam giác (tiền khủng hoảng), chữ x (khủng hoảng), vuông (hậu khủng hoảng)", "pha khủng hoảng, kể cả khi in trắng đen"),
+    ("Độ dày viền, vòng bao", "Bản đồ: viền đỏ sẫm dày = nước khởi phát trong tháng; viền xanh = nước đang chọn", "nước cần chú ý trong tháng đang xem"),
+    ("Vị trí so với mốc", "Forest plot: vạch đỏ sẫm ở 0; hình thoi rỗng là khoảng sát 0", "khoảng nào chứa 0, khoảng nào không"),
+    ("Kích cỡ", "Module 3: quỹ đạo có chấm to dần và đậm dần về tháng hiện tại", "hướng đi và độ gần với hiện tại"),
+]
+
+GESTALT_COLUMNS = ["Nguyên lý", "Dùng ở đâu trong app", "Tác dụng"]
+GESTALT = [
+    ("Gần (proximity)", "Module 4 và hàng ngoại lực của Blind Replay: tên kênh ghi ngay ở đầu cuối đường", "không phải nhìn qua lại giữa chú giải và đường"),
+    ("Tương đồng (similarity)", "Cùng màu và kiểu nét = cùng một kênh ở mọi ô small multiples; cùng marker = cùng pha ở mọi module", "nhận ra cùng một thứ ở nhiều nơi"),
+    ("Bao quanh (enclosure)", "Viền chấm quanh các làn sóng ở Module 1 và 2; hộp tứ phân vị ở biểu đồ phân phối", "nhóm các tháng thuộc cùng một làn sóng"),
+    ("Liên tục (continuity)", "Đường chuỗi thời gian; quỹ đạo có đuôi mờ dần ở Module 3", "mắt đi theo đường qua thời gian"),
+    ("Nền – hình (figure–ground)", "Bản đồ: nước ngoài 12 nước xám rất nhạt, 12 nước tô màu", "12 nước nổi lên khỏi nền địa lý"),
+]
+
+# Ảnh minh họa: tên file trong reports/figures (do scripts/make_gestalt_crops.py cắt từ ảnh chụp app)
+EXAMPLE_IMAGES = {
+    "color_intensity": ("item7_ex_color_intensity.png", "Màu và cường độ: khối cam của Module 1 nổi lên trên nền gần trắng"),
+    "outline_figure_ground": ("item7_ex_outline_figure_ground.png", "Viền dày và nền–hình: 6 nước khởi phát 10/2008 có viền đỏ sẫm, 12 nước nổi trên nền xám"),
+    "shape_similarity": ("item7_ex_shape_similarity.png", "Hình dạng và tương đồng: bốn pha khác nhau về marker và màu, giống nhau ở mọi module"),
+    "proximity": ("item7_ex_proximity.png", "Gần: tên kênh ghi ngay ở đầu đường, cùng màu với đường"),
+    "enclosure": ("item7_ex_enclosure.png", "Bao quanh: viền chấm quanh các làn sóng khủng hoảng"),
+    "continuity": ("item7_ex_continuity.png", "Liên tục: mắt đi theo từng đường chuỗi thời gian"),
+}
+
+WIREFRAMES = {
+    "US1": ("wireframe_us1.png", "Wireframe US1: đọc từ trên xuống (1 → 4). Bấm một nước ở bản đồ thì hàng của nước đó sáng lên ở Module 2."),
+    "US2": ("wireframe_us2.png", "Wireframe US2: chọn nước và tháng (1), đối chiếu trạng thái với lịch sử (2, 3), đọc các giai đoạn tương tự (4), so các làn sóng (5), rồi tự phán đoán và mở kết quả (6)."),
+}
+
+# ---------------------------------------------------------------- hạng mục 8: đáp ứng User Stories
+EVAL_COLUMNS = ["Tiêu chí (từ câu chữ của story)", "Module đáp ứng", "Mức đáp ứng", "Bằng chứng"]
+LEVELS = ["Đủ", "Một phần", "Chưa đánh giá"]
+
+EVALUATION = {
+    "US1": [
+        ("Thấy ngoại lực toàn cầu tích tụ khi nào", "Module 1", "Đủ",
+         "Thay đổi 12 tháng làm các đợt Fed thắt chặt 2004–06, 2017–18, 2022 hiện thành khối liền (ảnh item1_m1_light.jpg)."),
+        ("Biết nước nào phơi nhiễm nhiều nhất, qua kênh nào", "Module 2 (một tab mỗi kênh, bảng 3 nước), bản đồ", "Đủ",
+         "Tháng 10/2008 bản đồ viền đỏ sẫm đúng 6 nước khởi phát; tab VIX tô đậm các nước mở cửa vốn (ảnh item6_map_2008-10_light.jpg)."),
+        ("Quyết định trước khi áp lực bùng phát", "Module 1, 2; forest plot", "Một phần",
+         "Đồ án chỉ mô tả, không dự báo: ở chế độ blind mọi khoảng tin cậy của C − B và D − B đều chứa 0 (ảnh item5_forest_dark.jpg)."),
+        ("Đọc ra đúng và nhanh (nhiệm vụ US1 trong user study)", "Module 2 và bản đồ so với baseline 12 đường", "Chưa đánh giá",
+         "Điền sau khi chạy user study (bảng kết quả bên dưới tự tính khi có file trong user_study/responses/)."),
+    ],
+    "US2": [
+        ("So sánh trạng thái hiện tại với các giai đoạn tương tự", "Module 3, bảng Giai đoạn tương tự (Module 5)", "Đủ",
+         "Bản đồ PCA giữ 35% phương sai (độ tin cậy 0,79) nên khoảng cách và Lift tính trên không gian gốc; bảng chỉ lấy giai đoạn đã biết kết cục."),
+        ("Xem các giai đoạn đó kết thúc ra sao", "Cột kết cục ở Module 5, Module 4", "Đủ",
+         "Module 4: mỗi làn sóng một ô từ −24 đến +12 tháng; ô chỉ có 1–2 đợt được cảnh báo là chưa đủ để nói mẫu hình."),
+        ("Viết báo cáo cảnh báo có căn cứ", "Lift qua k (Module 3), forest plot, phân phối", "Một phần",
+         "Lift tháng tiền khủng hoảng gần như trùng tháng bình thường (chênh B −0,26, C +0,15, D +0,01): căn cứ mang tính mô tả, không phải xác suất."),
+        ("Phán đoán bất ổn đúng hơn (nhiệm vụ US2 trong user study)", "Blind Replay so với baseline", "Chưa đánh giá",
+         "Điền sau khi chạy user study."),
+    ],
+}
+EVIDENCE_IMAGES = {
+    "US1": [("item1_m1_light.jpg", "Module 1: tích tụ ngoại lực"), ("item6_map_2008-10_light.jpg", "Bản đồ 10/2008: 6 nước khởi phát")],
+    "US2": [("item5_m3_lift_k_light.jpg", "Module 3: Lift kèm khoảng qua k"), ("item2_m4_labels_light.jpg", "Module 4: các làn sóng")],
+}

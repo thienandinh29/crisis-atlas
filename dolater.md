@@ -1,0 +1,47 @@
+# Việc bạn tự làm hoặc tự kiểm
+
+Những việc tôi (Claude) không làm thay được: cần tài khoản, người thật, máy của bạn, hoặc phán đoán của bạn. Mỗi mục ghi **vì sao** và **làm thế nào**. Đánh dấu `[x]` khi xong. File được cập nhật sau mỗi hạng mục rubric; mục mới ghi ngày thêm.
+
+Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
+
+## Ngay bây giờ
+
+- [ ] **Đồng bộ checkout chính.** `D:\anthien\lmao\ProjectK` đã lên `master` mới nhất, nhưng `data/processed/` ở đó vẫn là bản dựng trước khi sửa kênh VIX (`ka_open`). App chạy ở đó sẽ hiện số cũ. Chạy trong thư mục đó:
+  ```powershell
+  uv run python scripts/build_panel.py
+  ```
+  ```powershell
+  uv run python scripts/build_analysis.py
+  ```
+  Server Streamlit cũ ở cổng 8501 cũng cần tắt rồi chạy lại.
+- [ ] **Repo đang riêng tư** (`thienandinh29/crisis-atlas`) vì `user_study/cases.csv` lộ các ca study. Chỉ chuyển về công khai **sau khi** chạy xong user study:
+  ```powershell
+  gh repo edit thienandinh29/crisis-atlas --visibility public --accept-visibility-change-consequences
+  ```
+
+## Dữ liệu
+
+- [ ] **Tải Laeven & Valencia bằng tay.** Trang IMF chặn tải bằng script. Lấy file từ https://ideas.repec.org/p/imf/imfwpa/2026-094.html, đặt vào `data/external/laeven_valencia_2026.xlsx`, rồi báo tôi để viết bước ghép. Kiểm tra file có cột **khủng hoảng tiền tệ** không (bản 2026 được mô tả là khủng hoảng ngân hàng); nếu không có, cần bản 2018 (1970–2017).
+- [ ] **Ghi ngày tải và phiên bản** các file tải tay (GPR, Chinn–Ito, Laeven & Valencia, GeoJSON bản đồ) vào `docs/02_Nhat_ky_du_lieu.docx`.
+
+## User study
+
+- [ ] **Tuyển 8 người** (tối thiểu 5 nếu thiếu, khi đó báo cáo là đánh giá định tính).
+- [ ] **Chạy thử toàn bộ quy trình với 1 người** (khoảng 25 phút sau khi thêm nhiệm vụ US1), sửa câu chữ chỗ nào người đó hiểu sai. Thử riêng 4 nhiệm vụ US1 (U1–U4, trang Blind Replay và Baseline, chọn "US1" ở đầu trang): mỗi nhiệm vụ nên xong trong khoảng 2 phút; nếu lâu hơn nhiều thì báo tôi để giảm số nhiệm vụ.
+- [ ] **Giữ file đáp án ngoài git:** `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` chỉ nằm trên máy bạn (máy khác chạy US1 mà thiếu file này thì app báo không chấm được). Đừng gửi cho người tham gia, đừng chụp màn hình có đáp án.
+- [ ] **Lưu nhật ký sau mỗi buổi:** ở trang Blind Replay và Baseline bấm "Tải nhật ký (CSV)", đặt file vào `user_study/responses/` (thư mục không đưa lên git). Trang "Đáp ứng User Stories" tự tính bảng kết quả mô tả từ đó; cột "Chưa đánh giá" của hai story bạn tự cập nhật trong `src/crisis_atlas/viz/stories.py` (`EVALUATION`) sau khi có số.
+
+## Báo cáo và bảo vệ
+
+- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Các chương 1, 2, 5.1–5.6, 7, 8 vẫn là ghi chú khung màu xám cần bạn viết; chỉ các mục có đánh dấu `rubric x.y` đã có nội dung. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
+- [ ] **Đọc `docs/rubric_mapping.md`** và điền đủ ảnh thay chỗ nào bạn muốn ảnh độ phân giải cao hơn (ảnh hiện là 800×500).
+- [ ] **Đọc lại cách diễn giải ablation** trước khi đưa vào báo cáo: với quy tắc chính, D tự nó không tách được tháng tiền khủng hoảng (+0,01); D − B dương là do B tệ đi. Chỉ C − B (historical) có khoảng tin cậy nằm hẳn trên 0. Đừng viết "kết hợp nội tại + ngoại lực tốt hơn".
+- [ ] **Quyết định câu chuyện "Fed thắt chặt 2013"** trong kịch bản bảo vệ: chuỗi lãi suất Fed phẳng năm 2013 (taper tantrum là lợi suất dài hạn). Dùng 2022 hoặc 2004–06 thay thế, hoặc yêu cầu thêm lợi suất 10 năm (đổi định nghĩa lực, cần bạn quyết).
+- [ ] **Quyết định Module 4 dùng 3σ hay 2σ** làm mặc định khi trình bày: ở 3σ các làn sóng 2013, 2018, 2020, 2022 chỉ có 1–2 đợt.
+- [ ] **Quay video dự phòng 2 phút** (đề xuất yêu cầu).
+
+## Kiểm tra bằng mắt (tôi đã chụp, nhưng bạn cần xem trên máy mình)
+
+- [ ] Mở app trên máy bạn ở **cả theme sáng và tối** (Streamlit: menu ⋮ → Settings → Theme).
+- [ ] **In thử trắng đen** một trang có màu pha (Module 3) để chắc 4 pha vẫn phân biệt được trên giấy. Theo mô phỏng, độ sáng 4 pha cách nhau ít nhất 19,9 L* và có marker riêng; máy in thật có thể khác.
+- [ ] **Xem `reports/figures/palette_check.png`** (thêm 2026-12-05): nếu bạn hoặc người quen bị mù màu, nhờ họ xác nhận 4 pha và hai đầu thang xanh dương–cam phân biệt được.

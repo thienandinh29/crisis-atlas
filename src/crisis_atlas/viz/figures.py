@@ -10,9 +10,7 @@ from plotly.subplots import make_subplots
 from crisis_atlas.config import settings
 from crisis_atlas.features.panel import SPECTRUM_FORCES
 
-from .colors import DIVERGING, ONSET_MARKER, Z_RANGE
-
-SELECT_BLUE = "#0072B2"
+from .colors import ACCENT, ACCENT_FILL, DIVERGING, ONSET_MARKER, WAVE_LINE, Z_RANGE, style
 
 
 def _add_waves(fig: go.Figure, rows: list[int]) -> None:
@@ -21,7 +19,7 @@ def _add_waves(fig: go.Figure, rows: list[int]) -> None:
         for r in rows:
             label = {"annotation_text": name, "annotation_position": "top left", "annotation_font_size": 11} \
                 if r == rows[0] else {}  # không truyền tham số chú thích khi không có chữ (Plotly sẽ chèn "new text")
-            fig.add_vrect(x0=x0, x1=x1, line_width=1, line_dash="dot", line_color="#222222",
+            fig.add_vrect(x0=x0, x1=x1, line_width=1, line_dash="dot", line_color=WAVE_LINE,
                           fillcolor="rgba(0,0,0,0)", row=r, col=1, **label)
 
 
@@ -30,8 +28,8 @@ def _add_range(fig: go.Figure, rows: list[int], time_range: tuple[pd.Timestamp, 
     if time_range is None or time_range == full:
         return
     for r in rows:
-        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=SELECT_BLUE,
-                      fillcolor="rgba(0,114,178,0.06)", row=r, col=1, layer="above")
+        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=ACCENT,
+                      fillcolor=ACCENT_FILL, row=r, col=1, layer="above")
 
 
 def _selectable_overlay(x: np.ndarray, y: np.ndarray) -> go.Scatter:
@@ -42,10 +40,14 @@ def _selectable_overlay(x: np.ndarray, y: np.ndarray) -> go.Scatter:
 
 
 def force_spectrum_fig(spec: pd.DataFrame, onsets: pd.Series,
-                       time_range: tuple[pd.Timestamp, pd.Timestamp] | None = None) -> go.Figure:
-    """5 hàng lực × tháng, màu phân kỳ theo z-score; dải/viền dọc là các làn sóng; thanh dưới là số nước khởi phát."""
+                       time_range: tuple[pd.Timestamp, pd.Timestamp] | None = None,
+                       row_labels: dict[str, str] | None = None) -> go.Figure:
+    """5 hàng lực × tháng, màu phân kỳ theo z-score; dải/viền dọc là các làn sóng; thanh dưới là số nước khởi phát.
+
+    row_labels: đổi nhãn hàng (trang Before/After dùng để vẽ bản "trước" với thay đổi theo tháng).
+    """
     keys = list(SPECTRUM_FORCES)
-    labels = [SPECTRUM_FORCES[k][0] for k in keys]
+    labels = [(row_labels or {}).get(k, SPECTRUM_FORCES[k][0]) for k in keys]
     dates = spec["date"]
     z = np.vstack([spec[f"z_{k}"].to_numpy() for k in keys])
     raw = np.vstack([spec[f"raw_{k}"].to_numpy() for k in keys])
@@ -65,22 +67,24 @@ def force_spectrum_fig(spec: pd.DataFrame, onsets: pd.Series,
     fig.update_yaxes(autorange="reversed", row=1, col=1)
     fig.update_yaxes(title_text="Số nước<br>khởi phát", dtick=1, row=2, col=1)
     fig.update_xaxes(range=[dates.min(), dates.max()], row=2, col=1)
-    fig.update_layout(height=470, margin=dict(l=10, r=10, t=30, b=10), dragmode="select", selectdirection="h",
-                      plot_bgcolor="white")
-    return fig
+    fig.update_layout(height=470, margin=dict(l=10, r=10, t=30, b=10), dragmode="select", selectdirection="h")
+    return style(fig)
 
 
 def exposure_fig(z: pd.DataFrame, raw: pd.DataFrame, expo: pd.DataFrame, episodes: pd.DataFrame,
                  names: dict[str, str], channel_unit: str,
                  time_range: tuple[pd.Timestamp, pd.Timestamp] | None = None,
-                 selected_country: str | None = None) -> go.Figure:
-    """Heatmap nước × tháng của ngoại lực hiệu dụng một kênh; chấm là tháng khởi phát khủng hoảng (3σ)."""
+                 selected_country: str | None = None, colorscale=None) -> go.Figure:
+    """Heatmap nước × tháng của ngoại lực hiệu dụng một kênh; chấm là tháng khởi phát khủng hoảng (3σ).
+
+    colorscale: chỉ để vẽ bản "trước" ở trang Before/After; mặc định là thang phân kỳ của dự án.
+    """
     countries = list(z.index)
     ylabels = [f"{names[c]} ({c})" for c in countries]
     dates = z.columns
     fig = go.Figure()
     fig.add_trace(go.Heatmap(
-        z=np.clip(z.to_numpy(), -Z_RANGE, Z_RANGE), x=dates, y=ylabels, colorscale=DIVERGING, zmin=-Z_RANGE,
+        z=np.clip(z.to_numpy(), -Z_RANGE, Z_RANGE), x=dates, y=ylabels, colorscale=colorscale or DIVERGING, zmin=-Z_RANGE,
         zmax=Z_RANGE, customdata=np.dstack([z.to_numpy(), raw.to_numpy(), expo.to_numpy()]),
         hovertemplate=("%{y}<br>%{x|%Y-%m}<br>z = %{customdata[0]:.2f}<br>ngoại lực = %{customdata[1]:.3g}"
                        "<br>phơi nhiễm = %{customdata[2]:.3g}<extra></extra>"),
@@ -89,26 +93,26 @@ def exposure_fig(z: pd.DataFrame, raw: pd.DataFrame, expo: pd.DataFrame, episode
     if len(episodes):
         lab = episodes.country.map(lambda c: f"{names[c]} ({c})")
         fig.add_trace(go.Scatter(
-            x=episodes.onset, y=lab, mode="markers", name="Khởi phát khủng hoảng (3σ)",
+            x=episodes.onset, y=lab, mode="markers", name="Khởi phát khủng hoảng (3σ)", showlegend=False,
             marker=dict(symbol="circle", size=9, color="white", line=dict(color=ONSET_MARKER, width=2)),
             hovertemplate="%{y}<br>khởi phát %{x|%Y-%m}<extra></extra>"))
     full = (dates.min(), dates.max())
     for name, w in settings()["waves"].items():
         fig.add_vrect(x0=pd.Timestamp(w["start"] + "-01"), x1=pd.Timestamp(w["end"] + "-01"), line_width=1,
-                      line_dash="dot", line_color="#222222", fillcolor="rgba(0,0,0,0)",
+                      line_dash="dot", line_color=WAVE_LINE, fillcolor="rgba(0,0,0,0)",
                       annotation_text=name, annotation_position="top left", annotation_font_size=11)
     if time_range is not None and time_range != full:
-        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=SELECT_BLUE,
-                      fillcolor="rgba(0,114,178,0.06)", layer="above")
+        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=ACCENT,
+                      fillcolor=ACCENT_FILL, layer="above")
     if selected_country in countries:
         i = countries.index(selected_country)
-        fig.add_hrect(y0=i - 0.5, y1=i + 0.5, line_width=2.5, line_color=SELECT_BLUE, fillcolor="rgba(0,0,0,0)")
+        fig.add_hrect(y0=i - 0.5, y1=i + 0.5, line_width=2.5, line_color=ACCENT, fillcolor="rgba(0,0,0,0)")
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(range=[dates.min(), dates.max()])
-    fig.update_layout(height=520, margin=dict(l=10, r=10, t=30, b=10), dragmode="select",
-                      legend=dict(orientation="h", y=-0.08), plot_bgcolor="white",
+    # không chú giải: chú thích dưới hình đã nói chấm trắng là tháng khởi phát (bớt một khối mực không mang dữ liệu)
+    fig.update_layout(height=520, margin=dict(l=10, r=10, t=30, b=10), dragmode="select", showlegend=False,
                       title=dict(text=channel_unit, font=dict(size=13), x=0.0))
-    return fig
+    return style(fig)
 
 
 def top_exposed(z: pd.DataFrame, time_range: tuple[pd.Timestamp, pd.Timestamp] | None, names: dict[str, str],

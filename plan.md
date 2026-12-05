@@ -128,3 +128,35 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 5. `reports/emp_episode_list.csv` (country, onset, length) and a Laeven & Valencia comparison script. **The L&V file is not on this machine** (not in `data/external/`, not in Downloads), so the comparison cannot run yet.
 6. `.python-version` (3.11), `config/sources.yaml`, `.claude/launch.json` port.
 - **Repo made PRIVATE 2026-12-05 until the user study is done.** Before that it was public for a short time (no forks or stars seen). Original note: `user_study/cases.csv` (country and month of the 8 study cases) and `reports/emp_episodes.csv` are now public, so anyone who finds the repo can work out the answers. If participants might see it, make the repo private until the study is done (`gh repo edit thienandinh29/crisis-atlas --visibility private --accept-visibility-change-consequences`) or move the case list out of git.
+
+## Rubric work on branch `feat/rubric` (started 2026-12-05)
+
+Goal: cover the course rubric (mid-term 1.1–1.3, final 2.1–2.3) without changing the analysis. Fixed and **not to be changed**: EMP labels, σ, panel, Lift, ablation, the neighbor rule, the chosen study cases. New charts read only existing data (`data/processed/`, `reports/*.csv`, `data/raw` for the missing-data view). Any doubt about the analysis goes into `log.md` and stops the work until the user answers. One commit per item, no push. Things only the user can do are in [dolater.md](dolater.md).
+
+User stories (verbatim from the user):
+- **US1 (strategic):** "Là giám đốc rủi ro của một quỹ đầu tư vào thị trường mới nổi, tôi muốn xem ngoại lực toàn cầu đang tích tụ ở đâu và nước nào phơi nhiễm nhiều nhất để quyết định giảm tỷ trọng ở những thị trường dễ tổn thương trước khi áp lực bùng phát." → Module 1, Module 2, map.
+- **US2 (analyst):** "Là chuyên viên phân tích rủi ro quốc gia, tôi muốn so sánh trạng thái hiện tại của một nước với các giai đoạn lịch sử tương tự và xem chúng đã kết thúc ra sao để viết báo cáo cảnh báo có căn cứ." → Module 3, Module 4, Module 5.
+
+| # | Rubric | Item | Status |
+| --- | --- | --- | --- |
+| 0 | | Branch, plan, log of PR #1 merge, dolater.md | done `911a635` |
+| 1 | 2.1 | Colors in HSL (blue–orange diverging, 4 phase colors with distinct lightness + marker/dash backup), `scripts/check_palette.py` (Machado 2009 + grayscale), contrast fixes | done `1026784` |
+| 2 | 2.1 | Data-ink pass on every module; 3 more before/after pairs | done `8d192b2` |
+| 3 | 1.1, 2.3 | Page "Dữ liệu & dữ liệu thiếu": variable taxonomy, pipeline diagram, missing-data heatmap (present / substituted / not yet published / truly missing) | done `42a230f` |
+| 4 | 2.2 | EMP distributions (12 small multiples); Lift distribution pre vs normal for B, C, D | done `f925f9e` |
+| 5 | 2.2 | Forest plot from `ablation_bootstrap.csv`; Lift error bars over k in Module 3 | done `9858447` |
+| 6 | 2.3 | Offline choropleth (Natural Earth 110m GeoJSON in repo) on the Module 2 page, linked to the heatmap | done (see log) |
+| 7 | 1.2, 1.3 | Page "User Stories & wireframe", wireframe PNGs, pre-attentive and Gestalt list with screenshots | done (see log) |
+| 8 | 2.3 | US1 tasks in the study (baseline gets a 12-country line chart), page "Đáp ứng User Stories", Module 3 click fix | done (see log) |
+| 9 | | `docs/rubric_mapping.md`; `make_docs.py` writes `docs/01_Bao_cao_do_an_v2.docx` only | done (see log) |
+
+Decisions taken with the user (2026-12-05):
+
+| Decision | Why |
+| --- | --- |
+| Bundle Natural Earth 110m country GeoJSON (public domain) | Plotly's default world map loads from cdn.plot.ly and is blank offline |
+| Save row-level Lift for B, C, D from the same ablation run (`data/processed/lift_rows.csv`); reports must stay byte-identical | Only D's row-level Lift was saved; B and C were only summarized |
+| `make_docs.py` writes a new file `docs/01_Bao_cao_do_an_v2.docx`; the six existing Word files are not touched | Re-running would overwrite any hand edits |
+| US1 tasks: the baseline shows a 12-country line chart of the same channel, same future hiding; answers computed from the panel, kept out of git | The baseline otherwise cannot answer a 12-country comparison |
+| Histogram "calibration period" = 1995–2005 months stacked in a separate shade | A histogram has no time axis |
+| Map month = a month slider inside the shared time range (default: last month) | Module 2 uses a range, a map needs one month |

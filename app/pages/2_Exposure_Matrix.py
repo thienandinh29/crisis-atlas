@@ -1,26 +1,28 @@
 """Module 2 · Exposure Matrix: ai hứng đòn nặng nhất, qua kênh nào?"""
 
+import pandas as pd
 import streamlit as st
 
 from crisis_atlas.config import settings
 from crisis_atlas.viz import data, figures, ui
+from crisis_atlas.viz.worldmap import choropleth_fig
 
 st.set_page_config(page_title="Exposure Matrix", layout="wide")
 
 
 @st.cache_data
 def _load():
-    return data.load_panel(), data.load_episodes(3.0)
+    return data.load_panel(), data.load_episodes(3.0), data.emp_ratio_matrix()
 
 
-panel, episodes = _load()
+panel, episodes, emp_ratio = _load()
 names = data.country_names()
 channels = list(settings()["transmission_channels"])
 
 st.header("2 · Exposure Matrix")
 st.caption("Ai hứng đòn nặng nhất, qua kênh nào? Cùng một cú sốc toàn cầu nhưng màu khác nhau theo hàng, vì mỗi nước phơi nhiễm khác nhau. "
            "Mỗi tab là một kênh trong ma trận truyền dẫn; chấm trắng viền đen là tháng khởi phát khủng hoảng (3σ). "
-           "Ô đậm là ngoại lực hiệu dụng cao (đỏ) hoặc thấp (xanh) so với mọi nước-tháng của cùng kênh.")
+           "Ô đậm là ngoại lực hiệu dụng cao (cam) hoặc thấp (xanh dương) so với mọi nước-tháng của cùng kênh.")
 
 tabs = st.tabs([data.CHANNEL_LABELS[c] for c in channels])
 changed = False
@@ -32,6 +34,49 @@ for ch, tab in zip(channels, tabs, strict=True):
                                    ui.get_time_range(), ui.get_country())
         ev = st.plotly_chart(fig, key=f"m2_{ch}", on_select="rerun", selection_mode=("box", "points"), width="stretch")
         changed = ui.apply_selection(ev, f"m2_{ch}", set_country=True) or changed
+
+# ---------------------------------------------------------------- bản đồ (cùng khoảng thời gian và quốc gia dùng chung)
+a, b = ui.get_time_range()
+months = [d.strftime("%Y-%m") for d in pd.date_range(a, b, freq="MS")]
+if len(months) > 1:
+    st.session_state.setdefault("m2_map_month", months[-1])
+    if st.session_state["m2_map_month"] not in months:
+        st.session_state["m2_map_month"] = months[-1]
+    st.session_state["_m2_map_widget"] = st.session_state["m2_map_month"]
+    mc1, mc2 = st.columns([3, 2])
+    with mc1:
+        st.select_slider("Tháng trên bản đồ (trong khoảng đã chọn)", options=months, key="_m2_map_widget",
+                         on_change=lambda: st.session_state.update(m2_map_month=st.session_state["_m2_map_widget"]))
+    with mc2:
+        qty = st.selectbox("Đại lượng", [*channels, "emp"], key="m2_map_qty",
+                           format_func=lambda k: "EMP / ngưỡng 3σ (1 = chạm ngưỡng)" if k == "emp" else data.CHANNEL_LABELS[k])
+    month = st.session_state["m2_map_month"]
+else:
+    month = months[0]
+    qty = st.selectbox("Đại lượng", [*channels, "emp"], key="m2_map_qty",
+                       format_func=lambda k: "EMP / ngưỡng 3σ (1 = chạm ngưỡng)" if k == "emp" else data.CHANNEL_LABELS[k])
+t = pd.Timestamp(month + "-01")
+if qty == "emp":
+    vals = emp_ratio[t]
+    extra = pd.Series("<br>1 = EMP chạm ngưỡng 3σ của nước đó", index=vals.index)
+    cb_title, what = "EMP / ngưỡng 3σ", "chỉ số áp lực ngoại hối EMP so với ngưỡng 3σ"
+else:
+    zq, rawq, expoq = data.exposure_matrix(panel, qty)
+    vals = zq[t]
+    extra = pd.Series([f"<br>ngoại lực = {rawq.at[c, t]:.3g}<br>phơi nhiễm = {expoq.at[c, t]:.3g}" for c in vals.index], index=vals.index)
+    cb_title, what = "z-score", f"ngoại lực hiệu dụng kênh {data.CHANNEL_LABELS[qty]}"
+on_now = sorted(episodes[episodes.onset == t].country)
+top = vals.idxmax()
+finding = f"Bản đồ {month}: {names[top]} có {what} cao nhất trong 12 nước ({vals[top]:+.1f})"
+finding += f"; {', '.join(names[c] for c in on_now)} khởi phát khủng hoảng 3σ trong tháng này" if on_now else "; không nước nào khởi phát trong tháng này"
+st.subheader(finding)
+map_ev = st.plotly_chart(choropleth_fig(vals, names, month, cb_title, extra, on_now, ui.get_country()), key=f"m2_map_{qty}",
+                         on_select="rerun", selection_mode=("points",), width="stretch")
+changed = ui.apply_country_click(map_ev, "m2_map") or changed
+st.caption("Màu theo mã ISO-3 của 12 nước (cam = cao, xanh dương = thấp, thang giống các heatmap phía trên); nước xám nằm ngoài phân tích. "
+           "Viền đỏ sẫm = có khởi phát khủng hoảng 3σ trong đúng tháng này; viền xanh = quốc gia đang chọn: **bấm một nước để chọn nước đó, "
+           "heatmap phía trên sẽ tô sáng hàng của nước đó** (nên bấm vào mã nước, không kéo chuột). Bản đồ vẽ từ ranh giới Natural Earth 110m đóng gói trong repo nên không cần mạng. "
+           "Nguồn: data/processed/panel.csv, labels.csv; ranh giới: Natural Earth (public domain).")
 if changed:
     st.rerun()
 ui.sidebar_controls()
