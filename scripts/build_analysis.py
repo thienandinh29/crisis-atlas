@@ -10,6 +10,7 @@ Ghi:
   reports/pca_summary.md, reports/pca_loadings_*.csv
   reports/ablation_summary.csv, ablation_by_wave.csv, ablation_bootstrap.csv, ablation.md
   reports/figures/pca_*.png
+  data/processed/lift_rows.csv                                          Lift từng dòng của B, C, D (pre, normal; quy tắc chính, 3σ)
 """
 
 from __future__ import annotations
@@ -128,6 +129,7 @@ def main() -> None:
     # ---------------- Ablation
     spaces = cfg["ablation"]["spaces"] + cfg["ablation"]["report_separately"] + cfg["ablation"]["sensitivity_spaces"]
     summ, by_wave, details = run_ablation(df, episodes, spaces)
+    write_lift_rows(df, details)
     summ.round(4).to_csv(REPORTS / "ablation_summary.csv", index=False)
     by_wave.round(4).to_csv(REPORTS / "ablation_by_wave.csv", index=False)
 
@@ -142,6 +144,24 @@ def main() -> None:
     boot.round(4).to_csv(REPORTS / "ablation_bootstrap.csv", index=False)
     write_ablation_report(summ, by_wave, boot)
     print("ablation xong")
+
+
+def write_lift_rows(df: pd.DataFrame, details: dict) -> None:
+    """Lift từng dòng (trung bình qua k, đúng con số ablation dùng) cho B, C, D ở tháng pre và normal, quy tắc chính, 3σ.
+
+    Chỉ ghi lại kết quả của cùng lần chạy ablation (không tính khác); dùng cho biểu đồ phân phối Lift.
+    """
+    rule = rules()[0]
+    parts = []
+    for mode in ("historical", "blind"):
+        for space in ("B", "C", "D"):
+            d = details[(space, mode, "3s", False, rule)]
+            keep = d["pre"] | d["nor"]
+            rows = d["rows"][keep]
+            parts.append(pd.DataFrame({"date": df["date"].to_numpy()[rows], "country": df["country"].to_numpy()[rows],
+                                       "mode": mode, "space": space, "rule": rule,
+                                       "phase": np.where(d["pre"][keep], "pre", "normal"), "lift": d["lift"][keep]}))
+    pd.concat(parts, ignore_index=True).to_csv(PROCESSED_DIR / "lift_rows.csv", index=False)
 
 
 def write_ablation_report(summ: pd.DataFrame, by_wave: pd.DataFrame, boot: pd.DataFrame) -> None:

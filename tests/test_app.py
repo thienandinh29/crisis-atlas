@@ -15,7 +15,8 @@ PAGE5 = str(ROOT / "app/pages/5_Blind_Replay.py")
 PAGE6 = str(ROOT / "app/pages/6_Baseline_TimeSeries.py")
 PAGE7 = str(ROOT / "app/pages/7_Before_After.py")
 PAGE8 = str(ROOT / "app/pages/8_Dữ_liệu_và_dữ_liệu_thiếu.py")
-PAGES = [str(ROOT / "app/Home.py"), PAGE1, PAGE2, PAGE3, PAGE4, PAGE5, PAGE6, PAGE7, PAGE8]
+PAGE9 = str(ROOT / "app/pages/9_Phân_phối_và_bất_định.py")
+PAGES = [str(ROOT / "app/Home.py"), PAGE1, PAGE2, PAGE3, PAGE4, PAGE5, PAGE6, PAGE7, PAGE8, PAGE9]
 
 
 @pytest.mark.parametrize("page", [p for p in PAGES if "Crisis_Fingerprint" not in p])  # trang 4 cố ý cảnh báo ở 3σ

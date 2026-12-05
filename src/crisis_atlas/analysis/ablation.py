@@ -80,7 +80,8 @@ def run_combo(df: pd.DataFrame, episodes: pd.DataFrame, space: str, mode: str, l
     ep_cluster = np.where(pre, [f"{c}|{o}" for c, o in zip(country, onset, strict=True)],
                           [f"{c}|{y}" for c, y in zip(country, year, strict=True)])
     wave_cluster = np.where(pre & (waves != "none") & (waves != ""), waves, ep_cluster)
-    detail = {"lift": L.mean(axis=1), "pre": pre, "nor": nor, "ep_cluster": ep_cluster, "wave_cluster": wave_cluster}
+    detail = {"lift": L.mean(axis=1), "pre": pre, "nor": nor, "ep_cluster": ep_cluster, "wave_cluster": wave_cluster,
+              "rows": query}  # chỉ số dòng của df ứng với từng phần tử (để lưu Lift từng dòng; không đổi cách tính)
     by_wave = []
     for w in sorted(set(waves[pre])):
         sel = pre & (waves == w)
