@@ -23,8 +23,8 @@ RED = RGBColor(0xB0, 0x30, 0x30)
 MINUS = "−"  # dấu trừ đúng, khớp với bảng của reports/
 
 
-def _csv(name: str) -> pd.DataFrame:
-    return pd.read_csv(REPORTS / name, encoding="utf-8-sig")
+def _csv(name: str, **kw) -> pd.DataFrame:
+    return pd.read_csv(REPORTS / name, encoding="utf-8-sig", **kw)
 
 
 def _num(x: float, d: int = 2, sign: bool = False) -> str:
@@ -51,6 +51,10 @@ class Results:
         self.by_wave = _csv("ablation_by_wave.csv")
         self.episodes = _csv("emp_episode_list.csv")
         self.params = _csv("emp_params.csv")
+        lv, lv_emp = REPORTS / "laeven_valencia_check.csv", REPORTS / "laeven_valencia_check_emp.csv"
+        # đối chiếu với L&V (khủng hoảng ngân hàng, theo năm); None nếu chưa chạy scripts/compare_laeven_valencia.py
+        self.lv = _csv(lv.name, dtype=str).fillna("") if lv.exists() else None
+        self.lv_emp = _csv(lv_emp.name, dtype=str).fillna("") if lv_emp.exists() else None
         self.cfg = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text(encoding="utf-8"))
         pca = (REPORTS / "pca_summary.md").read_text(encoding="utf-8")
         self.pc12 = float(re.search(r"PC1\+PC2 = ([\d.]+)%", pca).group(1))
@@ -215,12 +219,35 @@ def build(path: Path, mk) -> None:
     for iso, name in zip(cfg["countries"], mk.COUNTRIES, strict=True):
         e3 = ep[(ep.country == iso) & (ep.threshold == "3σ")].onset_month.tolist()
         e2 = ep[(ep.country == iso) & (ep.threshold == "2σ")]
-        rows.append([name, _num(float(thr[iso]), 2), ", ".join(e3) or "—", str(len(e2)), "chờ tải file"])
-    mk.table(doc, ["Nước", "Ngưỡng 3σ của EMP", "Khởi phát 3σ", "Số đợt 2σ", "Laeven & Valencia"], rows, [3, 2.6, 6.2, 1.8, 2.4], font_pt=9)
-    mk.caption(doc, "Bảng 3.4. Đợt áp lực ngoại hối theo nước (nguồn: reports/emp_episode_list.csv, emp_params.csv)")
+        if R.lv is None:
+            lv_cell = "chờ tải file"
+        else:
+            x = R.lv[R.lv.country == iso]
+            lv_cell = "; ".join(f"{int(r.lv_start)} ({'có' if r.emp3_near else 'không có'} EMP 3σ gần)" for r in x.itertuples()) or "—"
+        rows.append([name, _num(float(thr[iso]), 2), ", ".join(e3) or "—", str(len(e2)), lv_cell])
+    mk.table(doc, ["Nước", "Ngưỡng 3σ của EMP", "Khởi phát 3σ", "Số đợt 2σ", "Khủng hoảng ngân hàng L&V (năm bắt đầu)"], rows, [2.6, 2.2, 5.0, 1.6, 4.6], font_pt=9)
+    mk.caption(doc, "Bảng 3.4. Đợt áp lực ngoại hối theo nước và khủng hoảng ngân hàng của Laeven & Valencia (nguồn: reports/emp_episode_list.csv, emp_params.csv, laeven_valencia_check.csv)")
     P(f"Đối chiếu tạm với 24 sự kiện nổi tiếng viết tay từ trước khi xem kết quả (config/known_episodes.yaml): khớp {R.known3[0]}/{R.known3[1]} "
       f"sự kiện ở 3σ và {R.known2[0]}/{R.known2[1]} ở 2σ. Đây chưa phải đối chiếu với cơ sở dữ liệu Laeven và Valencia.")
-    todo(doc, "đối chiếu với Laeven & Valencia (cần tải file tay, xem dolater.md), rồi điền cột cuối Bảng 3.4 và 1–2 câu nhận xét ca khớp, ca không khớp.")
+    if R.lv is None:
+        todo(doc, "đối chiếu với Laeven & Valencia (cần tải file tay, xem dolater.md), rồi điền cột cuối Bảng 3.4 và 1–2 câu nhận xét ca khớp, ca không khớp.")
+    else:
+        tol = cfg["labels"]["cross_check"]["lv_tolerance_years"]
+        n_a, n_a3 = len(R.lv), int((R.lv.emp3_near != "").sum())
+        n_b, n_b3 = len(R.lv_emp), int((R.lv_emp.lv_start_near != "").sum())
+        no_emp = R.lv[R.lv.emp3_near == ""]
+        no_emp_txt = ", ".join(f"{r.country} {int(r.lv_start)}" for r in no_emp.itertuples()) or "không có"
+        no_lv_countries = [mk.COUNTRIES[i] for i, k in enumerate(cfg["countries"]) if k not in set(R.lv.country)]
+        oct08 = R.lv_emp[(R.lv_emp.onset_month == "2008-10") & (R.lv_emp.lv_start_near == "")]
+        P(f"**Đối chiếu với Laeven và Valencia (2026).** Cơ sở dữ liệu này là khủng hoảng **ngân hàng**, chỉ có năm bắt đầu và kết thúc, không có khủng "
+          f"hoảng tiền tệ; vì vậy nó không kiểm chứng nhãn EMP mà chỉ cho biết các đợt áp lực ngoại hối có đi cùng khủng hoảng ngân hàng hay không. "
+          f"Quy tắc ghép đặt trước khi xem kết quả: khởi phát EMP trùng khi nằm trong ±{tol} năm quanh năm bắt đầu (cửa sổ {2 * tol + 1} năm, nên một phần "
+          f"trùng hợp là ngẫu nhiên). Kết quả: {n_a3}/{n_a} khủng hoảng ngân hàng của 12 nước có đợt EMP 3σ gần (không có: {no_emp_txt}); ngược lại "
+          f"chỉ {n_b3}/{n_b} đợt EMP 3σ có khủng hoảng ngân hàng đi kèm. Điều này hợp lý vì khủng hoảng ngân hàng hiếm hơn nhiều so với đợt áp lực ngoại hối; "
+          f"đặc biệt, {len(oct08)} nước cùng khởi phát tháng 10/2008 không có khủng hoảng ngân hàng trong nhóm này. "
+          f"Nước không có khủng hoảng ngân hàng nào bắt đầu từ {int(per['start'][:4]) - tol} (các khủng hoảng sớm hơn, như Ấn Độ 1993 hay Chile 1981, không ghép): "
+          f"{', '.join(no_lv_countries) or 'không'}. Một đợt EMP không có khủng hoảng ngân hàng đi kèm không phải là sai nhãn.")
+        todo(doc, "quyết định có tải bản 2018 của Laeven & Valencia (1970–2017, có khủng hoảng tiền tệ) để kiểm chứng đúng loại nhãn hay không; nếu có, báo để tôi ghép.")
     H2("3.5. Bốn nguyên tắc chống rò rỉ")
     lags = cfg["anti_leakage"]["annual_publication_lag_months"]
     mk.bullets(doc, [
@@ -425,7 +452,8 @@ def build(path: Path, mk) -> None:
         "**Đồng biến động, không nhân quả;** ma trận kênh truyền dẫn là giả thuyết cơ chế.",
         "**Không có dữ liệu theo phiên bản công bố (vintage):** Blind Replay là giả thời gian thực, độ trễ công bố là ước lượng thận trọng.",
         "**Ngưỡng EMP tính riêng từng nước** (ví dụ Ấn Độ thấp, Indonesia cao), nên số đợt khác nhau giữa các nước; chưa chạy ngưỡng gộp làm độ nhạy.",
-        "**Chưa đối chiếu với Laeven và Valencia;** mới có đối chiếu tạm với 24 sự kiện nổi tiếng viết tay.",
+        "**Chưa kiểm chứng nhãn tiền tệ với cơ sở dữ liệu ngoài:** bản Laeven và Valencia 2026 chỉ có khủng hoảng ngân hàng theo năm (đối chiếu ở mục 3.4 chỉ cho biết "
+        "khủng hoảng song hành); mới có đối chiếu tạm với 24 sự kiện nổi tiếng viết tay.",
         "**Tín hiệu yếu:** AUC mô tả của Lift gần 0,5, bản đồ 2D giữ khoảng một phần ba phương sai; kết quả blind không có khoảng bootstrap nào tách khỏi 0.",
         "**Baseline chưa mạnh nhất có thể:** bảng giai đoạn tương tự và Lift của ATLAS dùng lịch sử của các nước khác, còn baseline chỉ có chuỗi của nước "
         "đang xem cộng chuỗi toàn cầu; đó là một phần của điều được so, nhưng hội đồng có thể coi là chưa công bằng.",

@@ -8,7 +8,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | --- | --- | --- |
 | 0 | Workspace, environment, config, Word templates | done |
 | 1 | Download data, coverage check, **Gate 1** (enough monthly data? yes) | done |
-| 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done except the L&V cross-check (needs a manual download) |
+| 2 | Country-month panel, EMP labels, Laeven–Valencia cross-check, effective forces | done; L&V 2026 compared descriptively (banking crises only, see below); a currency-crisis check needs the 2018 edition |
 | 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); seen rendered 2026-12-05; VIX channel fixed and wave rule changed 2026-12-05 (see Gate 2) |
 | 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; modules 3, 4, 5 seen rendered 2026-12-05 |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | baseline dashboard built and tested headlessly; deploy and study not started |
@@ -19,7 +19,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Config: publication lags per source, EMP rules written down
 - [x] Panel: global forces, annual exposure/vulnerability/resilience with publication lag, effective forces
 - [x] EMP index per country, 3σ and 2σ episodes, phases, 12-month pre-crisis flag
-- [ ] Laeven–Valencia cross-check: **blocked** (IMF site refuses scripts). Stop-gap done: 18/24 known events matched at 3σ, 20/24 at 2σ
+- [x] Laeven–Valencia comparison (2026-12-06): the 2026 file is a **banking**-crisis database by year, so it does not validate the currency labels; descriptive result in `reports/laeven_valencia_check.md` (9/10 banking crises have a 3σ EMP onset within ±1 year; 7/32 EMP 3σ episodes have a banking crisis nearby). Stop-gap kept: 18/24 known events matched at 3σ, 20/24 at 2σ. **Open:** a check of the currency labels needs the 2018 edition (1970–2017)
 - [x] Tests for leakage rules, labels, merge rule (19 pass)
 - [x] Reports: panel quality, list of episodes (`reports/`)
 
@@ -101,7 +101,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 ## Open questions
 
 - Short-term debt proxy is weak in ARG, THA, ZAF: run the Fed and USD channels with and without it in the ablation.
-- **Laeven & Valencia file needs a manual download** (still open 2026-12-05; `scripts/compare_laeven_valencia.py` and `reports/emp_episode_list.csv` are ready, the matching step is written once the file's layout is known) (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
+- ~~**Laeven & Valencia file needs a manual download**~~ DONE 2026-12-06 for the 2026 edition (banking crises only; see the Week 2 steps). Open: the 2018 edition for currency crises. Original note: (2026-12-05; `scripts/compare_laeven_valencia.py` and `reports/emp_episode_list.csv` are ready, the matching step is written once the file's layout is known) (IMF WP 2026/094, https://ideas.repec.org/p/imf/imfwpa/2026-094.html). Save it to `data/external/` and tell me the file name; I will write the cross-check. Note the 2026 paper is described as a *banking* crisis database; check it lists currency crises, otherwise the 2018 edition (1970–2017) has them.
 - Per-country calibration makes thresholds very different across countries (IND low, IDN high). Alternative to try as a sensitivity: pooled σ. Not changed, because thresholds are meant to be fixed from the start.
 - **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
 - Modules 1 to 5 were seen in a browser on 2026-12-05 (box select, open-in-replay button); the map click and page 6 are still untried.

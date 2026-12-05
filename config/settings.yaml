@@ -41,6 +41,9 @@ labels:
     merge_gap_months: 6
     post_crisis_exclusion_months: 6  # tháng khủng hoảng + 6 tháng sau không tính là "bình thường"
   pre_crisis_horizon_months: 12      # h trong Neighborhood Lift và câu hỏi user study
+  cross_check:                       # đối chiếu mô tả với Laeven & Valencia; KHÔNG dùng để đổi nhãn hay ngưỡng
+    lv_file: SYSTEMIC_BANKING_CRISES_DATABASE_2026.xlsx   # cơ sở dữ liệu khủng hoảng NGÂN HÀNG, theo năm (không có khủng hoảng tiền tệ)
+    lv_tolerance_years: 1            # khởi phát EMP nằm trong [năm bắt đầu − 1, năm bắt đầu + 1] thì coi là trùng (L&V chỉ có năm)
 
 # Các làn sóng khủng hoảng (dùng cho module 4 và quy tắc loại láng giềng)
 waves:

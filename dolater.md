@@ -21,7 +21,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Dữ liệu
 
-- [ ] **Tải Laeven & Valencia bằng tay.** Trang IMF chặn tải bằng script. Lấy file từ https://ideas.repec.org/p/imf/imfwpa/2026-094.html, đặt vào `data/external/laeven_valencia_2026.xlsx`, rồi báo tôi để viết bước ghép. Kiểm tra file có cột **khủng hoảng tiền tệ** không (bản 2026 được mô tả là khủng hoảng ngân hàng); nếu không có, cần bản 2018 (1970–2017).
+- [x] ~~**Tải Laeven & Valencia bằng tay.**~~ Xong 2026-12-06: file 2026 đã có, nhưng chỉ có khủng hoảng **ngân hàng** theo năm (không có cột tiền tệ), nên chỉ đối chiếu mô tả được. **Còn lại:** nếu muốn kiểm chứng đúng loại nhãn, tải **bản 2018** (1970–2017, có khủng hoảng tiền tệ) và báo tôi để ghép. Ghi chú cũ: Trang IMF chặn tải bằng script. Lấy file từ https://ideas.repec.org/p/imf/imfwpa/2026-094.html, đặt vào `data/external/laeven_valencia_2026.xlsx`, rồi báo tôi để viết bước ghép. Kiểm tra file có cột **khủng hoảng tiền tệ** không (bản 2026 được mô tả là khủng hoảng ngân hàng); nếu không có, cần bản 2018 (1970–2017).
 - [ ] **Ghi ngày tải và phiên bản** các file tải tay (GPR, Chinn–Ito, Laeven & Valencia, GeoJSON bản đồ) vào `docs/02_Nhat_ky_du_lieu.docx`.
 
 ## User study
@@ -33,7 +33,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Báo cáo và bảo vệ
 
-- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Từ nay file này là bản nháp đầy đủ (tóm tắt, chương 1–8, phụ lục); chữ đỏ `[CẦN ĐIỀN]` là chỗ chỉ bạn điền được (Ctrl+F): kết quả user study, đối chiếu Laeven & Valencia, câu trả lời Q3, ngày tải dữ liệu, phụ lục C. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
+- [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Từ nay file này là bản nháp đầy đủ (tóm tắt, chương 1–8, phụ lục); chữ đỏ `[CẦN ĐIỀN]` là chỗ chỉ bạn điền được (Ctrl+F): kết quả user study, quyết định có tải bản L&V 2018 hay không, câu trả lời Q3, ngày tải dữ liệu, phụ lục C. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
 - [ ] **Đọc `docs/rubric_mapping.md`** và điền đủ ảnh thay chỗ nào bạn muốn ảnh độ phân giải cao hơn (ảnh hiện là 800×500).
 - [ ] **Đọc lại cách diễn giải ablation** trước khi đưa vào báo cáo: với quy tắc chính, D tự nó không tách được tháng tiền khủng hoảng (+0,01); D − B dương là do B tệ đi. Chỉ C − B (historical) có khoảng tin cậy nằm hẳn trên 0. Đừng viết "kết hợp nội tại + ngoại lực tốt hơn".
 - [ ] **Đọc lại chương 2 của báo cáo với từng bài gốc.** Tôi viết mô tả mỗi bài từ hiểu biết chung, chưa mở bài nào; sai ý nào thì sửa, và xác nhận tên tác giả Ostrensky & Frota (2023).
