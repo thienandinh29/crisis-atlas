@@ -20,7 +20,7 @@ channels = list(settings()["transmission_channels"])
 st.header("2 · Exposure Matrix")
 st.caption("Ai hứng đòn nặng nhất, qua kênh nào? Cùng một cú sốc toàn cầu nhưng màu khác nhau theo hàng, vì mỗi nước phơi nhiễm khác nhau. "
            "Mỗi tab là một kênh trong ma trận truyền dẫn; chấm trắng viền đen là tháng khởi phát khủng hoảng (3σ). "
-           "Ô đậm là ngoại lực hiệu dụng cao (đỏ) hoặc thấp (xanh) so với mọi nước-tháng của cùng kênh.")
+           "Ô đậm là ngoại lực hiệu dụng cao (cam) hoặc thấp (xanh dương) so với mọi nước-tháng của cùng kênh.")
 
 tabs = st.tabs([data.CHANNEL_LABELS[c] for c in channels])
 changed = False

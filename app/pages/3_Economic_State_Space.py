@@ -91,7 +91,7 @@ with st.expander("Cách đọc và giới hạn"):
         "- **Pha:** màu theo bốn pha (bình thường, tiền khủng hoảng 12 tháng, khủng hoảng, hậu khủng hoảng 6 tháng). Khoảng thời gian chọn ở Module 1 "
         "được tô sáng, phần còn lại mờ đi; nhấp một chấm để chọn quốc gia và tháng.\n"
         "- **Mật độ:** nơi đông điểm. Đông điểm **không** có nghĩa nguy hiểm.\n"
-        "- **Lift:** tỷ lệ tiền khủng hoảng ở vùng lân cận so với tỷ lệ nền toàn mẫu (đỏ > 1, xanh < 1). Loại láng giềng cùng nước ±12 tháng, "
+        "- **Lift:** tỷ lệ tiền khủng hoảng ở vùng lân cận so với tỷ lệ nền toàn mẫu (cam > 1, xanh dương < 1). Loại láng giềng cùng nước ±12 tháng, "
         "cùng làn sóng, và các tháng khủng hoảng/hậu khủng hoảng. Đây là số liệu mô tả trong mẫu, không phải dự báo.\n"
         "- **Mũi tên:** hướng của từng biến (đã nhân trọng số nhóm) trên mặt phẳng PC1–PC2; chỉ vẽ 8 biến có loading lớn nhất.\n"
         "- Kết quả ablation cho thấy tiền khủng hoảng chồng lấn mạnh với tháng bình thường trên bản đồ này (xem `reports/ablation.md`).")

@@ -19,8 +19,8 @@ def _load():
 
 spec, episodes, onsets = _load()
 st.header("1 · Global Force Spectrum")
-st.caption("Ngoại lực tích tụ khi nào? Mỗi hàng là một lực toàn cầu, mỗi cột là một tháng; đỏ = áp lực cao hơn bình thường, "
-           "xanh = thấp hơn (z-score trên toàn lịch sử, cắt ở ±3). Viền chấm là các làn sóng khủng hoảng; "
+st.caption("Ngoại lực tích tụ khi nào? Mỗi hàng là một lực toàn cầu, mỗi cột là một tháng; cam = áp lực cao hơn bình thường, "
+           "xanh dương = thấp hơn (z-score trên toàn lịch sử, cắt ở ±3). Viền chấm là các làn sóng khủng hoảng; "
            "thanh dưới là số nước (trong 12 nước) có khởi phát khủng hoảng 3σ ở tháng đó.")
 
 fig = figures.force_spectrum_fig(spec, onsets, ui.get_time_range())

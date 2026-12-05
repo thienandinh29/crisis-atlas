@@ -6,11 +6,21 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
-from .colors import DIVERGING, PHASE_COLORS, PHASE_LABELS_VI, PHASE_ORDER
+from .colors import (
+    ACCENT,
+    DIVERGING,
+    GHOST,
+    GROUP_COLORS,
+    PHASE_COLORS,
+    PHASE_LABELS_VI,
+    PHASE_ORDER,
+    PHASE_SYMBOLS,
+    SEQUENTIAL_GREY,
+    hsl,
+    style,
+)
 from .data import FEATURE_LABELS
 
-SELECT_BLUE = "#0072B2"
-GROUP_COLORS = {"C": "#CC79A7", "V": "#0072B2", "R": "#222222"}
 LAYERS = {"phase": "Pha", "density": "Mật độ", "lift": "Neighborhood Lift"}
 
 
@@ -42,15 +52,15 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
 
     if layer == "density":
         h, xe, ye = np.histogram2d(ss.PC1, ss.PC2, bins=60)
-        fig.add_trace(go.Heatmap(x=(xe[:-1] + xe[1:]) / 2, y=(ye[:-1] + ye[1:]) / 2, z=h.T, colorscale="Greys",
+        fig.add_trace(go.Heatmap(x=(xe[:-1] + xe[1:]) / 2, y=(ye[:-1] + ye[1:]) / 2, z=h.T, colorscale=SEQUENTIAL_GREY,
                                  colorbar=dict(title="Số quốc gia–tháng", len=0.6), hoverinfo="skip", opacity=0.9))
-        fig.add_trace(go.Scattergl(x=ss.PC1, y=ss.PC2, mode="markers", marker=dict(size=3, color="rgba(0,114,178,0.25)"),
+        fig.add_trace(go.Scattergl(x=ss.PC1, y=ss.PC2, mode="markers", marker=dict(size=3, color=hsl(205, 100, 35, 0.25)),
                                    customdata=cd, hovertemplate=HOVER, showlegend=False))
     elif layer == "lift":
         has = ss.lift.notna().to_numpy()
         op = np.where(inside, 0.9, 0.12) if dim else np.full(len(ss), 0.85)
         fig.add_trace(go.Scattergl(x=ss.PC1[~has], y=ss.PC2[~has], mode="markers", name="Không tính được Lift",
-                                   marker=dict(size=4, color="rgba(150,150,150,0.35)"), customdata=cd[~has], hovertemplate=HOVER))
+                                   marker=dict(size=4, color=GHOST), customdata=cd[~has], hovertemplate=HOVER))
         fig.add_trace(go.Scattergl(
             x=ss.PC1[has], y=ss.PC2[has], mode="markers", name="Lift",
             marker=dict(size=5, color=np.clip(ss.lift[has], 0, 3), colorscale=DIVERGING, cmin=0, cmax=3, cmid=1,
@@ -63,7 +73,8 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
                 np.full(int(sel.sum()), 0.85 if ph != "normal" else 0.4)
             fig.add_trace(go.Scattergl(
                 x=ss.PC1[sel], y=ss.PC2[sel], mode="markers", name=PHASE_LABELS_VI[ph],
-                marker=dict(size=5 if ph == "normal" else 7, color=PHASE_COLORS[ph], opacity=op),
+                marker=dict(size=5 if ph == "normal" else 7, color=PHASE_COLORS[ph], opacity=op, symbol=PHASE_SYMBOLS[ph],
+                            line=dict(width=1.5 if ph == "crisis" else 0, color=PHASE_COLORS[ph])),
                 customdata=cd[sel], hovertemplate=ht, hoverinfo=hover))
 
     # mũi tên loading (nhân trọng số nhóm): chỉ hướng của từng biến trên mặt phẳng PC1–PC2
@@ -77,7 +88,7 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
             fig.add_annotation(x=x, y=y, ax=0, ay=0, xref="x", yref="y", axref="x", ayref="y", showarrow=True,
                                arrowhead=2, arrowwidth=2, arrowcolor=GROUP_COLORS[g[0]],
                                text=f"<b>{FEATURE_LABELS.get(feat, feat)}</b>", font=dict(size=11, color=GROUP_COLORS[g[0]]),
-                               bgcolor="rgba(255,255,255,0.7)")
+                               bgcolor=hsl(0, 0, 100, 0.7))
 
     # quỹ đạo của quốc gia đang chọn, đuôi mờ dần
     if country:
@@ -89,11 +100,11 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
         if len(tr) > 1:
             n = len(tr)
             w = np.linspace(0.08, 1.0, n)
-            fig.add_trace(go.Scatter(x=tr.PC1, y=tr.PC2, mode="lines", line=dict(color="rgba(20,20,20,0.35)", width=1.5),
+            fig.add_trace(go.Scatter(x=tr.PC1, y=tr.PC2, mode="lines", line=dict(color=hsl(0, 0, 8, 0.35), width=1.5),
                                      hoverinfo="skip", showlegend=False))
             fig.add_trace(go.Scatter(
                 x=tr.PC1, y=tr.PC2, mode="markers", name="Quỹ đạo (nước đang xem)" if anonymize else f"Quỹ đạo {country}",
-                marker=dict(size=4 + 8 * w, color=[f"rgba(20,20,20,{a:.2f})" for a in w], line=dict(color="white", width=0.5)),
+                marker=dict(size=4 + 8 * w, color=[hsl(0, 0, 8, round(float(a), 2)) for a in w], line=dict(color="white", width=0.5)),
                 customdata=(np.full((len(tr), 1), "", dtype=object) if anonymize else
                             np.column_stack([tr.country, tr.date.dt.strftime("%Y-%m"), tr.phase_3s, tr.lift.round(2).astype(str),
                                              tr.lift_lo.round(2).astype(str), tr.lift_hi.round(2).astype(str)])),
@@ -101,10 +112,12 @@ def state_space_fig(ss: pd.DataFrame, loadings: pd.DataFrame, explained: list[fl
             last = tr.iloc[-1]
             fig.add_trace(go.Scatter(x=[last.PC1], y=[last.PC2], mode="markers+text", text=[None if anonymize else f"{country} {last.date:%Y-%m}"],
                                      textposition="top center", showlegend=False, hoverinfo="skip",
-                                     marker=dict(size=16, color="rgba(0,0,0,0)", line=dict(color=SELECT_BLUE, width=3))))
-    fig.update_xaxes(title=f"PC1 ({explained[0]:.0%} phương sai)", zeroline=True, zerolinecolor="#cccccc")
-    fig.update_yaxes(title=f"PC2 ({explained[1]:.0%} phương sai)", zeroline=True, zerolinecolor="#cccccc",
+                                     marker=dict(size=16, color="rgba(0,0,0,0)", line=dict(color=ACCENT, width=3))))
+    fig.update_xaxes(title=f"PC1 ({explained[0]:.0%} phương sai)", zeroline=True)
+    fig.update_yaxes(title=f"PC2 ({explained[1]:.0%} phương sai)", zeroline=True,
                      scaleanchor="x", scaleratio=1)
-    fig.update_layout(height=640, margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="white", dragmode="select",
+    fig.update_layout(height=640, margin=dict(l=10, r=10, t=10, b=10), dragmode="select",
                       legend=dict(orientation="h", y=-0.12, itemsizing="constant"), clickmode="event+select")
+    style(fig)
+    fig.update_xaxes(showgrid=True, gridcolor=hsl(0, 0, 94))  # bản đồ 2 chiều: lưới nhạt cả hai trục để đọc vị trí
     return fig

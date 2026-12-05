@@ -33,7 +33,7 @@ ch = st.radio("Kênh", channels, format_func=data.CHANNEL_LABELS.get, horizontal
 z, raw, expo = data.exposure_matrix(panel, ch)
 fig = figures.exposure_fig(z, raw, expo, episodes, names, data.CHANNEL_UNITS[ch], ui.get_time_range(), ui.get_country())
 st.plotly_chart(fig, key=f"ba_after_{ch}", width="stretch")
-st.caption("Cùng 12 nước, cùng 1995–2024. Chấm trắng là tháng khởi phát khủng hoảng 3σ; ô đỏ là ngoại lực hiệu dụng cao, ô xanh là thấp.")
+st.caption("Cùng 12 nước, cùng 1995–2024. Chấm trắng là tháng khởi phát khủng hoảng 3σ; ô cam là ngoại lực hiệu dụng cao, ô xanh dương là thấp.")
 ui.sidebar_controls()
 
 st.subheader("Mỗi quyết định thiết kế đã sửa gì")

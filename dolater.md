@@ -41,4 +41,5 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 ## Kiểm tra bằng mắt (tôi đã chụp, nhưng bạn cần xem trên máy mình)
 
 - [ ] Mở app trên máy bạn ở **cả theme sáng và tối** (Streamlit: menu ⋮ → Settings → Theme).
-- [ ] **In thử trắng đen** một trang có màu pha (Module 3) để chắc 4 pha vẫn phân biệt được trên giấy.
+- [ ] **In thử trắng đen** một trang có màu pha (Module 3) để chắc 4 pha vẫn phân biệt được trên giấy. Theo mô phỏng, độ sáng 4 pha cách nhau ít nhất 19,9 L* và có marker riêng; máy in thật có thể khác.
+- [ ] **Xem `reports/figures/palette_check.png`** (thêm 2026-12-05): nếu bạn hoặc người quen bị mù màu, nhờ họ xác nhận 4 pha và hai đầu thang xanh dương–cam phân biệt được.

@@ -9,14 +9,11 @@ from plotly.subplots import make_subplots
 
 from crisis_atlas.analysis.fingerprint import CHANNELS
 
+from .colors import ACCENT, CHANNEL_COLORS, CHANNEL_DASH, GHOST, TEXT, hsl, style
 from .data import CHANNEL_LABELS
 
-# Bảng màu Paul Tol (muted), an toàn cho người mù màu; tách khỏi màu của bốn pha.
-CHANNEL_COLORS = dict(zip(CHANNELS, ["#332288", "#88CCEE", "#44AA99", "#999933", "#CC6677"], strict=True))
 CHANNEL_NAMES = dict(zip(CHANNELS, [CHANNEL_LABELS[k] for k in
                                     ("fed_rate", "usd_strength", "risk_aversion", "oil", "geopolitics")], strict=True))
-GREY = "rgba(90,90,90,0.30)"
-ACCENT = "#0072B2"
 
 
 def wave_title(wave: str, n: int, n_sel: int | None = None) -> str:
@@ -58,7 +55,7 @@ def fingerprint_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_lab
                 med = _median_by_rel(g, ch)
                 all_vals += med.dropna().tolist()
                 fig.add_trace(go.Scatter(x=med.index, y=med.values, mode="lines", name=CHANNEL_NAMES[ch],
-                                         line=dict(color=CHANNEL_COLORS[ch], width=2), legendgroup=ch,
+                                         line=dict(color=CHANNEL_COLORS[ch], width=2, dash=CHANNEL_DASH[ch]), legendgroup=ch,
                                          showlegend=(idx == 0), hovertemplate=f"{CHANNEL_NAMES[ch]}<br>tháng %{{x}}: z = %{{y:.2f}}<extra></extra>"),
                               row=r, col=c)
         else:
@@ -68,18 +65,18 @@ def fingerprint_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_lab
                 highlight = (time_range is not None and time_range[0] <= ons <= time_range[1]) or (country == ctry)
                 if show_episodes:
                     fig.add_trace(go.Scatter(x=ge.rel, y=ge[metric], mode="lines", name=ep, showlegend=False,
-                                             line=dict(color=ACCENT if highlight else GREY, width=2 if highlight else 1),
+                                             line=dict(color=ACCENT if highlight else GHOST, width=2 if highlight else 1),
                                              hovertemplate=f"{ep}<br>tháng %{{x}}: %{{y:.2f}}<extra></extra>"), row=r, col=c)
             med = _median_by_rel(g, metric)
             if g.episode.nunique() >= 4:
                 q1, q3 = g.groupby("rel")[metric].quantile(0.25), g.groupby("rel")[metric].quantile(0.75)
                 fig.add_trace(go.Scatter(x=list(q3.index) + list(q1.index[::-1]), y=list(q3.values) + list(q1.values[::-1]),
-                                         fill="toself", fillcolor="rgba(0,0,0,0.10)", line=dict(width=0), hoverinfo="skip",
+                                         fill="toself", fillcolor=hsl(0, 0, 0, 0.10), line=dict(width=0), hoverinfo="skip",
                                          showlegend=False), row=r, col=c)
-            fig.add_trace(go.Scatter(x=med.index, y=med.values, mode="lines", name="Trung vị", line=dict(color="#111111", width=3),
+            fig.add_trace(go.Scatter(x=med.index, y=med.values, mode="lines", name="Trung vị", line=dict(color=TEXT, width=3),
                                      showlegend=(idx == 0), hovertemplate="trung vị<br>tháng %{x}: %{y:.2f}<extra></extra>"),
                           row=r, col=c)
-        fig.add_vline(x=0, line_dash="dot", line_color="#111111", row=r, col=c)
+        fig.add_vline(x=0, line_dash="dot", line_color=TEXT, row=r, col=c)
     if all_vals:
         lo, hi = np.percentile(all_vals, [2, 98]) if metric != "channels" else (min(all_vals), max(all_vals))
         pad = 0.08 * (hi - lo or 1)
@@ -87,10 +84,9 @@ def fingerprint_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_lab
     fig.update_xaxes(range=[-24, 12], dtick=12)
     fig.update_xaxes(title_text="Tháng so với khởi phát", row=nrow)
     fig.update_yaxes(title_text=metric_label if nrow == 1 else None, col=1)
-    fig.update_layout(height=250 * nrow + 120, margin=dict(l=10, r=10, t=50, b=10), plot_bgcolor="white",
-                      legend=dict(orientation="h", y=-0.08))
-    for a in fig.layout.annotations:  # tiêu đề ô: chữ tối trên nền trắng để đọc được cả ở theme tối của Streamlit
+    # chú giải đặt TRÊN lưới ô (trước đây ở dưới, chồng lên tiêu đề trục ngang)
+    fig.update_layout(height=250 * nrow + 150, margin=dict(l=10, r=10, t=90, b=10),
+                      legend=dict(orientation="h", yanchor="bottom", y=1.06, x=0))
+    for a in fig.layout.annotations:
         a.font.size = 12
-        a.font.color = "#222222"
-        a.bgcolor = "rgba(255,255,255,0.9)"
-    return fig
+    return style(fig)

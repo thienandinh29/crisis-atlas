@@ -10,9 +10,7 @@ from plotly.subplots import make_subplots
 from crisis_atlas.config import settings
 from crisis_atlas.features.panel import SPECTRUM_FORCES
 
-from .colors import DIVERGING, ONSET_MARKER, Z_RANGE
-
-SELECT_BLUE = "#0072B2"
+from .colors import ACCENT, ACCENT_FILL, DIVERGING, ONSET_MARKER, WAVE_LINE, Z_RANGE, style
 
 
 def _add_waves(fig: go.Figure, rows: list[int]) -> None:
@@ -21,7 +19,7 @@ def _add_waves(fig: go.Figure, rows: list[int]) -> None:
         for r in rows:
             label = {"annotation_text": name, "annotation_position": "top left", "annotation_font_size": 11} \
                 if r == rows[0] else {}  # không truyền tham số chú thích khi không có chữ (Plotly sẽ chèn "new text")
-            fig.add_vrect(x0=x0, x1=x1, line_width=1, line_dash="dot", line_color="#222222",
+            fig.add_vrect(x0=x0, x1=x1, line_width=1, line_dash="dot", line_color=WAVE_LINE,
                           fillcolor="rgba(0,0,0,0)", row=r, col=1, **label)
 
 
@@ -30,8 +28,8 @@ def _add_range(fig: go.Figure, rows: list[int], time_range: tuple[pd.Timestamp, 
     if time_range is None or time_range == full:
         return
     for r in rows:
-        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=SELECT_BLUE,
-                      fillcolor="rgba(0,114,178,0.06)", row=r, col=1, layer="above")
+        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=ACCENT,
+                      fillcolor=ACCENT_FILL, row=r, col=1, layer="above")
 
 
 def _selectable_overlay(x: np.ndarray, y: np.ndarray) -> go.Scatter:
@@ -65,9 +63,8 @@ def force_spectrum_fig(spec: pd.DataFrame, onsets: pd.Series,
     fig.update_yaxes(autorange="reversed", row=1, col=1)
     fig.update_yaxes(title_text="Số nước<br>khởi phát", dtick=1, row=2, col=1)
     fig.update_xaxes(range=[dates.min(), dates.max()], row=2, col=1)
-    fig.update_layout(height=470, margin=dict(l=10, r=10, t=30, b=10), dragmode="select", selectdirection="h",
-                      plot_bgcolor="white")
-    return fig
+    fig.update_layout(height=470, margin=dict(l=10, r=10, t=30, b=10), dragmode="select", selectdirection="h")
+    return style(fig)
 
 
 def exposure_fig(z: pd.DataFrame, raw: pd.DataFrame, expo: pd.DataFrame, episodes: pd.DataFrame,
@@ -95,20 +92,20 @@ def exposure_fig(z: pd.DataFrame, raw: pd.DataFrame, expo: pd.DataFrame, episode
     full = (dates.min(), dates.max())
     for name, w in settings()["waves"].items():
         fig.add_vrect(x0=pd.Timestamp(w["start"] + "-01"), x1=pd.Timestamp(w["end"] + "-01"), line_width=1,
-                      line_dash="dot", line_color="#222222", fillcolor="rgba(0,0,0,0)",
+                      line_dash="dot", line_color=WAVE_LINE, fillcolor="rgba(0,0,0,0)",
                       annotation_text=name, annotation_position="top left", annotation_font_size=11)
     if time_range is not None and time_range != full:
-        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=SELECT_BLUE,
-                      fillcolor="rgba(0,114,178,0.06)", layer="above")
+        fig.add_vrect(x0=time_range[0], x1=time_range[1], line_width=2.5, line_color=ACCENT,
+                      fillcolor=ACCENT_FILL, layer="above")
     if selected_country in countries:
         i = countries.index(selected_country)
-        fig.add_hrect(y0=i - 0.5, y1=i + 0.5, line_width=2.5, line_color=SELECT_BLUE, fillcolor="rgba(0,0,0,0)")
+        fig.add_hrect(y0=i - 0.5, y1=i + 0.5, line_width=2.5, line_color=ACCENT, fillcolor="rgba(0,0,0,0)")
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(range=[dates.min(), dates.max()])
     fig.update_layout(height=520, margin=dict(l=10, r=10, t=30, b=10), dragmode="select",
-                      legend=dict(orientation="h", y=-0.08), plot_bgcolor="white",
+                      legend=dict(orientation="h", y=-0.08),
                       title=dict(text=channel_unit, font=dict(size=13), x=0.0))
-    return fig
+    return style(fig)
 
 
 def top_exposed(z: pd.DataFrame, time_range: tuple[pd.Timestamp, pd.Timestamp] | None, names: dict[str, str],
