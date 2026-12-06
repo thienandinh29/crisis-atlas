@@ -271,9 +271,10 @@ def build(path: Path, mk) -> None:
         P("Để tìm vì sao hai danh sách lệch nhau, trang \"Đối chiếu nhãn\" của app đặt mỗi sự kiện lên hai trục: tỷ giá tăng nhiều nhất trong 12 tháng "
           "và EMP cao nhất so với ngưỡng 3σ (Hình 3.10), kèm hình chi tiết từng nước tách EMP thành phần do tỷ giá và phần do dự trữ. Biểu đồ cho thấy bốn "
           "kiểu lệch, đều do định nghĩa chứ không phải do nhãn bị tính sai: mất giá dàn trải trong năm không có tháng nào vượt ngưỡng (Brazil, Nam Phi 2015); "
-          "ngưỡng riêng nhỏ ở nước ít biến động nên dao động vừa đã vượt (Ấn Độ, Chile); đợt do dự trữ giảm chứ không do tỷ giá (rõ nhất Chile 8/2007, cần "
-          "kiểm chuỗi dữ liệu); và các đợt tỷ giá tăng mạnh mà L&V tính theo năm không ghi (nhóm 10/2008). Chi tiết và các hướng tiếp theo: "
-          "docs/case_doi_chieu_nhan_LV.md. Nhãn chính không đổi.")
+          "ngưỡng riêng nhỏ ở nước ít biến động nên dao động vừa đã vượt (Ấn Độ, Chile); đợt do dự trữ giảm chứ không do tỷ giá; và các đợt tỷ giá tăng mạnh "
+          "mà L&V tính theo năm không ghi (nhóm 10/2008). Đợt do dự trữ rõ nhất, Chile 8/2007, đã được kiểm trên chuỗi thô: dự trữ giảm 15% trong một tháng "
+          "có sẵn trong số liệu IMF (không phải lỗi xử lý), nằm giữa một chuỗi tăng giảm xen kẽ từ ±10% trong khi tỷ giá gần như đứng yên, nên nhiều khả "
+          "năng là biến động dự trữ không do thị trường; nguyên nhân cụ thể chưa xác minh. Chi tiết: docs/case_doi_chieu_nhan_LV.md. Nhãn chính không đổi.")
         mk.picture(doc, "case_lv_overview_light.jpg", "Hình 3.10. Mỗi sự kiện một điểm: tỷ giá tăng nhiều nhất trong 12 tháng và EMP cao nhất so với "
                    "ngưỡng 3σ (nguồn: data/processed, reports/laeven_valencia_currency_check*.csv)", width_cm=14)
     if R.lv is not None:
@@ -488,7 +489,10 @@ def build(path: Path, mk) -> None:
         "**Ngưỡng EMP tính riêng từng nước** (ví dụ Ấn Độ thấp, Indonesia cao), nên số đợt khác nhau giữa các nước; chưa chạy ngưỡng gộp làm độ nhạy.",
         "**Đối chiếu nhãn tiền tệ với Laeven và Valencia 2018 chỉ ở mức mô tả:** L&V chỉ có năm và hết ở 2017 (các đợt 2018 trở đi không so được); "
         "một số khủng hoảng L&V (Brazil và Nam Phi 2015) không có đợt EMP ở cả hai ngưỡng, và nhiều đợt EMP 3σ (nhất là Ấn Độ, Chile) không có khủng hoảng L&V "
-        "đi kèm; chưa tìm hiểu nguyên nhân (xem mục 3.4).",
+        "đi kèm. Biểu đồ chẩn đoán (mục 3.4) cho thấy các lệch này đến từ định nghĩa: ngưỡng tính riêng từng nước trên 1995–2005 làm độ nhạy của nhãn khác "
+        "nhau giữa các nước, và nhãn theo tháng bỏ sót mất giá dàn trải trong năm.",
+        "**Thành phần dự trữ của EMP có thể phản ứng với biến động không do thị trường:** ví dụ Chile 8/2007, dự trữ giảm 15% trong một tháng khi tỷ giá đứng "
+        "yên; số liệu đúng như nguồn, nguyên nhân chưa xác minh.",
         "**Tín hiệu yếu:** AUC mô tả của Lift gần 0,5, bản đồ 2D giữ khoảng một phần ba phương sai; kết quả blind không có khoảng bootstrap nào tách khỏi 0.",
         "**Baseline chưa mạnh nhất có thể:** bảng giai đoạn tương tự và Lift của ATLAS dùng lịch sử của các nước khác, còn baseline chỉ có chuỗi của nước "
         "đang xem cộng chuỗi toàn cầu; đó là một phần của điều được so, nhưng hội đồng có thể coi là chưa công bằng.",

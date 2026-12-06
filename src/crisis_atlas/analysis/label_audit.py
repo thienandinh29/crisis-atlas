@@ -62,3 +62,19 @@ def reserve_driven(panel: pd.DataFrame, onsets: pd.DataFrame) -> pd.DataFrame:
             rows.append({"country": r.country, "onset_month": r.onset_month, "fx_part": float(x.fx_part.iloc[0]),
                          "res_part": float(x.res_part.iloc[0]), "rise12": float(x.rise12.iloc[0])})
     return pd.DataFrame(rows, columns=["country", "onset_month", "fx_part", "res_part", "rise12"])
+
+
+def reserve_moves(raw: pd.DataFrame) -> pd.DataFrame:
+    """% thay đổi dự trữ theo tháng từ chuỗi thô của IMF (data/raw/imf_reserves_usd.csv: date, country, value)."""
+    d = raw.sort_values(["country", "date"]).copy()
+    d["pct"] = d.groupby("country").value.pct_change(fill_method=None) * 100
+    return d[["date", "country", "value", "pct"]].reset_index(drop=True)
+
+
+def jump_counts(moves: pd.DataFrame, country: str, jump_pct: float, periods: list[tuple[str, str]]) -> pd.DataFrame:
+    """Số tháng dự trữ thay đổi từ jump_pct% trở lên (cả tăng và giảm) và độ lệch chuẩn % thay đổi, theo từng giai đoạn."""
+    rows = []
+    for a, b in periods:
+        x = moves[(moves.country == country) & (moves.date >= a) & (moves.date <= b)].pct.dropna()
+        rows.append({"period": f"{a[:4]}–{b[:4]}", "months": len(x), "jumps": int((x.abs() >= jump_pct).sum()), "sd": float(x.std())})
+    return pd.DataFrame(rows, columns=["period", "months", "jumps", "sd"])

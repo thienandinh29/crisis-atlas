@@ -94,3 +94,21 @@ def country_fig(pc: pd.DataFrame, lv_years: list[int], onsets: list[str], dep_li
     fig.update_yaxes(title_text="tỷ giá tăng 12 th (%)", row=3, col=1)
     fig.update_layout(height=640, margin=dict(l=10, r=10, t=30, b=10), legend=dict(orientation="h", y=1.06, x=0), hovermode="x unified")
     return style(fig)
+
+
+def reserve_moves_fig(mc: pd.DataFrame, jump_pct: float, onset: str | None) -> go.Figure:
+    """Cột: % thay đổi dự trữ theo tháng (chuỗi thô IMF) của một nước; cột vượt ±jump_pct tô đậm; vạch dọc ở tháng khởi phát cần kiểm."""
+    big = mc.pct.abs() >= jump_pct
+    fig = go.Figure()
+    fig.add_trace(go.Bar(x=mc.date, y=mc.pct, marker=dict(color=[HIGH if b else NEUTRAL for b in big], line=dict(width=0)),
+                         hovertemplate="%{x|%Y-%m}: %{y:+.1f}%<extra></extra>", showlegend=False))
+    for y in (jump_pct, -jump_pct):
+        fig.add_hline(y=y, line_color=TEXT_MUTED, line_dash="dash", line_width=1)
+    fig.add_annotation(x=0, y=jump_pct, xref="x domain", yref="y", text=f"±{jump_pct:.0f}%", showarrow=False, xanchor="left", yanchor="bottom",
+                       font=dict(size=11, color=TEXT_MUTED))
+    if onset:
+        fig.add_vline(x=f"{onset}-01", line_color=THRESHOLD, line_width=1.5,
+                      annotation_text=f"khởi phát 3σ {onset}", annotation_position="top right", annotation_font=dict(color=THRESHOLD, size=11))
+    fig.update_layout(height=320, margin=dict(l=10, r=10, t=30, b=10), bargap=0.1)
+    fig.update_yaxes(title_text="dự trữ thay đổi so với tháng trước (%)")
+    return style(fig)

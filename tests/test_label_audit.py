@@ -50,6 +50,14 @@ def test_open_markers_are_drawn_in_their_colour_not_in_the_background():
         assert tr.marker.color != BG, tr.name
 
 
+def test_reserve_moves_and_jump_counts_by_period():
+    raw = pd.DataFrame({"date": pd.date_range("2000-01-01", periods=5, freq="MS"), "country": "AAA", "value": [100, 115, 100, 101, 89.0]})
+    m = la.reserve_moves(raw)
+    assert m.pct.iloc[1] == pytest.approx(15.0) and m.pct.iloc[2] == pytest.approx(-100 * 15 / 115)
+    c = la.jump_counts(m, "AAA", 10, [("2000-01-01", "2000-03-01"), ("2000-04-01", "2000-05-01")])
+    assert list(c.jumps) == [2, 1] and list(c.months) == [2, 2] and list(c.period) == ["2000–2000", "2000–2000"]
+
+
 @needs_data
 def test_real_events_match_the_saved_check_files():
     lab = pd.read_csv(PROCESSED_DIR / "labels.csv", parse_dates=["date"])
@@ -94,6 +102,15 @@ def test_case_document_numbers_match_the_data():
     assert f"tăng {vn(bra.rise12_max)}% năm 2015, EMP cao nhất {vn(bra.ratio_max, 2)}" in doc
     thr = lab.groupby("country").thr_3s.first()
     assert f"Ấn Độ là {vn(thr['IND'], 3)}, của Indonesia {vn(thr['IDN'], 3)}" in doc
+    raw = ROOT / "data" / "raw" / "imf_reserves_usd.csv"
+    if raw.exists():  # mục 6: kiểm dự trữ Chile
+        m = la.reserve_moves(pd.read_csv(raw, parse_dates=["date"]))
+        c = m[m.country == "CHL"].set_index("date")
+        aug, jul = c.loc["2007-08-01"], c.loc["2007-07-01"]
+        assert f"đi từ {vn(jul.value / 1e9, 2)} xuống {vn(aug.value / 1e9, 2)} tỷ USD trong tháng 8/2007 ({vn(aug.pct, 1).replace('-', '−')}%)" in doc
+        jp = settings()["labels"]["cross_check"]["reserve_jump_pct"]
+        cnt = la.jump_counts(m, "CHL", jp, [("1995-01-01", "2005-12-01"), ("2006-01-01", "2024-12-01")])
+        assert f"{cnt.jumps.iloc[0]}/{cnt.months.iloc[0]} tháng như vậy; 2006–2024 có {cnt.jumps.iloc[1]}/{cnt.months.iloc[1]}" in doc
 
 
 @needs_data
@@ -103,6 +120,8 @@ def test_page_titles_state_the_finding_and_country_switch_works():
     heads = [s.value for s in at.subheader]
     assert heads[0].startswith("1 · ") and "khủng hoảng L&V không chạm ngưỡng 3σ" in heads[0]
     assert heads[1].startswith("2 · Brazil") and "L&V 2015" in heads[1]
-    assert len(at.get("plotly_chart")) == 2
+    assert len(at.get("plotly_chart")) == 3  # tổng quan, chi tiết nước, kiểm dữ liệu dự trữ
+    if (ROOT / "data" / "raw" / "imf_reserves_usd.csv").exists():  # mục 4 kiểm đúng đợt do dự trữ rõ nhất
+        assert heads[3].startswith("4 · Kiểm dữ liệu Chile 2007-08") and "chuỗi thô của IMF" in heads[3]
     at.selectbox(key="audit_country").set_value("CHL").run()
     assert not at.exception and "do dự trữ" in at.subheader[1].value  # Chile 2007-08: khởi phát do dự trữ

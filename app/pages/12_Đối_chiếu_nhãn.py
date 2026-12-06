@@ -4,9 +4,9 @@ import pandas as pd
 import streamlit as st
 
 from crisis_atlas.analysis import label_audit as la
-from crisis_atlas.config import PROCESSED_DIR, ROOT, settings
+from crisis_atlas.config import PROCESSED_DIR, RAW_DIR, ROOT, settings
 from crisis_atlas.viz import data, ui
-from crisis_atlas.viz.audit_fig import country_fig, overview_fig
+from crisis_atlas.viz.audit_fig import country_fig, overview_fig, reserve_moves_fig
 
 st.set_page_config(page_title="Đối chiếu nhãn", layout="wide")
 
@@ -106,4 +106,58 @@ st.markdown(
     "chưa kiểm.")
 st.caption("Đây là mô tả để tìm nguyên nhân. Nhãn 3σ riêng từng nước đã chốt từ đầu và không đổi theo L&V; mọi hướng xử lý tiếp theo là quyết định "
            "riêng, ghi ở plan.md và dolater.md.")
+
+# ---------------------------------------------------------------- 4. kiểm dữ liệu: đợt do dự trữ rõ nhất
+st.divider()
+JUMP = float(CC["reserve_jump_pct"])
+
+
+@st.cache_data
+def _reserves():
+    imf, wdi = RAW_DIR / "imf_reserves_usd.csv", RAW_DIR / "wdi_reserves_usd_annual.csv"
+    if not imf.exists():
+        return None, None
+    return la.reserve_moves(pd.read_csv(imf, parse_dates=["date"])), (pd.read_csv(wdi) if wdi.exists() else None)
+
+
+moves, wdi = _reserves()
+if moves is None or res.empty:
+    st.info("Chưa có data/raw/imf_reserves_usd.csv (chạy scripts/download_data.py) hoặc không có đợt nào do dự trữ.")
+else:
+    tgt = res.loc[(res.res_part - res.fx_part).idxmax()]  # đợt mà phần dự trữ lấn phần tỷ giá nhiều nhất
+    rc, ron = tgt.country, tgt.onset_month
+    t = pd.Timestamp(ron + "-01")
+    mc = moves[(moves.country == rc) & (moves.date >= t - pd.DateOffset(years=3)) & (moves.date <= t + pd.DateOffset(years=2))]
+    at = moves[(moves.country == rc) & (moves.date == t)].iloc[0]
+    before = moves[(moves.country == rc) & (moves.date == t - pd.DateOffset(months=1))].iloc[0]
+    near = moves[(moves.country == rc) & (moves.date >= t - pd.DateOffset(months=12)) & (moves.date <= t) & (moves.pct.abs() >= JUMP)]
+    per = CFG["period"]
+    cnt = la.jump_counts(moves, rc, JUMP, [(per["start"] + "-01", per["calibration_end"] + "-01"), (per["replay_start"] + "-01", per["end"] + "-01")])
+    st.subheader(f"4 · Kiểm dữ liệu {NAMES[rc]} {ron}: dự trữ {at.pct:+.1f}% trong một tháng có sẵn trong chuỗi thô của IMF; {len(near)} tháng "
+                 f"dao động từ ±{JUMP:.0f}% trong 12 tháng tới đó, trong khi cả {cnt.period.iloc[0]} chỉ có {int(cnt.jumps.iloc[0])}")
+    st.plotly_chart(reserve_moves_fig(mc, JUMP, ron), key=f"audit_res_{rc}", width="stretch")
+    y = t.year
+    wtxt = ""
+    if wdi is not None:
+        w = wdi[(wdi.country == rc) & wdi.year.isin([y - 1, y])].set_index("year").value / 1e9
+        dm = moves[(moves.country == rc) & (moves.date.dt.month == 12) & moves.date.dt.year.isin([y - 1, y])]
+        dec = pd.Series(dm.value.to_numpy() / 1e9, index=dm.date.dt.year.to_numpy())
+        if len(w) == 2 and len(dec) == 2:
+            wtxt = (f"Chuỗi năm của World Bank (FI.RES.TOTL.CD) cho cuối {y - 1} và cuối {y}: {w[y - 1]:.2f} và {w[y]:.2f} tỷ USD "
+                    f"({(w[y] / w[y - 1] - 1) * 100:+.0f}%); tháng 12 của IMF: {dec[y - 1]:.2f} và {dec[y]:.2f}. Hai nguồn trùng nhau vì World Bank lấy số "
+                    "của IMF, nên đây không phải xác nhận độc lập, nhưng cho thấy mức giảm trong năm có trong số liệu chính thức.")
+    st.markdown(
+        f"- **Không phải lỗi xử lý của đồ án:** chuỗi thô `data/raw/imf_reserves_usd.csv` đi từ {before.value / 1e9:.2f} xuống {at.value / 1e9:.2f} tỷ USD "
+        f"trong tháng {ron}; EMP đã lưu tách lại đúng từ con số này.\n"
+        f"- **Năm {y} dự trữ giảm thật trong số liệu chính thức.** {wtxt}\n"
+        f"- **Dạng dao động bất thường so với chính chuỗi đó:** các tháng từ ±{JUMP:.0f}% trong 12 tháng tới {ron}: "
+        + ", ".join(f"{r.date:%Y-%m} ({r.pct:+.1f}%)" for r in near.itertuples())
+        + f". Tăng và giảm xen kẽ, không phải dự trữ hao dần dưới áp lực; tỷ giá cùng lúc gần như đứng yên ({tgt.rise12:+.0f}% trong 12 tháng). "
+        f"Số tháng từ ±{JUMP:.0f}%: " + "; ".join(f"{r.period}: {r.jumps}/{r.months} tháng (độ lệch chuẩn {r.sd:.1f}%)" for r in cnt.itertuples()) + ".\n"
+        "- **Kết luận:** nhãn đúng theo công thức và dữ liệu, nhưng đợt này nhiều khả năng phản ánh một biến động dự trữ không do thị trường (giao dịch "
+        "của nhà nước hoặc cách hạch toán), không phải áp lực lên đồng tiền. Nguyên nhân cụ thể chưa xác minh: cần báo cáo của ngân hàng trung ương. "
+        "Nhãn giữ nguyên; điểm này ghi vào phần giới hạn.")
+    st.caption(f"Cột = dự trữ (không gồm vàng, USD) thay đổi so với tháng trước, chuỗi thô của IMF, {rc} quanh {ron}; cột cam = thay đổi từ ±{JUMP:.0f}% "
+               "(ngưỡng kiểm dữ liệu trong config); vạch đỏ sẫm = tháng khởi phát 3σ. Nguồn: data/raw/imf_reserves_usd.csv, "
+               "data/raw/wdi_reserves_usd_annual.csv.")
 ui.sidebar_controls()

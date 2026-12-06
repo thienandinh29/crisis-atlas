@@ -22,7 +22,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 ## Dữ liệu
 
 - [x] ~~**Tải Laeven & Valencia bằng tay.**~~ Xong 2026-12-06: file 2026 đã có, nhưng chỉ có khủng hoảng **ngân hàng** theo năm (không có cột tiền tệ), nên chỉ đối chiếu mô tả được. Bản 2018 (có khủng hoảng tiền tệ theo năm, đến 2017) cũng đã có và đã ghép (xem mục dưới). Ghi chú cũ: Trang IMF chặn tải bằng script. Lấy file từ https://ideas.repec.org/p/imf/imfwpa/2026-094.html, đặt vào `data/external/laeven_valencia_2026.xlsx`, rồi báo tôi để viết bước ghép. Kiểm tra file có cột **khủng hoảng tiền tệ** không (bản 2026 được mô tả là khủng hoảng ngân hàng); nếu không có, cần bản 2018 (1970–2017).
-- [ ] **Chọn hướng tiếp theo cho case đối chiếu nhãn** (`docs/case_doi_chieu_nhan_LV.md`, trang 12 "Đối chiếu nhãn"). Biểu đồ cho thấy bốn kiểu lệch với L&V, đều do định nghĩa, không thấy lỗi tính nhãn. Tôi đề xuất: (1) giữ nhãn, đưa case vào báo cáo (bản nháp v2 đã có); (2) kiểm chuỗi dự trữ Chile quanh 8/2007; (3) nếu còn thời gian, thêm độ nhạy σ gộp. Hướng 3 và 4 thêm phép tính mới nên cần bạn đồng ý. Đọc file case rồi báo tôi chọn hướng nào.
+- [x] ~~**Chọn hướng tiếp theo cho case đối chiếu nhãn**~~ Bạn chọn hướng 1 và 2 (2026-12-06), đã làm: case vào báo cáo v2 và kịch bản bảo vệ; dự trữ Chile 8/2007 đã kiểm (số liệu đúng như nguồn IMF, nhiều khả năng biến động không do thị trường). **Còn lại nếu muốn:** (a) tìm nguyên nhân cụ thể trong báo cáo năm 2007 của Ngân hàng Trung ương Chile; (b) độ nhạy σ gộp (hướng 3), cần bạn đồng ý.
 - [ ] **Ghi ngày tải và phiên bản** các file tải tay (GPR, Chinn–Ito, Laeven & Valencia, GeoJSON bản đồ) vào `docs/02_Nhat_ky_du_lieu.docx`.
 
 ## User study
