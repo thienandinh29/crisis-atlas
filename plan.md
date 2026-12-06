@@ -12,7 +12,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 | 3 | Modules 1 and 2, PCA (two modes), Neighborhood Lift, ablation B/C/D. **Gate 2:** at least about 15 episodes at 3σ? Does the map separate phases? | built; Gate 2: episodes yes (32), phase separation weak (see below); seen rendered 2026-12-05; VIX channel fixed and wave rule changed 2026-12-05 (see Gate 2) |
 | 4 | Modules 3, 4, 5, linking; recruit user-study participants | modules built and tested headlessly; study cases selected; recruiting is yours; modules 3, 4, 5 seen rendered 2026-12-05 |
 | 5 | Run user study, deploy app. **Gate 3:** does the app run reliably? | baseline dashboard built and tested headlessly; deploy and study not started |
-| 6 | Report, slides, 2-minute video, defense rehearsal | report draft v2 written (`docs/01_Bao_cao_do_an_v2.docx`, red [CẦN ĐIỀN] marks are yours), defense script draft `docs/kich_ban_bao_ve_v2.md`, study protocol `user_study/protocol_us1_us2.md`; slides, video, rehearsal not started |
+| 6 | Report, slides, 2-minute video, defense rehearsal | report draft v2 written (`docs/01_Bao_cao_do_an_v2.docx`, red [CẦN ĐIỀN] marks are yours), defense script draft `docs/kich_ban_bao_ve_v2.md`, study protocol `user_study/protocol_us1_us2.md`; slide deck draft (13 slides, 2026-12-06): https://claude.ai/artifact/NouPxMkS6wcWDeQgZ8Dgbz, rebuilt by `scripts/make_slide_deck.py`; video and rehearsal not started |
 
 ## Week 2 steps
 
