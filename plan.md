@@ -55,7 +55,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Look at page 5 rendered in a browser (done 2026-12-05). Baseline page 6 not yet looked at
 - [ ] Dry run of the whole protocol on one person (about 20 minutes), then fix wording
 - [ ] Script to summarize `user_study/responses/*.csv` (descriptive only: means, dot plots, quotes; no significance claims)
-- [ ] Deploy the app publicly (Gate 3) and make a 2-minute backup video
+- [ ] Deploy the app publicly (Gate 3) and make a 2-minute backup video. Packaging done 2026-12-06 (`scripts/package_app.py`, guide `docs/trien_khai.md`); putting it on Streamlit Community Cloud needs the user's accounts
 
 ## Gate 2 assessment
 
@@ -107,7 +107,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - **The proposal's "2013 Fed tightening" example does not exist in the Fed funds series** (flat, monthly change within ±0.04). Options: (a) tell the defense story with 2022 (8 months of ≥0.2-point rises) or 2004–06 and 2018; (b) add the change in the 10-year Treasury yield (FRED) or a shadow rate as the Fed force, which does capture the 2013 taper tantrum. (b) changes the force definition, so it needs your decision.
 - Modules 1 to 5 were seen in a browser on 2026-12-05 (box select, open-in-replay button); the map click and page 6 are still untried.
 - **Baseline fairness limit:** ATLAS's similar-periods table and Lift draw on other countries' histories; the baseline shows only the case country's own series plus global series. That is part of what is being compared, but a committee could call it unfair. A stronger baseline would let the viewer switch to other countries' series up to the locked month (anonymized). Not built; your call.
-- **Deploying:** `data/` is git-ignored, so a hosted copy needs either the processed files shipped with it or a build step; the raw download cannot run on a typical free host if it depends on the IMF and BIS endpoints. Decide where to host before building (Streamlit Community Cloud needs the repo on GitHub).
+- **Deploying (packaging DONE 2026-12-06, hosting is yours, see `docs/trien_khai.md`):** `data/` is git-ignored, so a hosted copy needs either the processed files shipped with it or a build step; the raw download cannot run on a typical free host if it depends on the IMF and BIS endpoints. Decide where to host before building (Streamlit Community Cloud needs the repo on GitHub).
 - **User study:** the case file `user_study/cases.csv` lists country and month in plain text; hiding is only in the app. The baseline dashboard is not built. Paper forms (docs/03_User_study.docx) need the case codes C1 to C8 filled in; I did not touch the Word file to avoid overwriting your edits.
 - **Fingerprint:** at 3σ the 2013, 2018, 2020 and 2022 panels are 1 to 2 episodes. The proposal's "1997 builds slowly, 2020 collapses at once" is not visible in the effective-force pressure. Decide whether to present the fingerprint with 2σ, or show another metric as the headline.
 - 3σ episodes cluster in 1997 (6) and 2008 (7); 14 of 32 are outside any defined wave. Check whether the wave list in config should be extended (e.g. 1998–99 Russia/Brazil, 2001–02 Turkey/Argentina, 2015–16, 2021–23).
@@ -167,4 +167,5 @@ Decisions taken with the user (2026-12-05):
 - [x] Lưu một CSV cuối phiên và loại câu trả lời trùng khi gộp.
 - [x] Chuẩn hóa US1 đến tháng được hỏi và kiểm tra lại top 3.
 - [x] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
-- [ ] Đóng gói theo phương án (c) đã chọn. App công khai là đường chính, bản có dữ liệu xử lý là phương án dự phòng.
+- [x] Đóng gói theo phương án (c) đã chọn (2026-12-06): `scripts/package_app.py` dựng bản `public` (không có danh sách ca và đáp án) và bản `study` (zip, có danh sách ca, đáp án chỉ khi `--with-keys`). Hướng dẫn ở `docs/trien_khai.md`.
+- [ ] Đưa bản public lên Streamlit Community Cloud qua một repo riêng chỉ chứa gói (bạn làm, cần tài khoản GitHub và Streamlit). Repo chính vẫn không chứa dữ liệu.

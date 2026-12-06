@@ -351,3 +351,17 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 
 - Mục 5.4 và 5.8 của báo cáo v2, mã dựng báo cáo, kịch bản v2 và ghi chú bàn giao cùng ghi rằng C − B và D − B có cận dưới dương ở 3σ historical theo cả hai cách gom cụm. Cận dưới của D − B theo cụm làn sóng là +0,0047. Đối chiếu theo `reports/ablation_bootstrap.csv`.
 - Chín test báo cáo và kịch bản đạt. Kiểm tra cấu trúc Word xác nhận chỉ ba đoạn thay đổi nội dung qua hai mục sửa. Chưa kiểm bố cục sau khi dàn trang vì môi trường thiếu LibreOffice và Word bị treo khi xuất PDF.
+
+## 2026-12-06 · Đóng gói app theo phương án (c)
+
+- **Dựng lại dữ liệu trước khi đóng gói.** Worktree này không có dữ liệu, nên mình chép `data/raw` và các file tải tay từ checkout chính rồi chạy `build_panel.py` và `build_analysis.py` (gồm cả ablation). `reports/` không đổi byte nào, và 9 file trong `data/processed/` giống từng byte với checkout chính. Như vậy dữ liệu ở checkout chính đã là bản sau khi sửa `ka_open`, và mục "Đồng bộ checkout chính" trong dolater.md không còn cần làm.
+- **Script mới `scripts/package_app.py`:** chép app, src, config, reports, 9 file processed, `data/raw` và hai file tải tay mà trang 8 cần (GPR, Chinn–Ito) vào `dist/crisis_atlas_<profile>/`. Script không tính lại gì. Kèm theo `requirements.txt` (từ `uv export`, có `-e .` để `config.ROOT` trỏ vào chính thư mục gói), `uv.lock`, `.streamlit/config.toml` và `PACKAGE_MANIFEST.json` (commit, thời điểm đóng gói, mã băm từng file dữ liệu).
+  - `--profile public`: không có `cases.csv`, `us1_tasks.csv` và đáp án. Chế độ nghiên cứu báo thiếu file, chế độ tự do chạy đủ.
+  - `--profile study [--zip] [--with-keys]`: có danh sách ca; đáp án chỉ khi thêm `--with-keys`.
+  - Gói bị hủy nếu có file đáp án hoặc phản hồi người tham gia ở chỗ không được phép. File Laeven–Valencia không được đưa vào gói.
+- `dist/` được thêm vào `.gitignore`. `.claude/launch.json` có thêm cấu hình `crisis-atlas-package` (cổng 8766) để chạy bản study.
+- **Hướng dẫn** `docs/trien_khai.md`: dựng dữ liệu, hai bản, chạy bản dự phòng, đưa bản public lên Streamlit Community Cloud qua một repo riêng chỉ chứa gói (repo chính vẫn không chứa dữ liệu).
+- **Kiểm tra:** `tests/test_package.py` có 17 test: không lọt đáp án; dữ liệu khớp mã băm nguồn; từ chối `--with-keys` cho bản public; `ROOT` trỏ vào gói; cả 13 trang chạy không lỗi từ thư mục gói (mỗi trang một tiến trình riêng, `PYTHONPATH` là `src` của gói). Lần chạy đầu: 16/17 đạt; test sai là assert của mình (requirements mở đầu bằng chú thích). Sau khi sửa, 4 test nhanh đạt; 13 test trang không chạy lại vì phần sửa không đụng tới chúng. Ruff sạch.
+  - Mình chạy bản study thật bằng `uv sync --frozen` trong thư mục gói rồi mở bằng trình duyệt: Module 2 hiện đủ; Blind Replay ở chế độ nghiên cứu hiện ca C1, tên nước và năm được ẩn.
+  - Kích thước mỗi gói 14,9 MB; zip 6,2 MB.
+- **Chưa kiểm chứng:** chưa triển khai lên Streamlit Community Cloud (cần tài khoản của bạn), nên chưa biết nền tảng đó cài từ `uv.lock` hay từ `requirements.txt`, mất bao lâu để dựng, giới hạn RAM có đủ không, và app có để công khai được không khi repo gói riêng tư. Lần tải đầu mỗi trang khá chậm trên máy này (Blind Replay mất khoảng một phút khi bộ test chạy song song). Chưa xem xét điều khoản phân phối lại dữ liệu thô của từng nguồn.

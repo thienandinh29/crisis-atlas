@@ -29,3 +29,6 @@ user_study/cases_key.csv
 
 # Đáp án nhiệm vụ US1
 user_study/us1_tasks_key.csv
+
+# Gói app (scripts/package_app.py), có dữ liệu
+dist/

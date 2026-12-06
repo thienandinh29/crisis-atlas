@@ -6,14 +6,9 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Ngay bây giờ
 
-- [ ] **Đồng bộ checkout chính.** `D:\anthien\lmao\ProjectK` đã lên `master` mới nhất, nhưng `data/processed/` ở đó vẫn là bản dựng trước khi sửa kênh VIX (`ka_open`). App chạy ở đó sẽ hiện số cũ. Chạy trong thư mục đó:
-  ```powershell
-  uv run python scripts/build_panel.py
-  ```
-  ```powershell
-  uv run python scripts/build_analysis.py
-  ```
-  Server Streamlit cũ ở cổng 8501 cũng cần tắt rồi chạy lại.
+- [x] ~~**Đồng bộ checkout chính.**~~ Kiểm 2026-12-06: dựng lại từ đầu trong worktree cho ra `data/processed/` giống từng byte với checkout chính, và `reports/` không đổi, nên dữ liệu ở đó đã là bản sau khi sửa `ka_open`. Nếu server Streamlit cũ ở cổng 8501 chạy từ trước 2026-12-05 thì vẫn nên khởi động lại.
+- [ ] **Đưa app lên mạng (Gate 3).** Làm theo `docs/trien_khai.md` mục 3: tạo repo riêng (ví dụ `crisis-atlas-app`), đẩy thư mục `dist/crisis_atlas_public/` lên, rồi tạo app trên https://share.streamlit.io với file `app/Home.py`, Python 3.11. Xong thì đi qua cả 13 trang và ghi link vào báo cáo và kịch bản. Repo gói có dữ liệu đã xử lý và dữ liệu thô từ IMF, World Bank, BIS, FRED, GPR, Chinn–Ito; tự xem điều khoản phân phối lại của từng nguồn trước khi để repo công khai.
+- [ ] **Mang bản dự phòng theo khi bảo vệ:** `dist/crisis_atlas_study.zip` (đóng gói lại sau mỗi lần sửa code). Cài thử trên máy sẽ dùng để trình bày trước ngày bảo vệ, vì lần cài đầu cần mạng.
 - [ ] **Repo đang riêng tư** (`thienandinh29/crisis-atlas`) vì `user_study/cases.csv` lộ các ca study. Chỉ chuyển về công khai **sau khi** chạy xong user study:
   ```powershell
   gh repo edit thienandinh29/crisis-atlas --visibility public --accept-visibility-change-consequences
