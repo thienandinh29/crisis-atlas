@@ -119,6 +119,30 @@ def test_response_summary_is_descriptive_per_task_type_and_interface(tmp_path):
     assert study.load_responses(tmp_path / "trống") is None
 
 
+def test_cumulative_exports_count_six_answers_per_interface(tmp_path):
+    rows = []
+    for interface, cases, tasks in [
+        ("atlas", ["C1", "C2", "C3", "C4"], ["U1", "U2"]),
+        ("baseline", ["C5", "C6", "C7", "C8"], ["U3", "U4"]),
+    ]:
+        for case in cases + tasks:
+            is_us1 = case in tasks
+            rows.append({"participant": "P1", "interface": interface, "case": case,
+                         "kind": "US1" if is_us1 else "đúng", "correct": True,
+                         "score": 3 if is_us1 else None, "seconds": 20, "confidence": 4})
+    pd.DataFrame(rows[:6]).to_csv(tmp_path / "P1_A.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(rows).to_csv(tmp_path / "P1_B.csv", index=False, encoding="utf-8-sig")
+
+    log = study.load_responses(tmp_path)
+    assert len(log) == 12
+    counts = study.summarize_responses(log).set_index(["Nhiệm vụ", "Giao diện"])["Số câu"]
+    assert counts.to_dict() == {
+        (task_type, interface): count
+        for task_type, count in [("US1", 2), ("US2", 4)]
+        for interface in study.INTERFACE_NAMES.values()
+    }
+
+
 def test_state_space_map_allows_click_selection():
     """Streamlit tắt chọn bằng cú bấm khi dragmode là select/lasso; bản đồ Module 3 phải dùng dragmode khác."""
     import pandas as pd

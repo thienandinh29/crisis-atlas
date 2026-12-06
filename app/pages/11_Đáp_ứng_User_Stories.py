@@ -30,7 +30,7 @@ for sid, s in stories.USER_STORIES.items():
 st.subheader("Kết quả user study (mô tả, chưa có kiểm định)")
 log = study.load_responses()
 if log is None:
-    st.info("Chưa có kết quả. Sau mỗi buổi, bấm \"Tải nhật ký (CSV)\" ở trang Blind Replay hoặc Baseline và lưu file vào "
+    st.info("Chưa có kết quả. Cuối buổi, sau khi hoàn tất cả hai giao diện, bấm \"Tải nhật ký (CSV)\" một lần và lưu file vào "
             "user_study/responses/ (thư mục này không đưa lên git). Bảng sẽ tự tính: số người, số câu, tỷ lệ đúng (US2) hoặc số nước đúng "
             "trung bình (US1), thời gian trung vị, độ tự tin trung bình, theo từng giao diện.")
     st.table(pd.DataFrame({"Nhiệm vụ": ["US1", "US1", "US2", "US2"],

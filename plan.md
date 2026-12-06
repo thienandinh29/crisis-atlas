@@ -161,3 +161,10 @@ Decisions taken with the user (2026-12-05):
 | US1 tasks: the baseline shows a 12-country line chart of the same channel, same future hiding; answers computed from the panel, kept out of git | The baseline otherwise cannot answer a 12-country comparison |
 | Histogram "calibration period" = 1995–2005 months stacked in a separate shade | A histogram has no time axis |
 | Map month = a month slider inside the shared time range (default: last month) | Module 2 uses a range, a map needs one month |
+
+### Rà soát trước khi nộp (2026-12-06)
+
+- [x] Lưu một CSV cuối phiên và loại câu trả lời trùng khi gộp.
+- [ ] Chuẩn hóa US1 đến tháng được hỏi và kiểm tra lại top 3.
+- [ ] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
+- [ ] Đóng gói theo phương án (c) đã chọn. App công khai là đường chính, bản có dữ liệu xử lý là phương án dự phòng.

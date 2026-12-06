@@ -336,3 +336,8 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Step 1:** `docs/case_doi_chieu_nhan_LV.md` gets section 6 (the Chile result) and marks steps 1 and 2 done; report v2 section 3.4 paragraph states the checked result; the limits section gets two bullets (labels' sensitivity differs by country and misses gradual depreciation; the reserve part of EMP can react to non-market moves); the defense script gets an expected question "Nhãn lệch với L&V, nhãn có đáng tin không?" with the answer from the case.
 - Screenshots: `reports/figures/case_lv_chl_reserves_{light,dark}.jpg`. I took them in a separate browser tab because the user was using the browser pane; I briefly stopped the preview server the user was viewing and restarted it right away.
 - Tests: two more in `tests/test_label_audit.py` (reserve moves and jump counts on toy data; the page's section 4 heading) and the case-document test now checks section 6's numbers against the raw file. One run of the case test took 15 minutes against seconds before; the result passed, the cause of the slowness was not found (the machine was also running the user's app).
+
+## 2026-12-06 · Chống đếm trùng nhật ký user study
+
+- Quy trình và trang Đáp ứng User Stories hướng dẫn lưu một CSV cuối phiên cho mỗi người. `study.load_responses` giữ một dòng cho mỗi người, giao diện, mã câu và loại nhiệm vụ.
+- Hai test tổng hợp đạt. Kịch bản có một bản xuất 6 dòng và một bản xuất tích lũy 12 dòng cho ra đúng 12 câu. Buổi thử với người tham gia còn chờ.
