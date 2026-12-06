@@ -496,7 +496,14 @@ def build(path: Path, mk) -> None:
         "**Tín hiệu yếu:** AUC mô tả của Lift gần 0,5, bản đồ 2D giữ khoảng một phần ba phương sai; kết quả blind không có khoảng bootstrap nào tách khỏi 0.",
         "**Baseline chưa mạnh nhất có thể:** bảng giai đoạn tương tự và Lift của ATLAS dùng lịch sử của các nước khác, còn baseline chỉ có chuỗi của nước "
         "đang xem cộng chuỗi toàn cầu; đó là một phần của điều được so, nhưng hội đồng có thể coi là chưa công bằng.",
+        "**Proxy nợ ngắn hạn yếu ở Argentina, Thái Lan và Nam Phi,** trong khi đây là biến phơi nhiễm của kênh Fed; chưa chạy ablation có và "
+        "không có biến này.",
+        "**Lực Fed là lãi suất ngắn hạn,** nên không thấy cú sốc taper tantrum 2013 (nằm ở lợi suất dài hạn); chưa thêm lợi suất 10 năm vì sẽ đổi "
+        "định nghĩa lực.",
+        "**Chưa có nhãn phụ theo mất giá cộng dồn 12 tháng,** nên các đợt mất giá dàn trải trong năm (Brazil và Nam Phi 2015) vẫn không có nhãn.",
         "**Mini user study chỉ 8 người,** mô tả, không kiểm định.",
+        "**Các hướng trên được cân nhắc và cố ý để lại** (quyết định ngày 6/12/2026): làm lúc này nghĩa là đổi định nghĩa hoặc kết quả sau khi đã xem "
+        "số liệu.",
     ])
 
     # ------------------------------------------------------------------ chương 8
