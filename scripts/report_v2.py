@@ -268,6 +268,14 @@ def build(path: Path, mk) -> None:
           f"khớp thuộc {', '.join(no_cur_names) or 'không nước nào'}, nước L&V không ghi khủng hoảng tiền tệ nào, và {oct08} đợt là khởi phát tháng 10/2008 "
           f"(trong đó {overlap} đợt đã tính ở nhóm trước). "
           f"{after} đợt 3σ sau {last} không so được vì file hết ở {last}.")
+        P("Để tìm vì sao hai danh sách lệch nhau, trang \"Đối chiếu nhãn\" của app đặt mỗi sự kiện lên hai trục: tỷ giá tăng nhiều nhất trong 12 tháng "
+          "và EMP cao nhất so với ngưỡng 3σ (Hình 3.10), kèm hình chi tiết từng nước tách EMP thành phần do tỷ giá và phần do dự trữ. Biểu đồ cho thấy bốn "
+          "kiểu lệch, đều do định nghĩa chứ không phải do nhãn bị tính sai: mất giá dàn trải trong năm không có tháng nào vượt ngưỡng (Brazil, Nam Phi 2015); "
+          "ngưỡng riêng nhỏ ở nước ít biến động nên dao động vừa đã vượt (Ấn Độ, Chile); đợt do dự trữ giảm chứ không do tỷ giá (rõ nhất Chile 8/2007, cần "
+          "kiểm chuỗi dữ liệu); và các đợt tỷ giá tăng mạnh mà L&V tính theo năm không ghi (nhóm 10/2008). Chi tiết và các hướng tiếp theo: "
+          "docs/case_doi_chieu_nhan_LV.md. Nhãn chính không đổi.")
+        mk.picture(doc, "case_lv_overview_light.jpg", "Hình 3.10. Mỗi sự kiện một điểm: tỷ giá tăng nhiều nhất trong 12 tháng và EMP cao nhất so với "
+                   "ngưỡng 3σ (nguồn: data/processed, reports/laeven_valencia_currency_check*.csv)", width_cm=14)
     if R.lv is not None:
         n_a, n_a3 = len(R.lv), int((R.lv.emp3_near != "").sum())
         n_b, n_b3 = len(R.lv_emp), int((R.lv_emp.lv_start_near != "").sum())

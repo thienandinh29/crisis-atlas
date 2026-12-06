@@ -46,6 +46,7 @@ labels:
     lv_tolerance_years: 1            # khởi phát EMP nằm trong [năm bắt đầu − 1, năm bắt đầu + 1] thì coi là trùng (L&V chỉ có năm)
     lv2018_file: SYSTEMIC BANKING CRISES DATABASE_2018.xlsx   # bản 2018 (WP/18/206): có cột khủng hoảng TIỀN TỆ theo năm, 1970-2017
     lv2018_last_year: 2017           # bản 2018 hết ở năm này; đợt EMP muộn hơn không được so (không phải "không khớp")
+    lv_depreciation_pct: 30          # mốc tham khảo trên biểu đồ chẩn đoán: L&V coi là khủng hoảng tiền tệ khi mất giá từ 30%/năm (cách L&V tính theo năm có thể khác)
 
 # Các làn sóng khủng hoảng (dùng cho module 4 và quy tắc loại láng giềng)
 waves:
