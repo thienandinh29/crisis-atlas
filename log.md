@@ -365,3 +365,15 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Mình chạy bản study thật bằng `uv sync --frozen` trong thư mục gói rồi mở bằng trình duyệt: Module 2 hiện đủ; Blind Replay ở chế độ nghiên cứu hiện ca C1, tên nước và năm được ẩn.
   - Kích thước mỗi gói 14,9 MB; zip 6,2 MB.
 - **Chưa kiểm chứng:** chưa triển khai lên Streamlit Community Cloud (cần tài khoản của bạn), nên chưa biết nền tảng đó cài từ `uv.lock` hay từ `requirements.txt`, mất bao lâu để dựng, giới hạn RAM có đủ không, và app có để công khai được không khi repo gói riêng tư. Lần tải đầu mỗi trang khá chậm trên máy này (Blind Replay mất khoảng một phút khi bộ test chạy song song). Chưa xem xét điều khoản phân phối lại dữ liệu thô của từng nguồn.
+
+## 2026-12-06 · Câu chuyện Fed trong kịch bản bảo vệ: 2018 chính, 2022 đối chiếu (nhánh `feat/fed-story-2018`)
+
+- **Quyết định của bạn:** bỏ ví dụ "Fed thắt chặt 2013" (chuỗi Fed funds phẳng năm đó). Kể đợt 2017–18 làm câu chuyện chính, 2022–23 làm đối chiếu. Định nghĩa lực Fed giữ nguyên, không thêm lợi suất 10 năm.
+- **Số liệu đã kiểm trước khi viết** (chỉ đọc dữ liệu có sẵn, không đổi gì):
+  - Fed funds 6/2017 → 8/2018: 1,04% → 1,91%. 3/2022 → 7/2023: 0,20% → 5,12%. Trên Module 1 (z của thay đổi 12 tháng), z cao nhất là 0,68 cho 2017–18 và 3,03 cho 2022–23. Đợt 2004–06 có z 1,38 nhưng không có đợt 3σ nào, nên không dùng.
+  - Module 2, tab Fed: ở cả 8 tháng có ô đáng kể trong 6/2017–8/2018, hai hàng đậm nhất luôn là Argentina và Thổ Nhĩ Kỳ. Nợ ngắn hạn/dự trữ trung bình: ARG 157%, TUR 89%, ZAF 80%, CHL 59%; thấp nhất KOR 21%, PHL 18%, BRA 15%.
+  - Đợt áp lực: ARG và TUR khởi phát 3σ tháng 2018-08; ZAF 2σ cùng tháng. KOR, PHL, BRA không có đợt nào (kể cả 2σ) trong 6/2017–8/2019.
+  - 2022–23: thứ tự phơi nhiễm TUR, ARG, ZAF, CHL; ở 3σ chỉ CHL 2022-06 và ARG 2023-12.
+- **Sửa** `docs/kich_ban_bao_ve_v2.md`: bảng "ba chỗ đã đổi", dòng thời gian (mục 2 "Ngoại lực Fed" tăng lên 2', mục 5 giảm còn 1', tổng vẫn 10'), lời thoại mục 2 (Module 1 rồi Module 2 tab Fed, nối với câu đố Thổ Nhĩ Kỳ 02/2018), thêm hai câu hỏi dự kiến (Fed hay chuyện trong nước; proxy nợ ngắn hạn của Argentina), checklist đặt sẵn khoảng thời gian ở Module 2. File Word `docs/04_Kich_ban_bao_ve.docx` không đụng tới.
+- **Test** `tests/test_defense_v2.py::test_defense_fed_story_2018_and_2022_matches_the_data` tính lại mọi con số và thứ hạng nói trên từ `data/` và `reports/`. 5/5 test của file đạt, ruff sạch.
+- **Chưa kiểm chứng:** chưa bấm giờ đoạn thoại mới. Năm 2018 Argentina và Thổ Nhĩ Kỳ còn có vấn đề trong nước; kịch bản nói rõ đây là trùng khớp mô tả, không phải nhân quả. Báo cáo v2 (Word) chưa sửa theo câu chuyện này; nếu báo cáo có nhắc ví dụ Fed thì cần đọc lại.
