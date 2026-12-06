@@ -340,7 +340,7 @@ for mode in ("historical", "blind"):
             r = b[(b["mode"] == mode) & (b.pair == pair) & (b.cluster == cl)]
             if len(r):
                 rows.append((mode, pair, cl, r.iloc[0]))
-FW, rowh = 1000, 46
+FW, rowh = 1000, 42
 FH = rowh * len(rows)
 vmin, vmax = -0.8, 1.0
 
