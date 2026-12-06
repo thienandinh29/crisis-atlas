@@ -36,7 +36,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 - [ ] **Chọn bản kịch bản bảo vệ.** `docs/04_Kich_ban_bao_ve.docx` còn ba câu không khớp kết quả (Fed 2013, "Lift cho thấy vùng nguy hiểm", "so 1997 với 2020"). Bản khớp số liệu ở `docs/kich_ban_bao_ve_v2.md`; đọc, sửa giọng, rồi chép vào Word hoặc dùng luôn. Tôi không sửa file Word của bạn.
 - [ ] **Chạy thử `user_study/protocol_us1_us2.md` với 1 người và đo giờ.** Ước lượng 30 phút là của tôi, chưa đo; bản Word `docs/03_User_study.docx` ghi 20 phút cho riêng US2.
 - [ ] **Slide và video 2 phút:** tôi chưa làm; nếu muốn tôi soạn khung slide từ kịch bản v2 thì báo.
-- [ ] **Quyết định câu chuyện "Fed thắt chặt 2013"** trong kịch bản bảo vệ: chuỗi lãi suất Fed phẳng năm 2013 (taper tantrum là lợi suất dài hạn). Dùng 2022 hoặc 2004–06 thay thế, hoặc yêu cầu thêm lợi suất 10 năm (đổi định nghĩa lực, cần bạn quyết).
+- [x] ~~**Quyết định câu chuyện "Fed thắt chặt 2013"**~~ Bạn chốt 2026-12-06: 2017–18 là câu chuyện chính, 2022–23 để đối chiếu; định nghĩa lực Fed giữ nguyên. Kịch bản v2 mục 2 đã viết lại. **Còn lại:** đọc to đoạn đó và bấm giờ (mục 2 tăng lên 2 phút, mục 5 giảm còn 1 phút).
 - [ ] **Quyết định Module 4 dùng 3σ hay 2σ** làm mặc định khi trình bày: ở 3σ các làn sóng 2013, 2018, 2020, 2022 chỉ có 1–2 đợt.
 - [ ] **Quay video dự phòng 2 phút** (đề xuất yêu cầu).
 

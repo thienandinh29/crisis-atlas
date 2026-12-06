@@ -77,3 +77,43 @@ def test_defense_laeven_valencia_numbers_match_the_check_files():
     a, a3 = len(lv), int((lv.emp3_near != "").sum())
     b, b3 = len(lv_emp), int((lv_emp.lv_start_near != "").sum())
     assert f"{a3}/{a} khủng hoảng ngân hàng" in DEFENSE and f"{b3}/{b} đợt EMP 3σ" in DEFENSE
+
+
+def test_defense_fed_story_2018_and_2022_matches_the_data():
+    """Câu chuyện Fed (2017–18 chính, 2022–23 đối chiếu, chốt 2026-12-06): mỗi con số và thứ hạng khớp dữ liệu."""
+    import pytest
+
+    from crisis_atlas.config import PROCESSED_DIR, RAW_DIR
+    from crisis_atlas.viz import data
+
+    if not (PROCESSED_DIR / "panel.csv").exists():
+        pytest.skip("chưa dựng data/processed")
+    ff = pd.read_csv(RAW_DIR / "fed_funds.csv", parse_dates=["date"]).set_index("date")["value"]
+    for month in ("2017-06", "2018-08", "2022-03", "2023-07"):
+        assert _vn(ff[month].iloc[0]) + "%" in DEFENSE, month
+    fs = pd.read_csv(PROCESSED_DIR / "force_spectrum.csv", parse_dates=["date"]).set_index("date")
+    assert f"khoảng {_vn(fs.loc['2017-06':'2018-12', 'z_fed'].max())}" in DEFENSE
+    assert f"lên tới {_vn(fs.loc['2022-03':'2023-07', 'z_fed'].max())}" in DEFENSE
+
+    panel = pd.read_csv(PROCESSED_DIR / "panel.csv", parse_dates=["date"])
+    core = panel[panel.country.isin(data.core_countries())]
+    z, _, _ = data.exposure_matrix(panel, "fed_rate")
+    hike = z.loc[:, "2017-06":"2018-08"]
+    hike = hike.loc[:, hike.abs().max() > 0.5]
+    assert len(hike.columns) >= 6
+    assert all(set(hike[c].nlargest(2).index) == {"ARG", "TUR"} for c in hike.columns)  # "mọi tháng Fed tăng"
+    w18 = core[(core.date >= "2017-06") & (core.date <= "2018-08")].groupby("country").st_ext_debt_to_reserves.mean()
+    order = list(w18.sort_values(ascending=False).index)
+    assert order[:2] == ["ARG", "TUR"] and set(order[-3:]) == {"KOR", "PHL", "BRA"}
+    for c in ("ARG", "TUR", "BRA"):
+        assert f"{w18[c]:.0f}%" in DEFENSE, c
+    w22 = core[(core.date >= "2022-03") & (core.date <= "2023-07")].groupby("country").st_ext_debt_to_reserves.mean()
+    assert list(w22.sort_values(ascending=False).index[:4]) == ["TUR", "ARG", "ZAF", "CHL"]
+
+    ep = pd.read_csv(REPORTS / "emp_episodes.csv", parse_dates=["onset"])
+    on = {(r.country, r.onset.strftime("%Y-%m"), r.k) for r in ep.itertuples()}
+    assert {("ARG", "2018-08", 3.0), ("TUR", "2018-08", 3.0), ("ZAF", "2018-08", 2.0)} <= on
+    assert ("ZAF", "2018-08", 3.0) not in on
+    assert not any(c in {"KOR", "PHL", "BRA"} and "2017-06" <= m <= "2019-08" for c, m, _ in on)
+    on3_22 = sorted((c, m) for c, m, k in on if k == 3.0 and "2022-03" <= m <= "2024-12")
+    assert on3_22 == [("ARG", "2023-12"), ("CHL", "2022-06")]
