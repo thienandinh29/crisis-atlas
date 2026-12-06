@@ -2,8 +2,8 @@
 
 "Trong tháng X, theo kênh Y, 3 nước nào chịu ngoại lực hiệu dụng lớn nhất?"
 
-Công bằng giữa hai giao diện (như các ca US2): cùng câu hỏi, cùng dữ liệu (đúng z của heatmap Module 2), cùng cửa sổ 60 tháng đến
-hết tháng X (không có gì sau X), cùng cách trả lời, đo giờ và ghi nhật ký. Chỉ khác cách trình bày:
+Hai giao diện dùng cùng câu hỏi, cùng kênh của Module 2, cùng z-score tính đến hết tháng X, cùng cửa sổ hiển thị
+60 tháng, cùng cách trả lời, đo giờ và ghi nhật ký. Cách trình bày của mỗi giao diện:
 - ATLAS: heatmap nước × tháng của kênh (cột tháng X được tô viền) và bản đồ tại tháng X;
 - baseline: biểu đồ 12 đường thông thường (bảng màu định tính 12 màu, chú giải), vạch đứng ở tháng X.
 Đáp án (user_study/us1_tasks_key.csv, ngoài git) chỉ được đọc SAU khi người tham gia nộp.
@@ -90,7 +90,7 @@ def us1_task(interface: str, panel: pd.DataFrame, episodes: pd.DataFrame) -> Non
     st.session_state.setdefault(f"tshow_{key}", time.time())
 
     st.subheader(QUESTION_US1.format(month=row["month"], channel=data.CHANNEL_LABELS[ch]))
-    z, raw, expo = data.exposure_matrix(panel, ch)
+    z, raw, expo = data.exposure_matrix(panel, ch, as_of=t)
     zw, rw, ew = window(z, t), window(raw, t), window(expo, t)
     if interface == "atlas":
         eps = episodes[episodes.onset <= t]  # không lộ khởi phát sau tháng X

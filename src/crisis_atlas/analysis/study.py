@@ -31,18 +31,25 @@ def expected_set(participant: str, interface: str) -> str | None:
 
 
 def load_responses(folder=None) -> pd.DataFrame | None:
-    """Gộp mọi nhật ký đã tải về (CSV từ nút "Tải nhật ký") trong user_study/responses/. None nếu chưa có file nào."""
+    """Gộp CSV và giữ lần xuất hiện đầu tiên của mỗi câu trả lời theo thứ tự tên file."""
     folder = folder or ROOT / "user_study" / "responses"
     files = sorted(p for p in folder.glob("*.csv"))
     if not files:
         return None
-    return pd.concat([pd.read_csv(p, encoding="utf-8-sig").assign(file=p.name) for p in files], ignore_index=True)
+    log = pd.concat([pd.read_csv(p, encoding="utf-8-sig").assign(file=p.name) for p in files], ignore_index=True)
+    return (log.assign(task_type=log["kind"].map(_task_type))
+            .drop_duplicates(subset=["participant", "interface", "case", "task_type"], ignore_index=True)
+            .drop(columns="task_type"))
+
+
+def _task_type(kind: str) -> str:
+    return "US1" if kind == "US1" else "US2"
 
 
 def summarize_responses(log: pd.DataFrame) -> pd.DataFrame:
     """Chỉ số MÔ TẢ theo loại nhiệm vụ × giao diện (không kiểm định thống kê; 8 người là quá ít)."""
     log = log.copy()
-    log["task_type"] = log["kind"].map(lambda k: "US1" if k == "US1" else "US2")
+    log["task_type"] = log["kind"].map(_task_type)
     rows = []
     for (tt, iface), g in log.groupby(["task_type", "interface"]):
         scored = g if tt == "US1" else g[g["kind"] != "trong đợt"]

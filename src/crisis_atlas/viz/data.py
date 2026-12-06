@@ -57,11 +57,14 @@ def onset_counts(episodes: pd.DataFrame, months: pd.DatetimeIndex) -> pd.Series:
     return episodes.groupby("onset").size().reindex(months, fill_value=0)
 
 
-def exposure_matrix(panel: pd.DataFrame, channel: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def exposure_matrix(panel: pd.DataFrame, channel: str, *,
+                    as_of: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Ngoại lực hiệu dụng của một kênh: (z-score, giá trị thô, phơi nhiễm) dạng nước × tháng.
 
-    z-score chuẩn hóa chung cho mọi nước và mọi tháng của kênh đó (nên so sánh được giữa các hàng).
+    z-score dùng chung một thang cho mọi nước. Nếu có as_of, chỉ dùng các tháng đến hết mốc đó.
     """
+    if as_of is not None:
+        panel = panel[panel["date"] <= as_of]
     col = f"E_{channel}"
     raw = panel.pivot(index="country", columns="date", values=col).reindex(core_countries())
     z = (raw - raw.stack().mean()) / raw.stack().std()

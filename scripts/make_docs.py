@@ -419,9 +419,9 @@ def _v2_results(doc, H2) -> None:
     picture(doc, "item4_emp_distribution_light.jpg", "Hình 5.7. Phân phối EMP của 12 nước (nguồn: data/processed, đơn vị: độ lệch chuẩn)")
     picture(doc, "item4_lift_distribution_dark.jpg", "Hình 5.8. Phân phối Neighborhood Lift, tháng tiền khủng hoảng và bình thường")
     H2("5.8. Bất định và khoảng tin cậy (rubric 2.2)")
-    para(doc, "Forest plot lấy trực tiếp từ reports/ablation_bootstrap.csv, không tính lại. Khoảng chứa 0 nghĩa là chưa thấy khác biệt "
-              "đáng tin. Ở quy tắc chính 3σ, chỉ các khoảng của C − B (historical) nằm hẳn trên 0 ở cả hai kiểu cụm; D − B theo làn sóng "
-              "chỉ vừa qua 0 (cận dưới +0,0047). Module 3 hiển thị Lift kèm dải theo k, ẩn khi thiếu láng giềng tối thiểu.")
+    para(doc, "Forest plot lấy từ reports/ablation_bootstrap.csv. Với quy tắc chính 3σ ở chế độ historical, khoảng bootstrap của C − B "
+              "và D − B đều nằm trên 0 ở cả hai cách gom cụm. C − B có cận dưới cách 0 rõ hơn. Cận dưới của D − B theo cụm làn sóng "
+              "chỉ là +0,0047. Module 3 hiển thị Lift kèm dải theo k, ẩn khi thiếu láng giềng tối thiểu.")
     picture(doc, "item5_forest_dark.jpg", "Hình 5.9. Forest plot chênh lệch Lift giữa các không gian (bootstrap)")
     picture(doc, "item5_m3_lift_k_light.jpg", "Hình 5.10. Module 3: Lift theo thời gian, dải theo k", width_cm=14)
     H2("5.9. Dữ liệu không gian (rubric 2.3)")
@@ -444,7 +444,8 @@ def _v2_eval(doc, H2) -> None:
     H2("6.2. Nhiệm vụ của user study theo story")
     para(doc, "Nhiệm vụ US1: trong tháng X, theo kênh Y, ba nước nào chịu ngoại lực hiệu dụng lớn nhất. Chọn theo luật cố định đặt trong "
               "config trước khi chạy (bốn kênh khác nhau, 2006–2023, loại làn sóng 2008 và 2020, khoảng cách hạng 3 và hạng 4 từ 0,3 "
-              "trở lên); đáp án nằm ngoài git. Baseline hiển thị biểu đồ 12 đường cùng dữ liệu, cùng cửa sổ 60 tháng. Nhiệm vụ US2: "
+              "trở lên trên thang của Module 2). Đáp án nằm ngoài git. Hai giao diện dùng cùng z-score tính từ dữ liệu đến hết tháng X "
+              "và cùng cửa sổ hiển thị 60 tháng. Baseline hiển thị biểu đồ 12 đường. Nhiệm vụ US2: "
               "phán đoán bất ổn 12 tháng tới ở chế độ Blind Replay.")
     picture(doc, "item8_us1_atlas_heatmap_light.jpg", "Hình 6.1. Nhiệm vụ US1 trên CRISIS ATLAS: heatmap 60 tháng", width_cm=14)
     picture(doc, "item8_us1_atlas_map_light.jpg", "Hình 6.2. Nhiệm vụ US1 trên CRISIS ATLAS: bản đồ tại tháng hỏi", width_cm=14)

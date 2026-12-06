@@ -4,8 +4,35 @@
     {
       "name": "crisis-atlas",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "streamlit", "run", "app/Home.py", "--server.port", "8765", "--server.headless", "true"],
+      "runtimeArgs": [
+        "run",
+        "streamlit",
+        "run",
+        "app/Home.py",
+        "--server.port",
+        "8765",
+        "--server.headless",
+        "true"
+      ],
       "port": 8765
+    },
+    {
+      "name": "crisis-atlas-package",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "--directory",
+        "dist/crisis_atlas_study",
+        "run",
+        "--no-dev",
+        "streamlit",
+        "run",
+        "app/Home.py",
+        "--server.port",
+        "8766",
+        "--server.headless",
+        "true"
+      ],
+      "port": 8766
     }
   ]
 }

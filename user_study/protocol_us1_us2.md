@@ -14,7 +14,7 @@ Mọi câu trả lời, thời gian và độ tự tin được app ghi vào nh�
 | Chấm | Đúng/sai so với nhãn EMP 3σ | Số nước đúng (0–3) so với top 3 của Module 2 |
 | CRISIS ATLAS cho xem | Blind Replay (ẩn nước và năm) | Heatmap nước × tháng của kênh + bản đồ tại tháng X |
 | Baseline cho xem | Các chuỗi thời gian thô của nước đó | Biểu đồ 12 đường của kênh đó, có chú giải |
-| Dữ liệu | Cùng biến, cùng giai đoạn, không có gì sau tháng được hỏi | Cùng z-score, cùng cửa sổ 60 tháng đến hết tháng X |
+| Dữ liệu | Cùng biến, cùng giai đoạn, không có gì sau tháng được hỏi | Cùng z-score tính từ các tháng đến hết tháng X, cùng cửa sổ hiển thị 60 tháng đến hết tháng X |
 
 Ca US2 (C1–C8) nằm ở `user_study/cases.csv` và nhiệm vụ US1 (U1–U4) ở `user_study/us1_tasks.csv`; đáp án chỉ có ở file `*_key.csv` ngoài git trên máy của bạn. **Đừng đọc đáp án cho người tham gia, đừng chụp màn hình có đáp án.**
 
@@ -41,10 +41,10 @@ Bản Word ước lượng 20 phút cho riêng US2. Với thêm 2 nhiệm vụ U
 | 2 | 3 phút | Hướng dẫn giao diện thứ nhất trên một ca luyện tập (không tính điểm) |
 | 3 | 6 phút | 4 ca US2 với giao diện thứ nhất |
 | 4 | 3 phút | 2 nhiệm vụ US1 với giao diện thứ nhất |
-| 5 | 2 phút | Tải nhật ký, đổi sang giao diện thứ hai, hướng dẫn nhanh |
+| 5 | 2 phút | Đổi sang giao diện thứ hai trong cùng phiên app và hướng dẫn nhanh |
 | 6 | 6 phút | 4 ca US2 với giao diện thứ hai |
 | 7 | 3 phút | 2 nhiệm vụ US1 với giao diện thứ hai |
-| 8 | 4 phút | Hai câu hỏi mở và tải nhật ký |
+| 8 | 4 phút | Hai câu hỏi mở và tải một file nhật ký cuối phiên |
 
 Nếu buổi chạy thử vượt quá khoảng 35 phút, báo lại để giảm số nhiệm vụ US1 hoặc US2, đừng cắt ngang từng người.
 
@@ -61,9 +61,9 @@ Nếu buổi chạy thử vượt quá khoảng 35 phút, báo lại để giả
 1. Mở **Blind Replay** (giao diện A) hoặc **Baseline TimeSeries** (giao diện B) theo sơ đồ.
 2. Chọn loại nhiệm vụ ở đầu trang (US2 là mặc định; US1 ở nút còn lại).
 3. Nhập mã người tham gia (P1–P8). App tự đưa đúng bộ nhiệm vụ.
-4. **Không tải lại trang** giữa chừng: nhật ký phiên nằm trong bộ nhớ của phiên và mất khi tải lại.
-5. Sau **mỗi giao diện** (cuối bước 4 và cuối bước 7), bấm **Tải nhật ký (CSV)** ở cuối trang và lưu file vào `user_study/responses/` với tên `P<n>_<A hoặc B>.csv`. Thư mục này không đưa lên git.
-6. Trang **Đáp ứng User Stories** của app tự tính bảng kết quả mô tả từ các file đó (người, số câu, tỷ lệ đúng hoặc số nước đúng trung bình, thời gian trung vị, độ tự tin trung bình, theo giao diện).
+4. Bắt đầu một phiên app mới cho mỗi người. Chuyển giao diện bằng thanh bên và giữ nguyên phiên đến hết buổi để nhật ký có đủ hai phần.
+5. Khi người tham gia hoàn tất cả hai giao diện, bấm **Tải nhật ký (CSV)** một lần. Lưu file chứa đủ 12 câu trả lời thành `P<n>.csv` trong `user_study/responses/` (ví dụ `P1.csv`). Thư mục này không đưa lên git.
+6. Trang **Đáp ứng User Stories** gộp các file và tính kết quả theo giao diện. Nếu có hai bản xuất chứa cùng một câu trả lời, app chỉ tính một dòng cho mỗi người, giao diện, mã câu và loại nhiệm vụ.
 
 ## 6. Đo lường
 

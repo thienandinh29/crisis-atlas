@@ -6,14 +6,9 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## Ngay bây giờ
 
-- [ ] **Đồng bộ checkout chính.** `D:\anthien\lmao\ProjectK` đã lên `master` mới nhất, nhưng `data/processed/` ở đó vẫn là bản dựng trước khi sửa kênh VIX (`ka_open`). App chạy ở đó sẽ hiện số cũ. Chạy trong thư mục đó:
-  ```powershell
-  uv run python scripts/build_panel.py
-  ```
-  ```powershell
-  uv run python scripts/build_analysis.py
-  ```
-  Server Streamlit cũ ở cổng 8501 cũng cần tắt rồi chạy lại.
+- [x] ~~**Đồng bộ checkout chính.**~~ Kiểm 2026-12-06: dựng lại từ đầu trong worktree cho ra `data/processed/` giống từng byte với checkout chính, và `reports/` không đổi, nên dữ liệu ở đó đã là bản sau khi sửa `ka_open`. Nếu server Streamlit cũ ở cổng 8501 chạy từ trước 2026-12-05 thì vẫn nên khởi động lại.
+- [ ] **Đưa app lên mạng (Gate 3).** Làm theo `docs/trien_khai.md` mục 3: tạo repo riêng (ví dụ `crisis-atlas-app`), đẩy thư mục `dist/crisis_atlas_public/` lên, rồi tạo app trên https://share.streamlit.io với file `app/Home.py`, Python 3.11. Xong thì đi qua cả 13 trang và ghi link vào báo cáo và kịch bản. Repo gói có dữ liệu đã xử lý và dữ liệu thô từ IMF, World Bank, BIS, FRED, GPR, Chinn–Ito; tự xem điều khoản phân phối lại của từng nguồn trước khi để repo công khai.
+- [ ] **Mang bản dự phòng theo khi bảo vệ:** `dist/crisis_atlas_study.zip` (đóng gói lại sau mỗi lần sửa code). Cài thử trên máy sẽ dùng để trình bày trước ngày bảo vệ, vì lần cài đầu cần mạng.
 - [ ] **Repo đang riêng tư** (`thienandinh29/crisis-atlas`) vì `user_study/cases.csv` lộ các ca study. Chỉ chuyển về công khai **sau khi** chạy xong user study:
   ```powershell
   gh repo edit thienandinh29/crisis-atlas --visibility public --accept-visibility-change-consequences
@@ -30,13 +25,13 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 - [ ] **Tuyển 8 người** (tối thiểu 5 nếu thiếu, khi đó báo cáo là đánh giá định tính).
 - [ ] **Chạy thử toàn bộ quy trình với 1 người** (khoảng 25 phút sau khi thêm nhiệm vụ US1), sửa câu chữ chỗ nào người đó hiểu sai. Thử riêng 4 nhiệm vụ US1 (U1–U4, trang Blind Replay và Baseline, chọn "US1" ở đầu trang): mỗi nhiệm vụ nên xong trong khoảng 2 phút; nếu lâu hơn nhiều thì báo tôi để giảm số nhiệm vụ.
 - [ ] **Giữ file đáp án ngoài git:** `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` chỉ nằm trên máy bạn (máy khác chạy US1 mà thiếu file này thì app báo không chấm được). Đừng gửi cho người tham gia, đừng chụp màn hình có đáp án.
-- [ ] **Lưu nhật ký sau mỗi buổi:** ở trang Blind Replay và Baseline bấm "Tải nhật ký (CSV)", đặt file vào `user_study/responses/` (thư mục không đưa lên git). Trang "Đáp ứng User Stories" tự tính bảng kết quả mô tả từ đó; cột "Chưa đánh giá" của hai story bạn tự cập nhật trong `src/crisis_atlas/viz/stories.py` (`EVALUATION`) sau khi có số.
+- [ ] **Lưu một CSV cuối phiên cho mỗi người.** Sau khi làm xong cả Blind Replay và Baseline, bấm "Tải nhật ký (CSV)" một lần và lưu thành `P<n>.csv` trong `user_study/responses/` (thư mục không đưa lên git). Trang "Đáp ứng User Stories" tự tổng hợp kết quả. Cập nhật mức "Chưa đánh giá" trong `src/crisis_atlas/viz/stories.py` (`EVALUATION`) sau khi có số liệu.
 
 ## Báo cáo và bảo vệ
 
 - [ ] **Mở `docs/01_Bao_cao_do_an_v2.docx` bằng Word và xem bố cục** (tôi kiểm tra được số trang, số ảnh, độ rộng bảng, chưa xem được hình thật). Từ nay file này là bản nháp đầy đủ (tóm tắt, chương 1–8, phụ lục); chữ đỏ `[CẦN ĐIỀN]` là chỗ chỉ bạn điền được (Ctrl+F): kết quả user study, quyết định có tải bản L&V 2018 hay không, câu trả lời Q3, ngày tải dữ liệu, phụ lục C. Sau khi bạn sửa tay file này, **đừng chạy** `uv run python scripts/make_docs.py --v2` nữa (sẽ ghi đè).
 - [ ] **Đọc `docs/rubric_mapping.md`** và điền đủ ảnh thay chỗ nào bạn muốn ảnh độ phân giải cao hơn (ảnh hiện là 800×500).
-- [ ] **Đọc lại cách diễn giải ablation** trước khi đưa vào báo cáo: với quy tắc chính, D tự nó không tách được tháng tiền khủng hoảng (+0,01); D − B dương là do B tệ đi. Chỉ C − B (historical) có khoảng tin cậy nằm hẳn trên 0. Đừng viết "kết hợp nội tại + ngoại lực tốt hơn".
+- [x] **Sửa cách diễn giải ablation.** Với quy tắc chính 3σ ở chế độ historical, C − B có cận dưới cách 0 rõ hơn. D − B cũng có hai cận dưới dương (+0,0252 theo cụm đợt và +0,0047 theo cụm làn sóng). Hiệu Lift của D chỉ +0,01 và hai khoảng của D − C đều chứa 0.
 - [ ] **Đọc lại chương 2 của báo cáo với từng bài gốc.** Tôi viết mô tả mỗi bài từ hiểu biết chung, chưa mở bài nào; sai ý nào thì sửa, và xác nhận tên tác giả Ostrensky & Frota (2023).
 - [ ] **Chọn bản kịch bản bảo vệ.** `docs/04_Kich_ban_bao_ve.docx` còn ba câu không khớp kết quả (Fed 2013, "Lift cho thấy vùng nguy hiểm", "so 1997 với 2020"). Bản khớp số liệu ở `docs/kich_ban_bao_ve_v2.md`; đọc, sửa giọng, rồi chép vào Word hoặc dùng luôn. Tôi không sửa file Word của bạn.
 - [ ] **Chạy thử `user_study/protocol_us1_us2.md` với 1 người và đo giờ.** Ước lượng 30 phút là của tôi, chưa đo; bản Word `docs/03_User_study.docx` ghi 20 phút cho riêng US2.

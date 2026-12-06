@@ -34,15 +34,31 @@ def test_task_file_has_no_answers_and_follows_the_fixed_rules():
 
 
 @needs_tasks
-def test_answers_are_the_top_three_of_the_module2_z_scores_with_a_clear_gap():
+def test_answers_keep_the_same_top_three_with_as_of_standardization():
     rule = settings()["user_study"]["us1"]
     key = pd.read_csv(KEY)
     panel = data.load_panel()
     for _, r in key.iterrows():
+        t = pd.Timestamp(r.month + "-01")
         z, _, _ = data.exposure_matrix(panel, r.channel)
-        s = z[pd.Timestamp(r.month + "-01")].sort_values(ascending=False)
-        assert set(r.answer.split()) == set(s.index[:3])
-        assert s.iloc[2] - s.iloc[3] >= rule["min_gap_3rd_4th"]
+        historical_rank = z[t].sort_values(ascending=False)
+        as_of_z, _, _ = data.exposure_matrix(panel, r.channel, as_of=t)
+        study_rank = as_of_z[t].sort_values(ascending=False)
+        assert study_rank.index[:3].tolist() == historical_rank.index[:3].tolist() == r.answer.split()
+        assert historical_rank.iloc[2] - historical_rank.iloc[3] >= rule["min_gap_3rd_4th"]
+
+
+def test_as_of_standardization_uses_only_months_through_the_task_month():
+    t = pd.Timestamp("2006-02-01")
+    panel = pd.DataFrame({
+        "date": pd.to_datetime(["2006-01-01", "2006-02-01", "2006-01-01", "2006-02-01", "2006-03-01"]),
+        "country": ["THA", "THA", "MEX", "MEX", "THA"],
+        "E_geopolitics": [1.0, 2.0, 3.0, 4.0, 1000.0],
+    })
+
+    z, raw, exposure = data.exposure_matrix(panel, "geopolitics", as_of=t)
+    assert z.columns.max() == raw.columns.max() == exposure.columns.max() == t
+    assert z.loc["MEX", t] == pytest.approx((4.0 - 2.5) / pd.Series([1.0, 2.0, 3.0, 4.0]).std())
 
 
 @needs_tasks
@@ -117,6 +133,30 @@ def test_response_summary_is_descriptive_per_task_type_and_interface(tmp_path):
     assert s.loc[("US2", study.INTERFACE_NAMES["A"])].iloc[2] == 0.5  # tỷ lệ đúng US2
     assert s.loc[("US1", study.INTERFACE_NAMES["B"])].iloc[2] == 2.0  # số nước đúng trung bình US1
     assert study.load_responses(tmp_path / "trống") is None
+
+
+def test_cumulative_exports_count_six_answers_per_interface(tmp_path):
+    rows = []
+    for interface, cases, tasks in [
+        ("atlas", ["C1", "C2", "C3", "C4"], ["U1", "U2"]),
+        ("baseline", ["C5", "C6", "C7", "C8"], ["U3", "U4"]),
+    ]:
+        for case in cases + tasks:
+            is_us1 = case in tasks
+            rows.append({"participant": "P1", "interface": interface, "case": case,
+                         "kind": "US1" if is_us1 else "đúng", "correct": True,
+                         "score": 3 if is_us1 else None, "seconds": 20, "confidence": 4})
+    pd.DataFrame(rows[:6]).to_csv(tmp_path / "P1_A.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(rows).to_csv(tmp_path / "P1_B.csv", index=False, encoding="utf-8-sig")
+
+    log = study.load_responses(tmp_path)
+    assert len(log) == 12
+    counts = study.summarize_responses(log).set_index(["Nhiệm vụ", "Giao diện"])["Số câu"]
+    assert counts.to_dict() == {
+        (task_type, interface): count
+        for task_type, count in [("US1", 2), ("US2", 4)]
+        for interface in study.INTERFACE_NAMES.values()
+    }
 
 
 def test_state_space_map_allows_click_selection():

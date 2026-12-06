@@ -396,13 +396,13 @@ def build(path: Path, mk) -> None:
              pairs, [2.2, 1.8, 6, 6], font_pt=9)
     mk.caption(doc, "Bảng 5.4b. Chênh lệch giữa các không gian, bootstrap theo cụm (nguồn: reports/ablation_bootstrap.csv)")
     lo_cb_e, lo_cb_w = R.ci("historical", "ep_cluster", "C − B")[1], R.ci("historical", "wave_cluster", "C − B")[1]
-    lo_db_w = R.ci("historical", "wave_cluster", "D − B")[1]
-    P(f"Cách đọc. (1) Ở chế độ historical, **C − B = {_num(h_cb, 2, True)}** và cận dưới của khoảng bootstrap ({_num(lo_cb_e, 2, True)} theo cụm đợt, "
-      f"{_num(lo_cb_w, 2, True)} theo cụm làn sóng) nằm trên 0: ngoại lực hiệu dụng tách tháng tiền khủng hoảng tốt hơn chỉ báo nội tại. "
-      f"(2) **D tự nó gần như không tách** ({_num(R.diff('D', 'historical'), 2, True)}); D − B dương ({_num(h_db, 2, True)}) chủ yếu vì B tệ đi "
-      f"({_num(R.diff('B', 'historical'), 2, True)}), và cận dưới của D − B theo cụm làn sóng chỉ vừa qua 0 ({_num(lo_db_w, 4, True)}). "
-      "Vì vậy không nên viết \"kết hợp nội tại và ngoại lực tốt hơn\". (3) D − C có khoảng chứa 0. (4) Ở chế độ blind mọi khoảng đều chứa 0, "
-      "nên chỉ là tín hiệu ban đầu và bất định.")
+    lo_db_e, lo_db_w = R.ci("historical", "ep_cluster", "D − B")[1], R.ci("historical", "wave_cluster", "D − B")[1]
+    P(f"Cách đọc. Ở chế độ historical, **C − B = {_num(h_cb, 2, True)}** với cận dưới bootstrap lần lượt là "
+      f"{_num(lo_cb_e, 2, True)} theo cụm đợt và {_num(lo_cb_w, 2, True)} theo cụm làn sóng. "
+      f"D − B cũng dương ({_num(h_db, 2, True)}) với cận dưới {_num(lo_db_e, 4, True)} và {_num(lo_db_w, 4, True)}. "
+      "Cận theo cụm làn sóng rất sát 0. "
+      f"**Hiệu Lift của D chỉ {_num(R.diff('D', 'historical'), 2, True)}**. Chênh lệch D − B chủ yếu đến từ hiệu âm của B "
+      f"({_num(R.diff('B', 'historical'), 2, True)}). Hai khoảng của D − C đều chứa 0. Ở chế độ blind, mọi khoảng trong bảng đều chứa 0.")
     ww = R.by_wave[(R.by_wave["mode"] == "historical") & (R.by_wave.label == "3s") & (~R.by_wave.strict) & (R.by_wave.rule == "onset")]
     wave_order = [w for w in ww.wave.unique() if w != "none"] + (["none"] if "none" in set(ww.wave) else [])
     rows = []

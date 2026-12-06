@@ -27,7 +27,10 @@ def test_defense_numbers_match_the_reports():
     def auc(space, mode):
         return float(main[(main.space == space) & (main["mode"] == mode)].iloc[0].auc)
 
-    cb = b[(b["mode"] == "historical") & (b.cluster == "ep_cluster") & (b.pair == "C − B") & (b.label == "3s") & (~b.strict) & (b.rule == "onset")].iloc[0]
+    bootstrap = b[(b["mode"] == "historical") & (b.label == "3s") & (~b.strict) & (b.rule == "onset")]
+    cb = bootstrap[(bootstrap.cluster == "ep_cluster") & (bootstrap.pair == "C − B")].iloc[0]
+    for lower_bound in bootstrap[bootstrap.pair == "D − B"].ci_lo:
+        assert _vn(lower_bound, 4, True) in DEFENSE
     pca = (REPORTS / "pca_summary.md").read_text(encoding="utf-8")
     pc12 = float(re.search(r"PC1\+PC2 = ([\d.]+)%", pca).group(1))
     trust = float(re.search(r"\*\*(0\.\d+)\*\* \(1 là hoàn hảo\)", pca).group(1))
