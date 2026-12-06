@@ -388,3 +388,11 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Sửa sau khi xem trên trình duyệt:** tiêu đề ô đè nhau (đổi thành hai dòng), đường trung vị theo tháng quá nhiễu (làm trơn 3 tháng), trục y không cắt phân vị khi chỉ vẽ trung vị, cột bảng xếp nhóm nặng trước. Server Streamlit phải khởi động lại mới nạp module đã sửa.
 - **Test** `tests/test_severity.py` (5): quy tắc chồng thời gian trên dữ liệu giả (cùng nước, khác nước, nới 1 tháng), bỏ đợt trước cửa sổ, hai nhóm thật không chung đợt và đủ đợt 3σ, hình có hai nét khác nhau và số đợt trên tiêu đề, trang 4 chạy ở chế độ mới không lỗi, không cảnh báo. Cùng các test Module 4 cũ: 15 đạt. Ruff sạch.
 - **Chưa kiểm chứng:** kịch bản bảo vệ chưa nhắc chế độ này; ảnh trong báo cáo v2 chưa cập nhật; chưa xem ở theme sáng.
+
+## 2026-12-06 · Chốt: không làm thêm phân tích, ghi vào hạn chế; dùng kịch bản v2 (nhánh `docs/limits-and-script`)
+
+- **Quyết định của bạn:** sáu hướng còn mở không làm thêm, ghi vào phần hạn chế: ngưỡng σ gộp, nhãn phụ theo mất giá cộng dồn 12 tháng, mở rộng danh sách làn sóng, baseline mạnh hơn, ablation có và không có biến nợ ngắn hạn, lợi suất 10 năm cho lực Fed. Kịch bản bảo vệ dùng `docs/kich_ban_bao_ve_v2.md`.
+- **Kịch bản v2:** thêm mục 3 "Hạn chế đã chốt" (bảng: hướng chưa làm, hạn chế nó để lại, vì sao không làm bây giờ); câu cuối lời thoại mục 7 nhắc đến sáu hướng này. Các mục sau đánh số lại (4 câu hỏi dự kiến, 5 checklist). Chế độ "Nặng vs chỉ vượt 2σ" của Module 4 chưa đưa vào lời thoại mục 5.
+- **Báo cáo:** `scripts/report_v2.py` mục 7.2 thêm ba gạch (proxy nợ ngắn hạn; lực Fed không thấy 2013; chưa có nhãn cộng dồn) và một câu nói các hướng được cố ý để lại. **Không chạy lại** `make_docs.py --v2` nên `docs/01_Bao_cao_do_an_v2.docx` chưa đổi; dolater.md ghi cách chép tay. Test dựng báo cáo vào thư mục tạm vẫn đạt.
+- **Test:** `tests/test_defense_v2.py` thêm một test kiểm bảng hạn chế có đủ sáu hướng và các con số (ngưỡng 3σ của Ấn Độ và Indonesia, 14/32 đợt ngoài làn sóng) khớp `reports/`. Test kịch bản, báo cáo và L&V: 16 đạt (sau khi sửa tên cột trong test mới). Ruff sạch.
+- plan.md: đóng năm câu hỏi mở, thêm hai dòng vào bảng quyết định.

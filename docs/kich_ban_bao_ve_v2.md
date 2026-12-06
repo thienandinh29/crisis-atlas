@@ -60,9 +60,22 @@ Chuyển sang Module 2, tab Fed × nợ ngắn hạn/dự trữ, khoảng 2017-0
 
 ### 7. Giới hạn và hướng tiếp (1')
 
-"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả (theo năm, đến 2017; Ấn Độ và Chile có nhiều đợt EMP mà L&V không ghi khủng hoảng nào); Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
+"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả (theo năm, đến 2017; Ấn Độ và Chile có nhiều đợt EMP mà L&V không ghi khủng hoảng nào); Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Có sáu hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu; chúng nằm trong phần hạn chế của báo cáo. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
 
-## 3. Câu hỏi hội đồng dự kiến
+## 3. Hạn chế đã chốt: không làm thêm (quyết định 2026-12-06)
+
+Sáu hướng dưới đây được cân nhắc rồi để lại, vì làm lúc này nghĩa là đổi định nghĩa hoặc kết quả sau khi đã xem số liệu. Dùng bảng này cho slide giới hạn và khi hội đồng hỏi "sao không thử ...".
+
+| Hướng chưa làm | Hạn chế nó để lại | Vì sao không làm bây giờ |
+| --- | --- | --- |
+| Ngưỡng σ gộp cho mọi nước | Ngưỡng tính riêng từng nước nên độ nhạy khác nhau (ngưỡng 3σ của Ấn Độ 0,063 so với Indonesia 0,529) | Ngưỡng được chốt từ đầu; đổi sau khi thấy kết quả là chỉnh hậu kiểm |
+| Nhãn phụ theo mất giá cộng dồn 12 tháng | Nhãn theo tháng bỏ sót mất giá dàn trải trong năm (Brazil 2015, Nam Phi 2015, Argentina 2013, Thổ Nhĩ Kỳ 1996) | Là một định nghĩa nhãn thứ hai, cần chạy lại toàn bộ phân tích |
+| Mở rộng danh sách làn sóng | 14/32 đợt 3σ nằm ngoài mọi làn sóng đã định nghĩa | Quy tắc loại láng giềng cùng làn sóng dùng danh sách này, đổi danh sách sẽ đổi Lift và ablation |
+| Baseline mạnh hơn (xem chuỗi nước khác, ẩn danh) | Baseline chỉ có chuỗi của nước đang xem; ATLAS có bảng giai đoạn tương tự từ nước khác | Đổi thiết kế user study khi chưa chạy thử; nêu như một giới hạn của phép so |
+| Ablation có và không có biến nợ ngắn hạn | Proxy nợ ngắn hạn yếu ở Argentina, Thái Lan, Nam Phi, và đây là biến phơi nhiễm của kênh Fed | Thêm một biến thể ablation sau khi đã xem kết quả chính |
+| Lợi suất 10 năm cho lực Fed | Lực Fed là lãi suất ngắn hạn nên không thấy cú sốc taper tantrum 2013 | Đổi định nghĩa lực; câu chuyện Fed dùng 2017–18 và 2022–23 thay thế |
+
+## 4. Câu hỏi hội đồng dự kiến
 
 | Câu hỏi | Trả lời ngắn |
 | --- | --- |
@@ -85,7 +98,7 @@ Chuyển sang Module 2, tab Fed × nợ ngắn hạn/dự trữ, khoảng 2017-0
 | 8 người có đủ kết luận? | Không tuyên bố ý nghĩa thống kê; chỉ mô tả và trích ý kiến. |
 | Điểm mới so với Sarlin và Peltonen? | Kết hợp bốn thành phần: kênh truyền dẫn, PCA tháng + Lift, giai đoạn gọi tên được, Blind Replay + user study. Mức mới ở cấp công bố cần tổng quan hệ thống mới xác nhận. |
 
-## 4. Checklist trước buổi bảo vệ
+## 5. Checklist trước buổi bảo vệ
 
 - [ ] App công khai chạy được trên mạng của phòng bảo vệ (quyết định chỗ host trước; `data/` không có trong git).
 - [ ] Bản chạy local đã mở sẵn phòng khi mạng lỗi (`uv run streamlit run app/Home.py`).

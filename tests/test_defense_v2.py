@@ -117,3 +117,16 @@ def test_defense_fed_story_2018_and_2022_matches_the_data():
     assert not any(c in {"KOR", "PHL", "BRA"} and "2017-06" <= m <= "2019-08" for c, m, _ in on)
     on3_22 = sorted((c, m) for c, m, k in on if k == 3.0 and "2022-03" <= m <= "2024-12")
     assert on3_22 == [("ARG", "2023-12"), ("CHL", "2022-06")]
+
+
+def test_defense_limits_table_lists_the_six_open_directions_with_numbers_from_the_reports():
+    limits = DEFENSE.split("## 3. Hạn chế đã chốt")[1].split("## 4.")[0]
+    for topic in ("σ gộp", "mất giá cộng dồn 12 tháng", "danh sách làn sóng", "Baseline mạnh hơn", "nợ ngắn hạn", "Lợi suất 10 năm"):
+        assert topic in limits, topic
+    params = pd.read_csv(REPORTS / "emp_params.csv", encoding="utf-8-sig")
+    thr = params[params.k == 3.0].set_index("country")["threshold"]
+    for c in ("IND", "IDN"):
+        assert _vn(thr[c], 3) in limits, c
+    ep = pd.read_csv(REPORTS / "emp_episode_list.csv", encoding="utf-8-sig")
+    ep = ep[(ep.threshold == "3σ") & (ep.onset_month >= settings()["period"]["start"])]
+    assert f"{int((ep.wave.astype(str) == 'none').sum())}/{len(ep)} đợt 3σ" in limits
