@@ -64,3 +64,23 @@ def test_rubric_mapping_points_to_existing_figures_and_all_codes():
         stem, opts, tail = re.match(r"(.*)\{(.*)\}(.*)", brace).groups()
         for o in opts.split(","):
             assert (FIGURES_DIR / f"{stem}{o}{tail}").exists(), brace
+
+def test_v2_draft_chapters_are_filled_from_the_reports_and_keep_the_todo_marks(tmp_path):
+    import pandas as pd
+
+    out = tmp_path / "v2.docx"
+    make_docs.build_report_v2(out)
+    doc = Document(str(out))
+    text = "\n".join(p.text for p in doc.paragraphs)
+    cells = " ".join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    assert not re.search(r"\bnan\b|\bNone\b", text + " " + cells)
+    assert text.count("[Hướng dẫn]") == 2  # chỉ còn gợi ý cập nhật mục lục và ghi chú đầu bản nháp, hết ghi chú khung của bản gốc
+    assert text.count("[CẦN ĐIỀN]") >= 5  # user study, Laeven & Valencia, Q3, tham khảo chương 2, phụ lục
+    heads = _headings(doc)
+    for h in ("Tóm tắt", "Chương 1.", "Chương 2.", "Chương 3.", "Chương 4.", "Chương 5.", "Chương 6.", "Chương 7.", "Chương 8."):
+        assert any(x.startswith(h) for x in heads), h
+    s = pd.read_csv(ROOT / "reports" / "ablation_summary.csv", encoding="utf-8-sig")
+    main = s[(s.label == "3s") & (~s.strict) & (s.rule == "onset") & (s["mode"] == "historical")].set_index("space")["diff"]
+    cb = f"{main['C'] - main['B']:+.2f}".replace("-", "−").replace(".", ",")
+    assert f"C − B = {cb}" in text.replace("**", "")
+    assert "350 / 3566" in cells  # n_pre / n_normal của bảng ablation lấy từ reports/

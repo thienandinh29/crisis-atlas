@@ -1,0 +1,88 @@
+# Kịch bản bảo vệ v2 (10 phút) — bản nháp khớp với kết quả đã chốt
+
+Bản này thay cho các câu đã lỗi thời trong `docs/04_Kich_ban_bao_ve.docx` (file Word đó không bị sửa). Ba chỗ đã đổi so với bản Word, vì số liệu hiện tại không ủng hộ:
+
+| Bản Word nói | Số liệu hiện tại | Bản này làm gì |
+| --- | --- | --- |
+| "Fed thắt chặt 2013: chỉ vài hàng đậm" | Chuỗi lãi suất Fed phẳng năm 2013 (thay đổi theo tháng trong ±0,04 điểm) | Dùng đợt thắt chặt 2004–06, 2017–18 hoặc 2022 |
+| Lớp Lift cho thấy "vùng thật sự nguy hiểm" | AUC mô tả của Lift ở không gian D chỉ 0,54 (historical) và 0,59 (blind); tháng tiền khủng hoảng chồng lên tháng bình thường | Nói thẳng: không có vùng tách bạch; giá trị của bản đồ là quỹ đạo và giai đoạn tương tự |
+| "So 1997 với 2020: tích tụ chậm và đổ ập" | Panel 2020 chỉ có 1 đợt; mẫu hình này không hiện rõ trong áp lực ngoại lực hiệu dụng | So 1997 (6 đợt) với 2008 (7 đợt), hai làn sóng đủ đợt; cảnh báo các ô 1–2 đợt |
+
+Mọi con số trong file này khớp với `reports/` (test `tests/test_defense_v2.py` kiểm). Chữ **[CẦN ĐIỀN]** là chỗ chỉ bạn điền được.
+
+## 1. Dòng thời gian
+
+| # | Phần | Thời gian | Màn hình | Làm gì |
+| --- | --- | --- | --- | --- |
+| 1 | Câu đố | 1' | Blind Replay (US2) | Thổ Nhĩ Kỳ tháng 02/2018, tương lai bị che; hội đồng đoán, rồi bấm mở |
+| 2 | Ngoại lực | 1'30 | Module 1 | Đợt Fed 2004–06 và 2022 hiện thành khối liền |
+| 3 | Ai hứng đòn | 1'30 | Module 2 và bản đồ | Tháng 10/2008: 6 nước khởi phát; tab VIX; tab giá dầu ngược màu |
+| 4 | Bản đồ và bằng chứng | 2' | Module 3, forest plot | Bản đồ 2D chỉ là cái nhìn một phần; ablation: C − B có, D tự nó không, blind chưa |
+| 5 | Dấu vân tay | 1'30 | Module 4 | 1997 và 2008, hai làn sóng đủ đợt |
+| 6 | Bằng chứng từ người dùng | 1'30 | Slide | Kết quả mini user study **[CẦN ĐIỀN]** |
+| 7 | Giới hạn | 1' | Slide | Mô tả, không dự báo; việc tiếp theo |
+
+Tổng 10'. Chuẩn bị video quay màn hình 2 phút phòng khi máy chiếu hoặc mạng lỗi.
+
+## 2. Lời thoại gợi ý
+
+Đọc to, bấm giờ, sửa cho đúng giọng của bạn.
+
+### 1. Câu đố (1')
+
+"Trước khi tôi giải thích gì, mời thầy cô chơi thử. Đây là một nước, một tháng, và mọi dữ liệu sau tháng này đã bị che. Câu hỏi: trong 12 tháng tới nước này có chịu áp lực ngoại hối nghiêm trọng không? (đợi hội đồng trả lời, hỏi mức tự tin) Tôi mở kết quả." Bấm mở. Sau đó: "Cách này buộc ta nhìn như người ở thời điểm đó, không như người đã biết kết cục."
+
+### 2. Ngoại lực (1'30)
+
+"Đây là năm lực toàn cầu trong 30 năm: lãi suất Fed, đồng USD, VIX, giá dầu, rủi ro địa chính trị, vẽ theo z-score. Chỉ vào đợt Fed thắt chặt 2004–06 và 2022: nhờ dùng thay đổi 12 tháng, chúng hiện thành một khối liền thay vì mã vạch. Tôi cố ý không dùng ví dụ Fed 2013: chuỗi lãi suất Fed phẳng năm đó, cú sốc 2013 nằm ở lợi suất dài hạn nên không thuộc lực này."
+
+### 3. Ai hứng đòn, qua kênh nào (1'30)
+
+"Cùng một cú sốc toàn cầu không đập đều lên mọi nước. Mỗi lực chỉ nhân với một biến phơi nhiễm; ở tab VIX thì nhân với độ mở cửa vốn. Tháng 10/2008: bản đồ đánh dấu đúng 6 nước khởi phát trong tháng. Chuyển sang tab giá dầu: nước nhập khẩu và nước xuất khẩu nhiên liệu ngược màu nhau." Bấm một nước trên bản đồ để hàng của nó sáng lên ở heatmap.
+
+### 4. Bản đồ và bằng chứng (2')
+
+"Mỗi nước ở mỗi tháng là một điểm. Bản đồ 2D chỉ giữ 34,6% phương sai, độ tin cậy 0,79, nên tôi luôn ghi con số đó dưới hình. Điều tôi thấy: tháng tiền khủng hoảng chồng lên tháng bình thường, không có vùng tách bạch. Để kiểm tra có tín hiệu nào không, tôi so ba cách biểu diễn bằng Neighborhood Lift. Ngoại lực hiệu dụng tách tốt hơn chỉ báo nội tại khi dùng toàn lịch sử: chênh +0,41, khoảng bootstrap [+0,07; +0,74] nằm trên 0. Nhưng ghép cả hai không tách thêm: D tự nó chỉ +0,01. Và ở chế độ blind, không khoảng nào tách khỏi 0." Chỉ vào forest plot. "Đây là phát hiện trung thực của đồ án."
+
+### 5. Dấu vân tay (1'30)
+
+"Mỗi ô là một làn sóng, cùng thang đo, từ 24 tháng trước đến 12 tháng sau khởi phát. 1997 có 6 đợt và 2008 có 7 đợt nên đường trung bình có ý nghĩa mô tả. Các ô 2013, 2018, 2020, 2022 chỉ có 1 đến 2 đợt; app cảnh báo điều đó, và tôi không rút ra mẫu hình từ chúng."
+
+### 6. Bằng chứng từ người dùng (1'30)
+
+**[CẦN ĐIỀN]** Nêu: 8 người, hai giao diện, hai loại nhiệm vụ (US2 phán đoán Blind Replay, US1 "3 nước chịu ngoại lực lớn nhất"); độ chính xác, thời gian, độ tự tin; một hai ý kiến trích. "Với 8 người tôi chỉ mô tả, không tuyên bố ý nghĩa thống kê." Nếu giao diện mới không hơn: nói thẳng và nêu lý do.
+
+### 7. Giới hạn và hướng tiếp (1')
+
+"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; chưa đối chiếu với cơ sở dữ liệu Laeven và Valencia; Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
+
+## 3. Câu hỏi hội đồng dự kiến
+
+| Câu hỏi | Trả lời ngắn |
+| --- | --- |
+| Blind Replay có thật sự không nhìn trước tương lai? | Chuẩn hóa và PCA fit đến 2005 rồi đóng băng; che nhãn, sự kiện và láng giềng chưa đủ thời gian quan sát; biến năm chỉ có từ tháng công bố. Gọi đúng tên là giả thời gian thực, vì không có dữ liệu theo phiên bản công bố. |
+| Biết trước khủng hoảng thì gạch nào cũng giống điềm báo? | Vẽ cả báo động giả (ca không khủng hoảng nhưng căng thẳng cao); Blind Replay để người xem tự trải nghiệm. |
+| Kết quả ablation yếu, vậy đồ án có giá trị gì? | Giá trị là công cụ nhìn quỹ đạo, ngoại lực theo kênh và giai đoạn tương tự, cùng một kết quả trung thực: ngoại lực tách tốt hơn nội tại ở historical, nhưng không có vùng tiền khủng hoảng tách bạch và blind chưa có tín hiệu đáng tin. |
+| D (kết hợp) không tốt hơn C, sao còn nêu? | D tự nó +0,01; D − B dương chủ yếu vì B âm (−0,26). Tôi không tuyên bố "kết hợp tốt hơn". |
+| Vì sao không dùng ví dụ Fed 2013? | Chuỗi lãi suất Fed phẳng năm 2013; taper tantrum là lợi suất dài hạn. Đổi định nghĩa lực là quyết định riêng nên tôi để ngoài. |
+| Các nước cùng tháng có dính vào nhau? | Loại láng giềng cùng nước ±12 tháng và cùng làn sóng; quy tắc làn sóng theo khởi phát kế tiếp là chính, theo lịch là độ nhạy, kết quả báo cả hai. |
+| Nhãn có trùng với đặc trưng? | Không dùng thông tin trong cửa sổ nhãn; chạy lại khi bỏ tỷ giá và dự trữ theo tháng. |
+| Có đổi ngưỡng để có thêm sự kiện? | 3σ và 2σ định nghĩa từ đầu; 2σ chỉ để độ nhạy. |
+| 14/32 đợt ngoài làn sóng thì sao? | Đã nêu là giới hạn; danh sách làn sóng có thể bổ sung nhưng sẽ đổi kết quả nên là bước sau. |
+| Đã đối chiếu với Laeven và Valencia chưa? | **[CẦN ĐIỀN]** Hiện mới có đối chiếu tạm với 24 sự kiện nổi tiếng viết tay: khớp 18/24 ở 3σ và 20/24 ở 2σ. |
+| Đông điểm có phải nguy hiểm? | Không: dùng Neighborhood Lift so với tỷ lệ nền, và kết quả cho thấy vùng nguy hiểm không tách bạch. |
+| PCA có bóp méo khoảng cách? | Có: bản đồ giữ 34,6% phương sai; Lift tính trên không gian gốc, và độ tin cậy 0,79 luôn hiển thị. |
+| Baseline có công bằng không? | Cùng biến, cùng giai đoạn, cùng che tương lai. Nhưng bảng giai đoạn tương tự của ATLAS dùng lịch sử nước khác, baseline thì không: đó là một phần của điều được so, và tôi nêu nó như một giới hạn. |
+| 8 người có đủ kết luận? | Không tuyên bố ý nghĩa thống kê; chỉ mô tả và trích ý kiến. |
+| Điểm mới so với Sarlin và Peltonen? | Kết hợp bốn thành phần: kênh truyền dẫn, PCA tháng + Lift, giai đoạn gọi tên được, Blind Replay + user study. Mức mới ở cấp công bố cần tổng quan hệ thống mới xác nhận. |
+
+## 4. Checklist trước buổi bảo vệ
+
+- [ ] App công khai chạy được trên mạng của phòng bảo vệ (quyết định chỗ host trước; `data/` không có trong git).
+- [ ] Bản chạy local đã mở sẵn phòng khi mạng lỗi (`uv run streamlit run app/Home.py`).
+- [ ] Video demo 2 phút có trên máy và USB.
+- [ ] Blind Replay đã đặt sẵn Thổ Nhĩ Kỳ tháng 02/2018 (không phải ca của user study).
+- [ ] Slide xuất PDF dự phòng.
+- [ ] Đã tập trọn 10 phút ít nhất 3 lần, có bấm giờ.
+- [ ] Nhớ rằng file đáp án (`cases_key.csv`, `us1_tasks_key.csv`) không có trên máy khác; trên máy bảo vệ chỉ demo, đừng chạy chế độ study.
+- [ ] Repo đang riêng tư: chuyển về công khai chỉ sau khi chạy xong user study, nếu hội đồng cần link.
