@@ -1,6 +1,6 @@
-# Đối chiếu đợt EMP với Laeven & Valencia (khủng hoảng ngân hàng)
+# Đối chiếu đợt EMP với Laeven & Valencia 2026 (khủng hoảng ngân hàng)
 
-Nguồn: `SYSTEMIC_BANKING_CRISES_DATABASE_2026.xlsx` (IMF WP 2026/094, Laeven & Valencia 2026). **Đây là cơ sở dữ liệu khủng hoảng NGÂN HÀNG theo năm, không có khủng hoảng tiền tệ.** Vì vậy bảng dưới KHÔNG kiểm chứng nhãn áp lực ngoại hối; nó chỉ cho biết các đợt áp lực ngoại hối có đi cùng khủng hoảng ngân hàng ("khủng hoảng song hành") hay không. Kiểm chứng đúng loại cần bản 2018 (1970–2017), có cả khủng hoảng tiền tệ.
+Nguồn: `SYSTEMIC_BANKING_CRISES_DATABASE_2026.xlsx` (IMF WP 2026/094, Laeven & Valencia 2026). **Đây là cơ sở dữ liệu khủng hoảng NGÂN HÀNG theo năm, không có khủng hoảng tiền tệ.** Vì vậy bảng dưới KHÔNG kiểm chứng nhãn áp lực ngoại hối; nó chỉ cho biết các đợt áp lực ngoại hối có đi cùng khủng hoảng ngân hàng ("khủng hoảng song hành") hay không. Đối chiếu đúng loại nằm ở `laeven_valencia_currency_check.md` (bản 2018).
 
 Quy tắc ghép (đặt trong config trước khi xem kết quả): khởi phát EMP trùng khủng hoảng ngân hàng của cùng nước khi nằm trong [năm bắt đầu − 1, năm bắt đầu + 1] (L&V chỉ có năm, nên cửa sổ là 3 năm). Cửa sổ rộng nên một phần trùng hợp là ngẫu nhiên, nhất là ở nước có nhiều đợt (Ấn Độ, Argentina, Chile).
 
