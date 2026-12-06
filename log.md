@@ -341,3 +341,8 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 
 - Quy trình và trang Đáp ứng User Stories hướng dẫn lưu một CSV cuối phiên cho mỗi người. `study.load_responses` giữ một dòng cho mỗi người, giao diện, mã câu và loại nhiệm vụ.
 - Hai test tổng hợp đạt. Kịch bản có một bản xuất 6 dòng và một bản xuất tích lũy 12 dòng cho ra đúng 12 câu. Buổi thử với người tham gia còn chờ.
+
+## 2026-12-06 · Chuẩn hóa US1 đến tháng được hỏi
+
+- Hai giao diện US1 lọc panel đến hết tháng X trước khi tính trung bình và độ lệch chuẩn chung. Cửa sổ hiển thị vẫn là 60 tháng. Module 2 và quy tắc chọn ca giữ thang toàn giai đoạn.
+- Đã cập nhật quy trình và mục 6.2 của báo cáo v2. 11 test US1 đạt, gồm phép kiểm tra với dữ liệu tương lai khác biệt lớn và đối chiếu nguyên thứ tự top 3 của cả bốn nhiệm vụ. Các ảnh chụp US1 trong báo cáo vẫn là ảnh minh họa bố cục trước chỉnh sửa.

@@ -34,15 +34,31 @@ def test_task_file_has_no_answers_and_follows_the_fixed_rules():
 
 
 @needs_tasks
-def test_answers_are_the_top_three_of_the_module2_z_scores_with_a_clear_gap():
+def test_answers_keep_the_same_top_three_with_as_of_standardization():
     rule = settings()["user_study"]["us1"]
     key = pd.read_csv(KEY)
     panel = data.load_panel()
     for _, r in key.iterrows():
+        t = pd.Timestamp(r.month + "-01")
         z, _, _ = data.exposure_matrix(panel, r.channel)
-        s = z[pd.Timestamp(r.month + "-01")].sort_values(ascending=False)
-        assert set(r.answer.split()) == set(s.index[:3])
-        assert s.iloc[2] - s.iloc[3] >= rule["min_gap_3rd_4th"]
+        historical_rank = z[t].sort_values(ascending=False)
+        as_of_z, _, _ = data.exposure_matrix(panel, r.channel, as_of=t)
+        study_rank = as_of_z[t].sort_values(ascending=False)
+        assert study_rank.index[:3].tolist() == historical_rank.index[:3].tolist() == r.answer.split()
+        assert historical_rank.iloc[2] - historical_rank.iloc[3] >= rule["min_gap_3rd_4th"]
+
+
+def test_as_of_standardization_uses_only_months_through_the_task_month():
+    t = pd.Timestamp("2006-02-01")
+    panel = pd.DataFrame({
+        "date": pd.to_datetime(["2006-01-01", "2006-02-01", "2006-01-01", "2006-02-01", "2006-03-01"]),
+        "country": ["THA", "THA", "MEX", "MEX", "THA"],
+        "E_geopolitics": [1.0, 2.0, 3.0, 4.0, 1000.0],
+    })
+
+    z, raw, exposure = data.exposure_matrix(panel, "geopolitics", as_of=t)
+    assert z.columns.max() == raw.columns.max() == exposure.columns.max() == t
+    assert z.loc["MEX", t] == pytest.approx((4.0 - 2.5) / pd.Series([1.0, 2.0, 3.0, 4.0]).std())
 
 
 @needs_tasks

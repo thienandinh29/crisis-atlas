@@ -3,7 +3,8 @@
     uv run python scripts/select_us1_tasks.py
 
 Nhiệm vụ: "Trong tháng X, theo kênh Y, 3 nước nào chịu ngoại lực hiệu dụng lớn nhất?"
-Đáp án dùng đúng z-score của heatmap Module 2 (viz.data.exposure_matrix), không tính lại theo cách khác.
+Quy tắc chọn ca và độ cách biệt hạng 3–4 tham chiếu thang z của Module 2 trên toàn giai đoạn.
+Trong buổi thử, app chuẩn hóa đến tháng được hỏi. Cùng một thang áp dụng cho mọi nước nên top 3 giữ nguyên.
 Ghi: user_study/us1_tasks.csv (nhiệm vụ, bộ, tháng, kênh; KHÔNG có đáp án) và user_study/us1_tasks_key.csv (đáp án; không commit).
 """
 

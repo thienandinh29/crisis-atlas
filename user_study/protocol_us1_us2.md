@@ -14,7 +14,7 @@ Mọi câu trả lời, thời gian và độ tự tin được app ghi vào nh�
 | Chấm | Đúng/sai so với nhãn EMP 3σ | Số nước đúng (0–3) so với top 3 của Module 2 |
 | CRISIS ATLAS cho xem | Blind Replay (ẩn nước và năm) | Heatmap nước × tháng của kênh + bản đồ tại tháng X |
 | Baseline cho xem | Các chuỗi thời gian thô của nước đó | Biểu đồ 12 đường của kênh đó, có chú giải |
-| Dữ liệu | Cùng biến, cùng giai đoạn, không có gì sau tháng được hỏi | Cùng z-score, cùng cửa sổ 60 tháng đến hết tháng X |
+| Dữ liệu | Cùng biến, cùng giai đoạn, không có gì sau tháng được hỏi | Cùng z-score tính từ các tháng đến hết tháng X, cùng cửa sổ hiển thị 60 tháng đến hết tháng X |
 
 Ca US2 (C1–C8) nằm ở `user_study/cases.csv` và nhiệm vụ US1 (U1–U4) ở `user_study/us1_tasks.csv`; đáp án chỉ có ở file `*_key.csv` ngoài git trên máy của bạn. **Đừng đọc đáp án cho người tham gia, đừng chụp màn hình có đáp án.**
 

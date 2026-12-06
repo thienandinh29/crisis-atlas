@@ -444,7 +444,8 @@ def _v2_eval(doc, H2) -> None:
     H2("6.2. Nhiệm vụ của user study theo story")
     para(doc, "Nhiệm vụ US1: trong tháng X, theo kênh Y, ba nước nào chịu ngoại lực hiệu dụng lớn nhất. Chọn theo luật cố định đặt trong "
               "config trước khi chạy (bốn kênh khác nhau, 2006–2023, loại làn sóng 2008 và 2020, khoảng cách hạng 3 và hạng 4 từ 0,3 "
-              "trở lên); đáp án nằm ngoài git. Baseline hiển thị biểu đồ 12 đường cùng dữ liệu, cùng cửa sổ 60 tháng. Nhiệm vụ US2: "
+              "trở lên trên thang của Module 2). Đáp án nằm ngoài git. Hai giao diện dùng cùng z-score tính từ dữ liệu đến hết tháng X "
+              "và cùng cửa sổ hiển thị 60 tháng. Baseline hiển thị biểu đồ 12 đường. Nhiệm vụ US2: "
               "phán đoán bất ổn 12 tháng tới ở chế độ Blind Replay.")
     picture(doc, "item8_us1_atlas_heatmap_light.jpg", "Hình 6.1. Nhiệm vụ US1 trên CRISIS ATLAS: heatmap 60 tháng", width_cm=14)
     picture(doc, "item8_us1_atlas_map_light.jpg", "Hình 6.2. Nhiệm vụ US1 trên CRISIS ATLAS: bản đồ tại tháng hỏi", width_cm=14)

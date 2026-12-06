@@ -165,6 +165,6 @@ Decisions taken with the user (2026-12-05):
 ### Rà soát trước khi nộp (2026-12-06)
 
 - [x] Lưu một CSV cuối phiên và loại câu trả lời trùng khi gộp.
-- [ ] Chuẩn hóa US1 đến tháng được hỏi và kiểm tra lại top 3.
+- [x] Chuẩn hóa US1 đến tháng được hỏi và kiểm tra lại top 3.
 - [ ] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
 - [ ] Đóng gói theo phương án (c) đã chọn. App công khai là đường chính, bản có dữ liệu xử lý là phương án dự phòng.
