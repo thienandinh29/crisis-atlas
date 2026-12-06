@@ -411,3 +411,10 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Sửa:** `docs/kich_ban_bao_ve_v2.md` mục 3 thêm một dòng, "sáu" đổi thành "bảy" (cả lời thoại mục 7); `scripts/make_slide_deck.py` thêm dòng vào bảng của slide "Giới hạn" và đổi tiêu đề; đã đăng lại riêng slide đó lên deck (các slide khác giống hệt bản cũ, đã so). Trước khi đăng, mình đọc lại slide trên deck: không có chỉnh sửa tay.
 - **Test:** test bảng hạn chế kiểm thêm chủ đề "định giá" và con số 7/32, lấy cùng con số với case L&V (con số đó đã được `tests/test_label_audit.py` kiểm với dữ liệu). 6/6 đạt, ruff sạch.
 - **Chưa kiểm chứng:** chưa xem lại slide "Giới hạn" sau khi thêm dòng thứ bảy; theo ước tính chiều cao thì vẫn vừa khung (khoảng 750/792 px), nhưng khá sát. File Word báo cáo không đổi.
+
+## 2026-12-06 · Kiểm tra toàn bộ 13 slide; sửa slide forest plot bị tràn (nhánh `fix/slide-evidence-fit`)
+
+- So mã băm 15 file trên deck với bản mình sinh: giống hệt, không có chỉnh sửa tay.
+- Đo từng slide ở 1920×1080 trên trang xem trước dựng từ chính các file (sau khi font đã tải): không slide nào tràn ngang; 12/13 nằm trong vùng an toàn (920 px, chân trang bắt đầu ở 982 px). Slide `evidence` (forest plot) xuống tới 929 px; đã giảm chiều cao mỗi dòng từ 46 xuống 42 px trong `scripts/make_slide_deck.py`, còn 881 px. Chỉ đăng lại slide đó.
+- Không có nhãn thanh ngang hay ô bảng nào bị xuống dòng hoặc cắt chữ. Tiêu đề slide `map` trông nghiêng trong một ảnh chụp, nhưng kiểu chữ tính ra là bình thường (lỗi lúc chụp).
+- Chưa kiểm chứng: trình xem Slides thật có thể xuống dòng hơi khác bản xem trước.
