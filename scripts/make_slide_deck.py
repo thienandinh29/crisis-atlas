@@ -455,18 +455,19 @@ lim = [("Ngưỡng σ gộp cho mọi nước", "ngưỡng riêng từng nước
        ("Mở rộng danh sách làn sóng", "14/32 đợt 3σ ngoài mọi làn sóng"),
        ("Baseline mạnh hơn", "baseline không xem được lịch sử nước khác"),
        ("Ablation có / không nợ ngắn hạn", "proxy yếu ở Argentina, Thái Lan, Nam Phi"),
-       ("Lợi suất 10 năm cho lực Fed", "không thấy cú sốc taper tantrum 2013")]
+       ("Lợi suất 10 năm cho lực Fed", "không thấy cú sốc taper tantrum 2013"),
+       ("Loại định giá khỏi dự trữ", "7/32 đợt khởi phát do dự trữ nhiều hơn tỷ giá")]
 trs = "\n".join(f"<tr><td>{a}</td><td>{c}</td></tr>" for a, c in lim)
 write("limits", f"""
 <section id="limits" data-transition="fade" style="gap:24px;">
 <p class="eyebrow">Giới hạn</p>
-<h2>Sáu hướng cố ý để lại, vì làm lúc này là đổi kết quả sau khi đã xem số liệu</h2>
+<h2>Bảy hướng cố ý để lại, vì làm lúc này là đổi kết quả sau khi đã xem số liệu</h2>
 <table>
 <tr><th style="width:45%;">Hướng chưa làm</th><th style="width:55%;">Hạn chế nó để lại</th></tr>
 {trs}
 </table>
 <p>Ngoài ra: 32 đợt 3σ, dồn ở 1997 và 2008; Blind Replay là giả thời gian thực (không có dữ liệu theo phiên bản công bố); đối chiếu Laeven & Valencia chỉ ở mức mô tả.</p>
-{notes("Lời thoại: Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả; Blind Replay là giả thời gian thực. Có sáu hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn.")}
+{notes("Lời thoại: Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả; Blind Replay là giả thời gian thực. Có bảy hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn.")}
 </section>""")
 
 # ------------------------------------------------------------------ 13 end
