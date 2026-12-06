@@ -23,8 +23,8 @@ RED = RGBColor(0xB0, 0x30, 0x30)
 MINUS = "−"  # dấu trừ đúng, khớp với bảng của reports/
 
 
-def _csv(name: str) -> pd.DataFrame:
-    return pd.read_csv(REPORTS / name, encoding="utf-8-sig")
+def _csv(name: str, **kw) -> pd.DataFrame:
+    return pd.read_csv(REPORTS / name, encoding="utf-8-sig", **kw)
 
 
 def _num(x: float, d: int = 2, sign: bool = False) -> str:
@@ -51,6 +51,12 @@ class Results:
         self.by_wave = _csv("ablation_by_wave.csv")
         self.episodes = _csv("emp_episode_list.csv")
         self.params = _csv("emp_params.csv")
+        # đối chiếu với L&V theo năm; None nếu chưa chạy scripts/compare_laeven_valencia.py (hoặc chưa có file tải tay)
+        def opt(name):
+            return _csv(name, dtype=str).fillna("") if (REPORTS / name).exists() else None
+
+        self.lv, self.lv_emp = opt("laeven_valencia_check.csv"), opt("laeven_valencia_check_emp.csv")  # bản 2026: khủng hoảng ngân hàng
+        self.lvc, self.lvc_emp = opt("laeven_valencia_currency_check.csv"), opt("laeven_valencia_currency_check_emp.csv")  # bản 2018: tiền tệ
         self.cfg = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text(encoding="utf-8"))
         pca = (REPORTS / "pca_summary.md").read_text(encoding="utf-8")
         self.pc12 = float(re.search(r"PC1\+PC2 = ([\d.]+)%", pca).group(1))
@@ -212,15 +218,71 @@ def build(path: Path, mk) -> None:
     ep = R.episodes[R.episodes.onset_month >= per["start"]]
     rows = []
     thr = R.params[R.params.k == emp["threshold_main"]].set_index("country")["threshold"]  # chỉ ngưỡng chính 3σ
+
+    def lv_cur_cell(iso):
+        """Khủng hoảng tiền tệ L&V 2018 của nước: năm (3σ / 2σ nếu có đợt EMP gần, 'không' nếu không)."""
+        if R.lvc is None:
+            return "chờ tải file"
+        x = R.lvc[R.lvc.country == iso]
+        return "; ".join(f"{r.lv_start} ({'3σ' if r.emp3_near else ('2σ' if r.emp2_near else 'không')})" for r in x.itertuples()) or "—"
+
+    def lv_bank_cell(iso):
+        if R.lv is None:
+            return "chờ tải file"
+        x = R.lv[R.lv.country == iso]
+        return "; ".join(f"{r.lv_start} ({'3σ' if r.emp3_near else ('2σ' if r.emp2_near else 'không')})" for r in x.itertuples()) or "—"
+
     for iso, name in zip(cfg["countries"], mk.COUNTRIES, strict=True):
         e3 = ep[(ep.country == iso) & (ep.threshold == "3σ")].onset_month.tolist()
         e2 = ep[(ep.country == iso) & (ep.threshold == "2σ")]
-        rows.append([name, _num(float(thr[iso]), 2), ", ".join(e3) or "—", str(len(e2)), "chờ tải file"])
-    mk.table(doc, ["Nước", "Ngưỡng 3σ của EMP", "Khởi phát 3σ", "Số đợt 2σ", "Laeven & Valencia"], rows, [3, 2.6, 6.2, 1.8, 2.4], font_pt=9)
-    mk.caption(doc, "Bảng 3.4. Đợt áp lực ngoại hối theo nước (nguồn: reports/emp_episode_list.csv, emp_params.csv)")
+        rows.append([name, _num(float(thr[iso]), 2), ", ".join(e3) or "—", str(len(e2)), lv_cur_cell(iso), lv_bank_cell(iso)])
+    mk.table(doc, ["Nước", "Ngưỡng 3σ", "Khởi phát 3σ", "Số đợt 2σ", "L&V 2018: khủng hoảng tiền tệ", "L&V 2026: khủng hoảng ngân hàng"], rows,
+             [2.3, 1.5, 4.3, 1.2, 3.4, 3.3], font_pt=9)
+    mk.caption(doc, "Bảng 3.4. Đợt áp lực ngoại hối theo nước và khủng hoảng của Laeven & Valencia, theo năm; trong ngoặc là loại đợt EMP nằm trong ±1 năm, hoặc "
+                    "\"không\" (nguồn: reports/emp_episode_list.csv, emp_params.csv, laeven_valencia_currency_check.csv, laeven_valencia_check.csv)")
     P(f"Đối chiếu tạm với 24 sự kiện nổi tiếng viết tay từ trước khi xem kết quả (config/known_episodes.yaml): khớp {R.known3[0]}/{R.known3[1]} "
-      f"sự kiện ở 3σ và {R.known2[0]}/{R.known2[1]} ở 2σ. Đây chưa phải đối chiếu với cơ sở dữ liệu Laeven và Valencia.")
-    todo(doc, "đối chiếu với Laeven & Valencia (cần tải file tay, xem dolater.md), rồi điền cột cuối Bảng 3.4 và 1–2 câu nhận xét ca khớp, ca không khớp.")
+      f"sự kiện ở 3σ và {R.known2[0]}/{R.known2[1]} ở 2σ.")
+    tol = cfg["labels"]["cross_check"]["lv_tolerance_years"]
+    if R.lvc is None:
+        todo(doc, "đối chiếu với Laeven & Valencia (cần tải file tay, xem dolater.md), rồi điền Bảng 3.4 và 1–2 câu nhận xét ca khớp, ca không khớp.")
+    else:
+        last = cfg["labels"]["cross_check"]["lv2018_last_year"]
+        n_a, n_a3 = len(R.lvc), int((R.lvc.emp3_near != "").sum())
+        n_a23 = int(((R.lvc.emp3_near != "") | (R.lvc.emp2_near != "")).sum())
+        n_b, n_b3 = len(R.lvc_emp), int((R.lvc_emp.lv_start_near != "").sum())
+        none_at_all = R.lvc[(R.lvc.emp3_near == "") & (R.lvc.emp2_near == "")]
+        none_txt = ", ".join(f"{r.country} {r.lv_start}" for r in none_at_all.itertuples()) or "không có"
+        no_cur = [k for k in cfg["countries"] if k not in set(R.lvc.country)]
+        no_cur_names = [mk.COUNTRIES[list(cfg["countries"]).index(k)] for k in no_cur]
+        unmatched = R.lvc_emp[R.lvc_emp.lv_start_near == ""]
+        in_no_cur = int(unmatched.country.isin(no_cur).sum())
+        oct08 = int((unmatched.onset_month == "2008-10").sum())
+        overlap = int(((unmatched.onset_month == "2008-10") & unmatched.country.isin(no_cur)).sum())  # đợt đã tính ở nhóm nước không có khủng hoảng L&V
+        after = int(((R.episodes.threshold == "3σ") & (R.episodes.onset_month.str[:4].astype(int) > last)).sum())
+        P(f"**Đối chiếu với Laeven và Valencia 2018 (khủng hoảng tiền tệ).** Bản 2018 (WP/18/206) có cột khủng hoảng tiền tệ theo năm, 1970–{last}: đây là "
+          f"đối chiếu đúng loại với nhãn EMP, nhưng vẫn chỉ là mô tả vì hai bên khác định nghĩa (L&V theo mức mất giá trong năm, EMP theo tháng, ngưỡng riêng "
+          f"từng nước, có cả dự trữ) và L&V chỉ ghi năm. Quy tắc ghép đặt trong config trước khi ghép: khởi phát EMP trùng khi nằm trong ±{tol} năm quanh năm L&V "
+          f"(cửa sổ {2 * tol + 1} năm, nên một phần trùng hợp là ngẫu nhiên). Kết quả trong {per['start'][:4]}–{last}: {n_a3}/{n_a} khủng hoảng tiền tệ của "
+          f"12 nước có đợt EMP 3σ gần, {n_a23}/{n_a} nếu tính cả 2σ; {none_txt} không có đợt EMP nào ở cả hai ngưỡng (chưa tìm hiểu nguyên nhân, "
+          f"xem mục 7.2). Ngược lại chỉ {n_b3}/{n_b} đợt EMP 3σ trong cùng giai đoạn có khủng hoảng tiền tệ L&V gần; {in_no_cur} trong {n_b - n_b3} đợt không "
+          f"khớp thuộc {', '.join(no_cur_names) or 'không nước nào'}, nước L&V không ghi khủng hoảng tiền tệ nào, và {oct08} đợt là khởi phát tháng 10/2008 "
+          f"(trong đó {overlap} đợt đã tính ở nhóm trước). "
+          f"{after} đợt 3σ sau {last} không so được vì file hết ở {last}.")
+        P("Để tìm vì sao hai danh sách lệch nhau, trang \"Đối chiếu nhãn\" của app đặt mỗi sự kiện lên hai trục: tỷ giá tăng nhiều nhất trong 12 tháng "
+          "và EMP cao nhất so với ngưỡng 3σ (Hình 3.10), kèm hình chi tiết từng nước tách EMP thành phần do tỷ giá và phần do dự trữ. Biểu đồ cho thấy bốn "
+          "kiểu lệch, đều do định nghĩa chứ không phải do nhãn bị tính sai: mất giá dàn trải trong năm không có tháng nào vượt ngưỡng (Brazil, Nam Phi 2015); "
+          "ngưỡng riêng nhỏ ở nước ít biến động nên dao động vừa đã vượt (Ấn Độ, Chile); đợt do dự trữ giảm chứ không do tỷ giá; và các đợt tỷ giá tăng mạnh "
+          "mà L&V tính theo năm không ghi (nhóm 10/2008). Đợt do dự trữ rõ nhất, Chile 8/2007, đã được kiểm trên chuỗi thô: dự trữ giảm 15% trong một tháng "
+          "có sẵn trong số liệu IMF (không phải lỗi xử lý), nằm giữa một chuỗi tăng giảm xen kẽ từ ±10% trong khi tỷ giá gần như đứng yên, nên nhiều khả "
+          "năng là biến động dự trữ không do thị trường; nguyên nhân cụ thể chưa xác minh. Chi tiết: docs/case_doi_chieu_nhan_LV.md. Nhãn chính không đổi.")
+        mk.picture(doc, "case_lv_overview_light.jpg", "Hình 3.10. Mỗi sự kiện một điểm: tỷ giá tăng nhiều nhất trong 12 tháng và EMP cao nhất so với "
+                   "ngưỡng 3σ (nguồn: data/processed, reports/laeven_valencia_currency_check*.csv)", width_cm=14)
+    if R.lv is not None:
+        n_a, n_a3 = len(R.lv), int((R.lv.emp3_near != "").sum())
+        n_b, n_b3 = len(R.lv_emp), int((R.lv_emp.lv_start_near != "").sum())
+        P(f"Bản 2026 của Laeven và Valencia chỉ có khủng hoảng **ngân hàng** theo năm, nên không kiểm chứng nhãn; nó cho biết các đợt áp lực ngoại hối có đi "
+          f"cùng khủng hoảng ngân hàng hay không (cùng quy tắc ±{tol} năm): {n_a3}/{n_a} khủng hoảng ngân hàng có đợt EMP 3σ gần, và {n_b3}/{n_b} đợt EMP 3σ có "
+          "khủng hoảng ngân hàng đi kèm. Con số thứ hai thấp là hợp lý vì khủng hoảng ngân hàng hiếm hơn nhiều so với đợt áp lực ngoại hối.")
     H2("3.5. Bốn nguyên tắc chống rò rỉ")
     lags = cfg["anti_leakage"]["annual_publication_lag_months"]
     mk.bullets(doc, [
@@ -425,7 +487,12 @@ def build(path: Path, mk) -> None:
         "**Đồng biến động, không nhân quả;** ma trận kênh truyền dẫn là giả thuyết cơ chế.",
         "**Không có dữ liệu theo phiên bản công bố (vintage):** Blind Replay là giả thời gian thực, độ trễ công bố là ước lượng thận trọng.",
         "**Ngưỡng EMP tính riêng từng nước** (ví dụ Ấn Độ thấp, Indonesia cao), nên số đợt khác nhau giữa các nước; chưa chạy ngưỡng gộp làm độ nhạy.",
-        "**Chưa đối chiếu với Laeven và Valencia;** mới có đối chiếu tạm với 24 sự kiện nổi tiếng viết tay.",
+        "**Đối chiếu nhãn tiền tệ với Laeven và Valencia 2018 chỉ ở mức mô tả:** L&V chỉ có năm và hết ở 2017 (các đợt 2018 trở đi không so được); "
+        "một số khủng hoảng L&V (Brazil và Nam Phi 2015) không có đợt EMP ở cả hai ngưỡng, và nhiều đợt EMP 3σ (nhất là Ấn Độ, Chile) không có khủng hoảng L&V "
+        "đi kèm. Biểu đồ chẩn đoán (mục 3.4) cho thấy các lệch này đến từ định nghĩa: ngưỡng tính riêng từng nước trên 1995–2005 làm độ nhạy của nhãn khác "
+        "nhau giữa các nước, và nhãn theo tháng bỏ sót mất giá dàn trải trong năm.",
+        "**Thành phần dự trữ của EMP có thể phản ứng với biến động không do thị trường:** ví dụ Chile 8/2007, dự trữ giảm 15% trong một tháng khi tỷ giá đứng "
+        "yên; số liệu đúng như nguồn, nguyên nhân chưa xác minh.",
         "**Tín hiệu yếu:** AUC mô tả của Lift gần 0,5, bản đồ 2D giữ khoảng một phần ba phương sai; kết quả blind không có khoảng bootstrap nào tách khỏi 0.",
         "**Baseline chưa mạnh nhất có thể:** bảng giai đoạn tương tự và Lift của ATLAS dùng lịch sử của các nước khác, còn baseline chỉ có chuỗi của nước "
         "đang xem cộng chuỗi toàn cầu; đó là một phần của điều được so, nhưng hội đồng có thể coi là chưa công bằng.",
@@ -442,7 +509,7 @@ def build(path: Path, mk) -> None:
     P("**Q3.**")
     todo(doc, "viết câu trả lời Q3 theo kết quả user study (giao diện mới có hơn, bằng, hay kém baseline; vì sao). Kết quả nào cũng là phát hiện hợp lệ.")
     P("Hướng tiếp theo: dự báo ngoài mẫu (kNN, expanding window, PR-AUC) với dữ liệu theo phiên bản công bố, bổ sung các làn sóng còn thiếu sau khi "
-      "đối chiếu với Laeven và Valencia, và một baseline mạnh hơn cho phép xem chuỗi của các nước khác (ẩn danh) đến tháng đang khóa.")
+      "tìm hiểu các đợt không khớp với Laeven và Valencia 2018, và một baseline mạnh hơn cho phép xem chuỗi của các nước khác (ẩn danh) đến tháng đang khóa.")
 
     H1("Tài liệu tham khảo")
     for ref in mk.REFERENCES:

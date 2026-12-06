@@ -54,7 +54,7 @@ Tổng 10'. Chuẩn bị video quay màn hình 2 phút phòng khi máy chiếu h
 
 ### 7. Giới hạn và hướng tiếp (1')
 
-"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; chưa đối chiếu với cơ sở dữ liệu Laeven và Valencia; Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
+"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả (theo năm, đến 2017; Ấn Độ và Chile có nhiều đợt EMP mà L&V không ghi khủng hoảng nào); Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
 
 ## 3. Câu hỏi hội đồng dự kiến
 
@@ -69,7 +69,8 @@ Tổng 10'. Chuẩn bị video quay màn hình 2 phút phòng khi máy chiếu h
 | Nhãn có trùng với đặc trưng? | Không dùng thông tin trong cửa sổ nhãn; chạy lại khi bỏ tỷ giá và dự trữ theo tháng. |
 | Có đổi ngưỡng để có thêm sự kiện? | 3σ và 2σ định nghĩa từ đầu; 2σ chỉ để độ nhạy. |
 | 14/32 đợt ngoài làn sóng thì sao? | Đã nêu là giới hạn; danh sách làn sóng có thể bổ sung nhưng sẽ đổi kết quả nên là bước sau. |
-| Đã đối chiếu với Laeven và Valencia chưa? | **[CẦN ĐIỀN]** Hiện mới có đối chiếu tạm với 24 sự kiện nổi tiếng viết tay: khớp 18/24 ở 3σ và 20/24 ở 2σ. |
+| Đã đối chiếu với Laeven và Valencia chưa? | Có, ở mức mô tả, với bản 2018 (khủng hoảng **tiền tệ** theo năm, đến 2017; cửa sổ ±1 năm đặt trước khi ghép). 9/13 khủng hoảng tiền tệ của 12 nước có đợt EMP 3σ gần (11/13 nếu tính 2σ); Brazil 2015 và Nam Phi 2015 không có đợt EMP ở cả hai ngưỡng. Ngược lại chỉ 8/24 đợt EMP 3σ đến 2017 có khủng hoảng L&V gần, và 9/16 đợt không khớp thuộc Ấn Độ và Chile, hai nước L&V không ghi khủng hoảng tiền tệ nào. Hai bên khác định nghĩa (L&V: mất giá theo năm; EMP: theo tháng, ngưỡng riêng từng nước, có dự trữ) nên L&V không phải đáp án. Bản 2026 chỉ có khủng hoảng ngân hàng: 9/10 khủng hoảng ngân hàng có đợt EMP 3σ gần, và 7/32 đợt EMP 3σ có khủng hoảng ngân hàng đi kèm. Đối chiếu tạm với 24 sự kiện nổi tiếng viết tay: khớp 18/24 ở 3σ và 20/24 ở 2σ. |
+| Nhãn lệch với L&V như vậy, nhãn có đáng tin không? | Tôi dùng biểu đồ để tìm vì sao lệch (trang "Đối chiếu nhãn"): bốn kiểu lệch đều do định nghĩa, không thấy lỗi tính. L&V có mà EMP không: mất giá dàn trải trong năm, không tháng nào vượt ngưỡng (Brazil 2015: tỷ giá tăng 68% nhưng EMP cao nhất 0,49 ngưỡng). EMP có mà L&V không: ngưỡng riêng của nước ít biến động rất nhỏ (Ấn Độ 0,063 so với Indonesia 0,529), hoặc do dự trữ chứ không do tỷ giá (Chile 8/2007: dự trữ giảm 15% trong một tháng, đã kiểm số liệu thô, nhiều khả năng không do thị trường). Nhãn chốt từ đầu nên tôi không chỉnh theo L&V; tôi nêu các điểm này là giới hạn. |
 | Đông điểm có phải nguy hiểm? | Không: dùng Neighborhood Lift so với tỷ lệ nền, và kết quả cho thấy vùng nguy hiểm không tách bạch. |
 | PCA có bóp méo khoảng cách? | Có: bản đồ giữ 34,6% phương sai; Lift tính trên không gian gốc, và độ tin cậy 0,79 luôn hiển thị. |
 | Baseline có công bằng không? | Cùng biến, cùng giai đoạn, cùng che tương lai. Nhưng bảng giai đoạn tương tự của ATLAS dùng lịch sử nước khác, baseline thì không: đó là một phần của điều được so, và tôi nêu nó như một giới hạn. |

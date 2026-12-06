@@ -67,3 +67,10 @@ def test_protocol_matches_the_design_in_config_and_never_lists_answers():
         assert not any(m in PROTOCOL for m in k.month) and not any(f" {c} " in PROTOCOL for c in k.country)
     tasks = pd.read_csv(ROOT / "user_study" / "us1_tasks.csv")
     assert not any(m in PROTOCOL for m in tasks.month)
+
+def test_defense_laeven_valencia_numbers_match_the_check_files():
+    lv = pd.read_csv(REPORTS / "laeven_valencia_check.csv", encoding="utf-8-sig").fillna("")
+    lv_emp = pd.read_csv(REPORTS / "laeven_valencia_check_emp.csv", encoding="utf-8-sig").fillna("")
+    a, a3 = len(lv), int((lv.emp3_near != "").sum())
+    b, b3 = len(lv_emp), int((lv_emp.lv_start_near != "").sum())
+    assert f"{a3}/{a} khủng hoảng ngân hàng" in DEFENSE and f"{b3}/{b} đợt EMP 3σ" in DEFENSE

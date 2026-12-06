@@ -136,4 +136,18 @@ DECISIONS = [
     ("Ở Module 3 bấm vào điểm trên bản đồ PCA không đổi nước (chế độ kéo là \"select\")",
      "Đặt chế độ kéo là \"pan\" và clickmode \"event+select\"",
      "Streamlit ép clickmode về \"event\" khi dragmode là select hoặc lasso, làm cú bấm không chọn được; đã kiểm tra trên trình duyệt: bấm điểm Mexico 2016-04 đổi nước ở thanh bên sang Mexico."),
+    # ---- đối chiếu nhãn với Laeven & Valencia (2026-12-06)
+    ("Đối chiếu với L&V chỉ cho ra hai con số khớp/không khớp (9/13, 8/24), không nói được vì sao lệch",
+     "Trang \"Đối chiếu nhãn\": một biểu đồ phân tán mỗi sự kiện một điểm (x = tỷ giá tăng nhiều nhất trong 12 tháng, y = EMP cao nhất so với ngưỡng 3σ), "
+     "vạch ngưỡng 3σ, 2σ và mốc 30% chia bốn góc",
+     "Bốn góc là bốn câu trả lời (cả hai thấy, chỉ L&V, chỉ EMP do dao động nhỏ, chỉ EMP dù tỷ giá tăng mạnh); vị trí trên hai trục chung so sánh được mọi "
+     "sự kiện cùng lúc. Trục x dùng thang log vì mức tăng trải từ 4% tới 508%."),
+    ("Chỉ nhìn EMP thì không biết đợt nào do tỷ giá, đợt nào do dự trữ",
+     "Hình chi tiết ba tầng chung trục thời gian: EMP/ngưỡng; EMP tách thành phần do tỷ giá và phần do dự trữ (cộng lại bằng tầng trên); tỷ giá tăng trong "
+     "12 tháng với mốc 30%; dải xám = năm L&V ghi khủng hoảng",
+     "Tách thành phần cho thấy ngay đợt Chile 2007-08 do dự trữ giảm 15% trong một tháng khi tỷ giá đứng yên. Tầng dưới cùng đơn vị với định nghĩa của L&V "
+     "nên đặt được cạnh nhau. Hai đường của tầng giữa khác cả màu lẫn nét, có nhãn trực tiếp thay cho chú giải (chú giải chung đè lên nhãn năm L&V)."),
+    ("Biểu tượng rỗng (hình thoi) của nhóm \"chỉ L&V\" biến mất trên hình",
+     "Đặt màu marker bằng màu viền, không phải màu nền; có test",
+     "Ký hiệu \"-open\" của Plotly vẽ viền bằng marker.color; màu nền trắng làm điểm vô hình, trong khi đó lại là nhóm cần xem nhất."),
 ]
