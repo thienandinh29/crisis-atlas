@@ -72,3 +72,31 @@ def buildup_table(win: pd.DataFrame, channels: list[str] = CHANNELS) -> pd.DataF
         rows.append({"wave": wave, "n_episodes": g.episode.nunique(), "xa_-24..-13": far, "gan_-12..-1": near,
                      "sat_-3..0": at0, "tang_xa_den_gan": near - far})
     return pd.DataFrame(rows)
+
+
+SEVERITY_LABELS = {"nang": "Đợt nặng (3σ)", "nhe": "Đợt chỉ vượt 2σ"}
+
+
+def mild_episodes(episodes: pd.DataFrame, tolerance: int | None = None) -> pd.DataFrame:
+    """Đợt 2σ không chồng thời gian với đợt 3σ nào của cùng nước (khoảng onset..end, nới `tolerance` tháng mỗi phía)."""
+    tol = settings()["fingerprint"]["mild_overlap_tolerance_months"] if tolerance is None else tolerance
+    e3 = episodes[(episodes.k == 3.0) & (~episodes.pre_window)]
+    e2 = episodes[(episodes.k == 2.0) & (~episodes.pre_window)]
+    pad = pd.DateOffset(months=tol)
+
+    def overlaps(row) -> bool:
+        s = e3[e3.country == row.country]
+        return bool(((s.onset - pad <= row.end) & (row.onset <= s.end + pad)).any())
+
+    return e2[~e2.apply(overlaps, axis=1)] if len(e2) else e2
+
+
+def severity_windows(frame: pd.DataFrame, episodes: pd.DataFrame) -> pd.DataFrame:
+    """Cửa sổ sự kiện của hai nhóm không chung đợt: nặng (3σ) và chỉ vượt 2σ; thêm cột `pressure` = trung bình z 5 kênh."""
+    parts = [event_windows(frame, episodes, k=3.0).assign(severity="nang")]
+    mild = mild_episodes(episodes)
+    if len(mild):
+        parts.append(event_windows(frame, mild, k=2.0).assign(severity="nhe"))
+    win = pd.concat(parts, ignore_index=True)
+    win["pressure"] = win[CHANNELS].mean(axis=1)
+    return win

@@ -37,7 +37,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 - [ ] **Chạy thử `user_study/protocol_us1_us2.md` với 1 người và đo giờ.** Ước lượng 30 phút là của tôi, chưa đo; bản Word `docs/03_User_study.docx` ghi 20 phút cho riêng US2.
 - [ ] **Slide và video 2 phút:** tôi chưa làm; nếu muốn tôi soạn khung slide từ kịch bản v2 thì báo.
 - [x] ~~**Quyết định câu chuyện "Fed thắt chặt 2013"**~~ Bạn chốt 2026-12-06: 2017–18 là câu chuyện chính, 2022–23 để đối chiếu; định nghĩa lực Fed giữ nguyên. Kịch bản v2 mục 2 đã viết lại. **Còn lại:** đọc to đoạn đó và bấm giờ (mục 2 tăng lên 2 phút, mục 5 giảm còn 1 phút).
-- [ ] **Quyết định Module 4 dùng 3σ hay 2σ** làm mặc định khi trình bày: ở 3σ các làn sóng 2013, 2018, 2020, 2022 chỉ có 1–2 đợt.
+- [x] ~~**Quyết định Module 4 dùng 3σ hay 2σ**~~ Chốt 2026-12-06: mặc định vẫn 3σ; thêm chế độ "Nặng vs chỉ vượt 2σ" để so đợt nặng với đợt nhẹ (hai nhóm không chung đợt). **Còn lại:** quyết định có đưa chế độ này vào kịch bản bảo vệ (mục 5) không; mình chưa sửa kịch bản.
 - [ ] **Quay video dự phòng 2 phút** (đề xuất yêu cầu).
 
 ## Kiểm tra bằng mắt (tôi đã chụp, nhưng bạn cần xem trên máy mình)
