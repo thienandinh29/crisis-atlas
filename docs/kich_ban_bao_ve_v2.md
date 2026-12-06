@@ -60,11 +60,11 @@ Chuyển sang Module 2, tab Fed × nợ ngắn hạn/dự trữ, khoảng 2017-0
 
 ### 7. Giới hạn và hướng tiếp (1')
 
-"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả (theo năm, đến 2017; Ấn Độ và Chile có nhiều đợt EMP mà L&V không ghi khủng hoảng nào); Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Có sáu hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu; chúng nằm trong phần hạn chế của báo cáo. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
+"Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả (theo năm, đến 2017; Ấn Độ và Chile có nhiều đợt EMP mà L&V không ghi khủng hoảng nào); Blind Replay là giả thời gian thực vì không có dữ liệu theo phiên bản công bố. Có bảy hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu; chúng nằm trong phần hạn chế của báo cáo. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn."
 
 ## 3. Hạn chế đã chốt: không làm thêm (quyết định 2026-12-06)
 
-Sáu hướng dưới đây được cân nhắc rồi để lại, vì làm lúc này nghĩa là đổi định nghĩa hoặc kết quả sau khi đã xem số liệu. Dùng bảng này cho slide giới hạn và khi hội đồng hỏi "sao không thử ...".
+Bảy hướng dưới đây được cân nhắc rồi để lại, vì làm lúc này nghĩa là đổi định nghĩa hoặc kết quả sau khi đã xem số liệu. Dùng bảng này cho slide giới hạn và khi hội đồng hỏi "sao không thử ...".
 
 | Hướng chưa làm | Hạn chế nó để lại | Vì sao không làm bây giờ |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ Sáu hướng dưới đây được cân nhắc rồi để lại, vì làm lú
 | Baseline mạnh hơn (xem chuỗi nước khác, ẩn danh) | Baseline chỉ có chuỗi của nước đang xem; ATLAS có bảng giai đoạn tương tự từ nước khác | Đổi thiết kế user study khi chưa chạy thử; nêu như một giới hạn của phép so |
 | Ablation có và không có biến nợ ngắn hạn | Proxy nợ ngắn hạn yếu ở Argentina, Thái Lan, Nam Phi, và đây là biến phơi nhiễm của kênh Fed | Thêm một biến thể ablation sau khi đã xem kết quả chính |
 | Lợi suất 10 năm cho lực Fed | Lực Fed là lãi suất ngắn hạn nên không thấy cú sốc taper tantrum 2013 | Đổi định nghĩa lực; câu chuyện Fed dùng 2017–18 và 2022–23 thay thế |
+| Loại biến động định giá và giao dịch chính thức khỏi dự trữ | Dự trữ (IMF, không gồm vàng, tính bằng USD) còn đổi theo tỷ giá của phần dự trữ không phải USD và theo giao dịch chính thức, nên phần dự trữ của EMP có nhiễu: 7/32 đợt 3σ có phần dự trữ lớn hơn phần tỷ giá lúc khởi phát (ví dụ Chile 8/2007) | Đổi định nghĩa nhãn EMP sau khi đã xem kết quả |
 
 ## 4. Câu hỏi hội đồng dự kiến
 
