@@ -63,7 +63,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - **Does the map separate phases?** Weakly. 2D PCA keeps 33–35% of variance (trustworthiness 0.78–0.79). Pre-crisis months overlap normal months; crisis/post months sit toward the edges. Lift AUC is 0.52–0.64. Per the proposal's fallback, higher components and Lift in the original space were checked: they add little.
 - **D vs B:** D beats B in every variant, but all bootstrap intervals include 0 and C ≥ D. Report as an initial, uncertain signal; do not claim more.
 - Proposal says to keep going rather than conclude from the 2D map, so weeks 4+ continue; the finding goes into the report as is.
-- **Update 2026-12-05 (ka_open + next-onset wave rule, main):** historical 3σ gaps are B −0.26, C +0.15, D +0.01; D − B +0.27 with cluster bootstrap [+0.03, +0.54] (episode) and [0.00, +0.55] (wave); C − B +0.41 [+0.07, +0.74]. D alone no longer separates pre from normal months, so the positive D − B comes from B getting worse, not from D. Blind: D − B +0.18, intervals include 0. Calendar rule (sensitivity) gives D − B +0.22, intervals touching 0. Report: the external-force space C is the only one with a gap clearly above B in historical mode; adding internal variables (D) does not help. Full tables in `reports/ablation.md`.
+- **Update 2026-12-05 (ka_open + next-onset wave rule, main):** historical 3σ gaps are B −0.26, C +0.15 and D +0.01. C − B is +0.41 with both bootstrap lower bounds above +0.07. D − B is +0.27 with lower bounds +0.0252 (episode) and +0.0047 (wave), and the small gap for D means the negative gap for B accounts for most of this contrast. Both D − C intervals include 0. In blind mode, D − B is +0.18 and both intervals include 0. Under the calendar sensitivity rule, D − B is +0.22 and both intervals include 0. Full tables in `reports/ablation.md`.
 
 ## Decisions made (and where)
 
@@ -166,5 +166,5 @@ Decisions taken with the user (2026-12-05):
 
 - [x] Lưu một CSV cuối phiên và loại câu trả lời trùng khi gộp.
 - [x] Chuẩn hóa US1 đến tháng được hỏi và kiểm tra lại top 3.
-- [ ] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
+- [x] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
 - [ ] Đóng gói theo phương án (c) đã chọn. App công khai là đường chính, bản có dữ liệu xử lý là phương án dự phòng.

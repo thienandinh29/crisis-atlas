@@ -419,9 +419,9 @@ def _v2_results(doc, H2) -> None:
     picture(doc, "item4_emp_distribution_light.jpg", "Hình 5.7. Phân phối EMP của 12 nước (nguồn: data/processed, đơn vị: độ lệch chuẩn)")
     picture(doc, "item4_lift_distribution_dark.jpg", "Hình 5.8. Phân phối Neighborhood Lift, tháng tiền khủng hoảng và bình thường")
     H2("5.8. Bất định và khoảng tin cậy (rubric 2.2)")
-    para(doc, "Forest plot lấy trực tiếp từ reports/ablation_bootstrap.csv, không tính lại. Khoảng chứa 0 nghĩa là chưa thấy khác biệt "
-              "đáng tin. Ở quy tắc chính 3σ, chỉ các khoảng của C − B (historical) nằm hẳn trên 0 ở cả hai kiểu cụm; D − B theo làn sóng "
-              "chỉ vừa qua 0 (cận dưới +0,0047). Module 3 hiển thị Lift kèm dải theo k, ẩn khi thiếu láng giềng tối thiểu.")
+    para(doc, "Forest plot lấy từ reports/ablation_bootstrap.csv. Với quy tắc chính 3σ ở chế độ historical, khoảng bootstrap của C − B "
+              "và D − B đều nằm trên 0 ở cả hai cách gom cụm. C − B có cận dưới cách 0 rõ hơn. Cận dưới của D − B theo cụm làn sóng "
+              "chỉ là +0,0047. Module 3 hiển thị Lift kèm dải theo k, ẩn khi thiếu láng giềng tối thiểu.")
     picture(doc, "item5_forest_dark.jpg", "Hình 5.9. Forest plot chênh lệch Lift giữa các không gian (bootstrap)")
     picture(doc, "item5_m3_lift_k_light.jpg", "Hình 5.10. Module 3: Lift theo thời gian, dải theo k", width_cm=14)
     H2("5.9. Dữ liệu không gian (rubric 2.3)")

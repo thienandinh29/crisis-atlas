@@ -42,7 +42,7 @@ Tổng 10'. Chuẩn bị video quay màn hình 2 phút phòng khi máy chiếu h
 
 ### 4. Bản đồ và bằng chứng (2')
 
-"Mỗi nước ở mỗi tháng là một điểm. Bản đồ 2D chỉ giữ 34,6% phương sai, độ tin cậy 0,79, nên tôi luôn ghi con số đó dưới hình. Điều tôi thấy: tháng tiền khủng hoảng chồng lên tháng bình thường, không có vùng tách bạch. Để kiểm tra có tín hiệu nào không, tôi so ba cách biểu diễn bằng Neighborhood Lift. Ngoại lực hiệu dụng tách tốt hơn chỉ báo nội tại khi dùng toàn lịch sử: chênh +0,41, khoảng bootstrap [+0,07; +0,74] nằm trên 0. Nhưng ghép cả hai không tách thêm: D tự nó chỉ +0,01. Và ở chế độ blind, không khoảng nào tách khỏi 0." Chỉ vào forest plot. "Đây là phát hiện trung thực của đồ án."
+"Mỗi nước ở mỗi tháng là một điểm. Bản đồ 2D giữ 34,6% phương sai và có độ tin cậy 0,79. Tháng tiền khủng hoảng chồng lên tháng bình thường. Khi dùng toàn lịch sử, Neighborhood Lift cho chênh lệch C − B là +0,41, với khoảng bootstrap theo cụm đợt từ +0,07 đến +0,74. Khoảng theo cụm làn sóng cũng nằm trên 0. D − B có cận dưới +0,0252 theo cụm đợt và +0,0047 theo cụm làn sóng. Hiệu Lift của D chỉ +0,01 và hiệu của B là −0,26. Ở chế độ blind, các khoảng trong hình đều chứa 0." Chỉ vào forest plot.
 
 ### 5. Dấu vân tay (1'30)
 
@@ -63,7 +63,7 @@ Tổng 10'. Chuẩn bị video quay màn hình 2 phút phòng khi máy chiếu h
 | Blind Replay có thật sự không nhìn trước tương lai? | Chuẩn hóa và PCA fit đến 2005 rồi đóng băng; che nhãn, sự kiện và láng giềng chưa đủ thời gian quan sát; biến năm chỉ có từ tháng công bố. Gọi đúng tên là giả thời gian thực, vì không có dữ liệu theo phiên bản công bố. |
 | Biết trước khủng hoảng thì gạch nào cũng giống điềm báo? | Vẽ cả báo động giả (ca không khủng hoảng nhưng căng thẳng cao); Blind Replay để người xem tự trải nghiệm. |
 | Kết quả ablation yếu, vậy đồ án có giá trị gì? | Giá trị là công cụ nhìn quỹ đạo, ngoại lực theo kênh và giai đoạn tương tự, cùng một kết quả trung thực: ngoại lực tách tốt hơn nội tại ở historical, nhưng không có vùng tiền khủng hoảng tách bạch và blind chưa có tín hiệu đáng tin. |
-| D (kết hợp) không tốt hơn C, sao còn nêu? | D tự nó +0,01; D − B dương chủ yếu vì B âm (−0,26). Tôi không tuyên bố "kết hợp tốt hơn". |
+| D (kết hợp) không tốt hơn C, sao còn nêu? | Hiệu Lift của D là +0,01 và của B là −0,26. D − B có hai cận dưới dương, trong đó cận theo cụm làn sóng chỉ +0,0047. Hai khoảng của D − C đều chứa 0. |
 | Vì sao không dùng ví dụ Fed 2013? | Chuỗi lãi suất Fed phẳng năm 2013; taper tantrum là lợi suất dài hạn. Đổi định nghĩa lực là quyết định riêng nên tôi để ngoài. |
 | Các nước cùng tháng có dính vào nhau? | Loại láng giềng cùng nước ±12 tháng và cùng làn sóng; quy tắc làn sóng theo khởi phát kế tiếp là chính, theo lịch là độ nhạy, kết quả báo cả hai. |
 | Nhãn có trùng với đặc trưng? | Không dùng thông tin trong cửa sổ nhãn; chạy lại khi bỏ tỷ giá và dự trữ theo tháng. |

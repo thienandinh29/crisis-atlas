@@ -57,8 +57,6 @@ CHART_CHOICES = {
     ],
 }
 
-# Lưu ý với ablation (đã chốt với người làm đồ án): chỉ C − B ở chế độ historical có khoảng tin cậy nằm hẳn trên 0.
-
 PREATTENTIVE_COLUMNS = ["Thuộc tính", "Dùng ở đâu trong app", "Để kéo mắt tới"]
 PREATTENTIVE = [
     ("Màu (sắc độ)", "Module 1, 2, bản đồ: thang xanh dương – cam quanh một điểm giữa gần trắng", "khối cam = ngoại lực cao hơn bình thường"),
