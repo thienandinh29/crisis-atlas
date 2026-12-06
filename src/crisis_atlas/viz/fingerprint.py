@@ -112,3 +112,74 @@ def fingerprint_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_lab
         fig.update_layout(height=250 * nrow + 150, margin=dict(l=10, r=10, t=90, b=10),
                           legend=dict(orientation="h", yanchor="bottom", y=1.06, x=0))
     return style(fig)
+
+
+SEVERITY_STYLE = {  # nét liền đậm và nét đứt: phân biệt được cả khi in trắng đen
+    "nang": dict(color=TEXT, width=3, dash="solid", ghost=GHOST),
+    "nhe": dict(color=ACCENT, width=2.5, dash="dash", ghost=hsl(205, 100, 35, 0.28)),
+}
+
+
+def severity_title(wave: str, n_heavy: int, n_mild: int) -> str:
+    base = "Ngoài các làn sóng" if wave == "none" else f"Làn sóng {wave}"
+    return f"{base}<br><span style='font-size:11px'>nặng {n_heavy} · chỉ 2σ {n_mild}</span>"
+
+
+def severity_fig(win: pd.DataFrame, metric: str, waves: list[str], metric_label: str,
+                 show_episodes: bool = False) -> go.Figure:
+    """Mỗi ô một làn sóng: trung vị đợt nặng (3σ, nét liền) và trung vị đợt chỉ vượt 2σ (nét đứt), hai nhóm không chung đợt.
+
+    win: kết quả analysis.fingerprint.severity_windows (có cột severity và pressure).
+    """
+    from crisis_atlas.analysis.fingerprint import SEVERITY_LABELS
+    from crisis_atlas.config import settings
+
+    smooth = int(settings()["fingerprint"]["smooth_months"])
+    ncol = 4
+    nrow = int(np.ceil(len(waves) / ncol))
+    counts = win.groupby(["wave", "severity"]).episode.nunique()
+    titles = [severity_title(w, int(counts.get((w, "nang"), 0)), int(counts.get((w, "nhe"), 0))) for w in waves]
+    fig = make_subplots(rows=nrow, cols=ncol, subplot_titles=titles, shared_xaxes=True, shared_yaxes=True,
+                        horizontal_spacing=0.03, vertical_spacing=0.16)
+    all_vals: list[float] = []
+    ends: dict[int, list[tuple[str, float, str]]] = {}
+    for idx, w in enumerate(waves):
+        r, c = idx // ncol + 1, idx % ncol + 1
+        for sev in ("nang", "nhe"):
+            g = win[(win.wave == w) & (win.severity == sev)]
+            if g.empty:
+                continue
+            st = SEVERITY_STYLE[sev]
+            if show_episodes:
+                for ep, ge in g.groupby("episode"):
+                    fig.add_trace(go.Scatter(x=ge.rel, y=ge[metric], mode="lines", showlegend=False,
+                                             line=dict(color=st["ghost"], width=1, dash=st["dash"]),
+                                             hovertemplate=f"{ep} ({SEVERITY_LABELS[sev]})<br>tháng %{{x}}: %{{y:.2f}}<extra></extra>"),
+                                  row=r, col=c)
+            med = _median_by_rel(g, metric)
+            if smooth > 1:
+                med = med.rolling(smooth, center=True, min_periods=1).mean()
+            all_vals += g[metric].dropna().tolist() if show_episodes else med.dropna().tolist()
+            n = g.episode.nunique()
+            fig.add_trace(go.Scatter(x=med.index, y=med.values, mode="lines", name=SEVERITY_LABELS[sev],
+                                     line=dict(color=st["color"], width=st["width"], dash=st["dash"]), legendgroup=sev,
+                                     showlegend=False,
+                                     hovertemplate=f"{SEVERITY_LABELS[sev]}, trung vị {n} đợt<br>tháng %{{x}}: %{{y:.2f}}<extra></extra>"),
+                          row=r, col=c)
+            ends.setdefault(idx, []).append(("nặng" if sev == "nang" else "chỉ 2σ",
+                                             med.iloc[-1] if len(med) else float("nan"), st["color"]))
+        fig.add_vline(x=0, line_dash="dot", line_color=TEXT, row=r, col=c)
+    lo, hi = 0.0, 1.0
+    if all_vals:
+        lo, hi = np.percentile(all_vals, [2, 98]) if show_episodes else (min(all_vals), max(all_vals))
+        pad = 0.08 * (hi - lo or 1)
+        fig.update_yaxes(range=[lo - pad, hi + pad])
+    fig.update_xaxes(range=[-24, 12], dtick=12)
+    fig.update_xaxes(title_text="Tháng so với khởi phát", row=nrow)
+    for a in fig.layout.annotations:
+        a.font.size = 12
+    row1 = [i for i in range(min(ncol, len(waves))) if len(ends.get(i, [])) == 2]
+    if row1:
+        end_labels(fig, ends[row1[-1]], x=12, y_span=hi - lo or 1, row=1, col=row1[-1] + 1)
+    fig.update_layout(showlegend=False, height=270 * nrow + 120, margin=dict(l=10, r=70, t=70, b=10))
+    return style(fig)

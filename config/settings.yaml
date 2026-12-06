@@ -62,6 +62,14 @@ event_window:
   before: -24
   after: 12
 
+# Module 4, chế độ "Nặng vs chỉ vượt 2σ" (chốt 2026-12-06). Định nghĩa nhãn không đổi: 3σ vẫn là chính.
+#   nặng   = đợt 3σ.
+#   chỉ 2σ = đợt 2σ không chồng thời gian (onset..end, nới mỗi phía `mild_overlap_tolerance_months`) với đợt 3σ nào của cùng nước.
+# Hai nhóm không chung đợt nào, nên hai đường trung vị trùng nhau mới là bằng chứng đợt nhẹ và nặng diễn biến giống nhau.
+fingerprint:
+  mild_overlap_tolerance_months: 0
+  smooth_months: 3   # chỉ để vẽ: trung bình trượt (giữa) của đường trung vị ở chế độ so sánh; số liệu bảng không làm trơn
+
 # Ma trận kênh truyền dẫn: mỗi lực toàn cầu chỉ nhân với một biến phơi nhiễm.
 # Biến phơi nhiễm lấy giá trị đã công bố ở kỳ trước (t-1).
 transmission_channels:
