@@ -505,3 +505,18 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Ghi chú bằng chứng mới thử trên Argentina 2018-02.
   - Chưa chụp lại ảnh cho báo cáo.
   - Trên trình duyệt, khung xem hẹp nên chỉ thấy 3 cột đầu của bảng; AppTest xác nhận đủ 5 cột.
+
+## 2026-12-09 · Khung v3 cho slide và báo cáo (nhánh `docs/frame-v3`)
+
+- Viết `docs/khung_v3_slide_bao_cao.md`. Khung bỏ cách kể Q1/Q2/Q3 của v2 và kể theo hai vai: giám đốc rủi ro lập danh sách, chuyên viên xem từng nước; chạy thật ở 2/2018 và đối chiếu 3/2022.
+- **Slide:** 14 slide trong 10 phút, mỗi tiêu đề là một câu khẳng định, có cột nguồn trong repo và mục rubric.
+  - Giữ: bìa, câu đố Thổ Nhĩ Kỳ 2/2018, Fed, bằng chứng, giới hạn, kết.
+  - Mới: hai vai, dữ liệu, thiết kế, chuyên viên, ghép hai vai, thiết kế để đọc đúng, đánh giá.
+  - Chuyển sang 5 slide dự phòng: đối chiếu 2022, bản đồ 10/2008, dấu vân tay, đối chiếu nhãn, độ nhạy 2σ.
+- **Báo cáo:** 9 chương theo thứ tự rubric (1.1 → 2.3), kết quả nghiên cứu đặt sau phần thiết kế, chương 8 là đánh giá theo vai. Mỗi mục có cột "có sẵn ở" (v2, trang app, ảnh) và đánh dấu phần mới. Có bảng chuyển từ v2 sang v3.
+- Danh sách 5 ảnh cần chụp mới.
+- Không sửa slide đã đăng, file Word hay kịch bản v2. Không có con số mới; mọi số liệu lấy từ phần đã có test.
+- **Chưa làm (chờ bạn chọn):**
+  - áp vào deck;
+  - kịch bản v3;
+  - báo cáo: bạn sắp lại v2 bằng tay, hay mình tạo file v3 mới.
