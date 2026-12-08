@@ -520,3 +520,30 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - áp vào deck;
   - kịch bản v3;
   - báo cáo: bạn sắp lại v2 bằng tay, hay mình tạo file v3 mới.
+
+## 2026-12-09 · Áp khung v3 vào slide và báo cáo (nhánh `feat/slides-report-v3`)
+
+- Đã merge PR #16 (khung).
+- **Slide:** viết lại `scripts/make_slide_deck.py` theo khung v3. Mọi số tính từ dữ liệu và từ `role_scenarios` (cùng nguồn với trang 11), có assert.
+  - 14 slide chính: bìa, câu đố Thổ Nhĩ Kỳ 2/2018, hai người dùng, dữ liệu, thiết kế (hai wireframe), Fed, US1 đứng ở 2/2018 (thanh kênh Fed + danh sách theo dõi), US2 (Argentina so với Thổ Nhĩ Kỳ: Lift và giai đoạn tương tự kèm kết cục), ghép hai vai (2018 và 2022), căn cứ toàn mẫu (forest), thiết kế để đọc đúng (kiểm tra màu, độ phủ dữ liệu), đánh giá (4 lỗi đã sửa, user study 3 người [CẦN ĐIỀN]), giới hạn, kết.
+  - 6 slide dự phòng: fed-exposure, fed-contrast, who (10/2008), map (PCA), fingerprint, labels (L&V 2018 và Chile 8/2007).
+  - Lời thoại nằm trong ghi chú từng slide, có thời lượng.
+- **Đăng lại deck:** trước khi đăng, so mã băm của deck đang đăng với bản sinh từ `master`: giống hệt, nên không có chỉnh sửa tay. Tải 4 ảnh lên deck (2 wireframe, kiểm tra màu, độ phủ dữ liệu). Gỡ 2 slide cũ (question, users). Phiên bản mới `1796758523-86a1`.
+- **Đo trên trang xem trước 1920×1080:**
+  - Lần đầu, us1-who tràn (1034 px) và 7 slide có chân trang 2 dòng. Đã rút gọn chân trang, nhãn thanh và khoảng cách giữa các thanh.
+  - Sau khi sửa: mọi slide nằm trong 920 px, chân trang 1 dòng.
+  - Sửa thẻ quy trình không có nền trên slide nền tối màu.
+- **Báo cáo v3:** thêm `scripts/report_v3.py`, ghi `docs/01_Bao_cao_do_an_v3.docx`. Nếu file đã có thì từ chối ghi đè (trừ khi có `--force`), để giữ phần bạn sửa tay sau này.
+  - Dùng lại hàm dựng Word của `make_docs.py` và các con số của `report_v2.py`. Không chạy `make_docs.py`; file v2 không đổi.
+  - Cấu trúc 9 chương theo khung, 22 bảng, 29 ảnh, không thiếu ảnh, 6 chỗ [CẦN ĐIỀN].
+  - Đã áp các chỗ sửa của `docs/ra_soat_nguon.md` (EMP dạng KLR, Ostrensky & da Frota, L&V 2018, DOI), nguyên nhân Chile 8/2007, chương đánh giá theo vai và walkthrough, kèm phụ lục D đối chiếu rubric.
+- **Test:** `tests/test_v3_outputs.py` (4 test):
+  - deck đúng thứ tự khung;
+  - mỗi slide đúng định dạng (một section, ghi chú là con cuối, ≤ 200 phần tử, SVG ≤ 52 KB, không ảnh ngoài);
+  - số liệu hai vai có trên slide;
+  - báo cáo có đủ 9 chương và không ghi đè.
+- **Chưa kiểm chứng:**
+  - Trình xem Slides thật có thể xuống dòng khác trang xem trước.
+  - Chưa mở file Word v3 bằng Word để xem bố cục.
+  - Kịch bản bảo vệ dạng văn bản (v3) chưa viết riêng; lời thoại hiện nằm trong ghi chú slide.
+  - Chưa chụp 5 ảnh mới; báo cáo có chỗ [CẦN ĐIỀN] để chèn.
