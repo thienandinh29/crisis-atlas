@@ -62,6 +62,14 @@ def select_case(rd: rp.ReplayData, interface: str) -> Case | None:
         st.text_input("Mã người tham gia (P1–P8)", key="_rp_participant",
                       on_change=lambda: st.session_state.update(participant=st.session_state["_rp_participant"].strip().upper()))
         participant = st.session_state["participant"]
+        if not participant:
+            st.info("Nhập mã người tham gia (P1–P8, hoặc P0 để luyện tập) rồi nhấn Enter. Chưa có mã thì không hiện ca nào, để người tham gia không thấy trước nhiệm vụ.")
+            return None
+        if study_mod.is_practice(participant):
+            pr = study_mod.practice()["us2"]
+            st.info("Người điều phối: **bài luyện tập** (không tính điểm, không vào kết quả). Sau khi luyện xong, nhập mã thật của người tham gia.")
+            country, month, case_id, label = pr["country"], pr["month"], "LUYỆN TẬP", "Ca luyện tập"
+            return _make_case(months, country, month, label, True, case_id, participant, interface)
         exp = study_mod.expected_set(participant, interface) if participant else None
         pool = cases
         if participant and exp is None:
@@ -97,6 +105,10 @@ def select_case(rd: rp.ReplayData, interface: str) -> Case | None:
                 st.rerun()
         country, month = st.session_state["replay_country"], st.session_state["replay_month"]
         label = f"{names[country]} · {month}"
+    return _make_case(months, country, month, label, study, case_id, participant, interface)
+
+
+def _make_case(months, country, month, label, study, case_id, participant, interface) -> Case | None:
     if month not in months:
         st.error(f"Tháng {month} ngoài phạm vi phát lại ({months[0]} → {months[-1]}).")
         return None

@@ -38,7 +38,7 @@ Bản Word ước lượng 20 phút cho riêng US2. Với thêm 2 nhiệm vụ U
 | Bước | Thời gian | Nội dung |
 | --- | --- | --- |
 | 1 | 3 phút | Giới thiệu, ký phiếu đồng ý, nhập mã người tham gia |
-| 2 | 3 phút | Hướng dẫn giao diện thứ nhất trên một ca luyện tập (không tính điểm) |
+| 2 | 3 phút | Hướng dẫn giao diện thứ nhất trên bài luyện tập cố định: nhập mã **P0** (không tính điểm, không vào kết quả) |
 | 3 | 6 phút | 4 ca US2 với giao diện thứ nhất |
 | 4 | 3 phút | 2 nhiệm vụ US1 với giao diện thứ nhất |
 | 5 | 2 phút | Đổi sang giao diện thứ hai trong cùng phiên app và hướng dẫn nhanh |
@@ -85,3 +85,13 @@ Hai điều nêu thẳng khi báo cáo: (1) bộ nhiệm vụ US1 được chọ
 - Dữ liệu ghi bằng mã P1–P8, không ghi tên.
 - Giữ `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` ngoài git và ngoài tầm với của người tham gia.
 - Repo đang riêng tư; chuyển về công khai chỉ sau khi chạy xong study (ca và nhiệm vụ lộ nước và tháng ở dạng chữ).
+
+## 9. Chạy với 3 người (chốt 2026-12-08)
+
+- Dùng mã **P1, P3, P5**. Hai người bắt đầu bằng ATLAS, một người bắt đầu bằng baseline, và mỗi tổ hợp giao diện × bộ ca có ít nhất một người. Người thứ tư (nếu có) dùng P7.
+- Báo cáo là **đánh giá định tính** (mục 7), đi kèm bản walkthrough `docs/danh_gia_walkthrough.md`.
+- Tài liệu cho buổi chạy: `user_study/materials/huong_dan_nguoi_tham_gia.md` (người tham gia đọc trước) và `user_study/materials/checklist_dieu_phoi.md` (người điều phối).
+- Thay đổi app trước buổi chạy, theo kết quả walkthrough:
+  - mã P0 mở bài luyện tập cố định;
+  - chưa nhập mã thì app không hiện ca nào;
+  - trong chế độ nghiên cứu, thanh bên không hiện ô chọn nước và khoảng thời gian.

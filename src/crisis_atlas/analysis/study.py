@@ -10,6 +10,15 @@ INTERFACE_NAMES = {"A": "CRISIS ATLAS (Blind Replay)", "B": "Baseline (dashboard
 INTERFACE_CODE = {"atlas": "A", "baseline": "B"}
 
 
+def practice() -> dict:
+    """Bài luyện tập cố định (config user_study.practice): giống nhau cho mọi người, không tính vào kết quả."""
+    return settings()["user_study"]["practice"]
+
+
+def is_practice(participant: str) -> bool:
+    return participant.strip().upper() == str(practice()["code"]).upper()
+
+
 def load_cases() -> pd.DataFrame | None:
     path = ROOT / "user_study" / "cases.csv"
     return pd.read_csv(path) if path.exists() else None
@@ -37,6 +46,9 @@ def load_responses(folder=None) -> pd.DataFrame | None:
     if not files:
         return None
     log = pd.concat([pd.read_csv(p, encoding="utf-8-sig").assign(file=p.name) for p in files], ignore_index=True)
+    log = log[~log["participant"].astype(str).map(is_practice)]  # nhật ký luyện tập không bao giờ vào kết quả
+    if log.empty:
+        return None
     return (log.assign(task_type=log["kind"].map(_task_type))
             .drop_duplicates(subset=["participant", "interface", "case", "task_type"], ignore_index=True)
             .drop(columns="task_type"))
@@ -63,6 +75,8 @@ def summarize_responses(log: pd.DataFrame) -> pd.DataFrame:
 
 
 def plan_text(participant: str) -> str:
+    if is_practice(participant):
+        return "bài luyện tập (không tính điểm, không vào kết quả)"
     pl = plan(participant)
     if pl is None:
         return "Mã không có trong sơ đồ (P1–P8)."

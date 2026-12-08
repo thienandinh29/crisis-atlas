@@ -433,3 +433,21 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - Bạn chốt: công thức EMP trong đề xuất là dạng hai thành phần của Kaminsky, Lizondo và Reinhart (1998). Lý do bỏ lãi suất: lãi suất thị trường theo tháng ở các nước mới nổi thường thiếu hoặc bị điều tiết hành chính.
 - `docs/ra_soat_nguon.md` thêm mục 1.1, có câu thay thế cho mục 2.1 của báo cáo; file Word không sửa. `docs/kich_ban_bao_ve_v2.md` thêm một dòng hỏi đáp.
 - Chưa kiểm chứng: lý do lấy từ hai bài tổng quan (Vlaar, Tanner), chưa đọc toàn văn KLR 1998. Chưa kiểm xem 12 nước có chuỗi lãi suất theo tháng hay không, nên không nói đồ án thiếu số liệu lãi suất.
+
+## 2026-12-08 · Hướng kết hợp: walkthrough và chuẩn bị cho 3 người (nhánh `feat/study-practice-walkthrough`)
+
+- **Quyết định của bạn:** không đủ 8 người; làm walkthrough trước, sau đó chạy với khoảng 3 người. Báo cáo là đánh giá định tính.
+- **Walkthrough** (`docs/danh_gia_walkthrough.md`): đi qua US1 và US2 ở cả hai giao diện, trong trình duyệt và bằng AppTest, trên bài luyện tập. Tìm được 8 điểm; 3 điểm sửa luôn trong app:
+  - Mã **P0** mở bài luyện tập cố định: US2 Hàn Quốc 2014-06; US1 kênh USD mạnh tháng 2014-12, là tháng hợp lệ đầu tiên từ 2014-01 theo đúng quy tắc US1. Bài này nằm trong config `user_study.practice`, khác mọi ca chính. Nhật ký của P0 bị loại khi tổng hợp.
+  - Chưa nhập mã thì app không hiện ca nào. Trước đây, sau khi tải lại trang, app hiện ngay nhiệm vụ thật U1 hoặc C1.
+  - Trong chế độ nghiên cứu, thanh bên không hiện ô chọn nước và khoảng thời gian. Trước đây nó ghi "Thái Lan" trong lúc tên nước của ca đang bị ẩn.
+- **Tài liệu:**
+  - `user_study/materials/huong_dan_nguoi_tham_gia.md`: tờ hướng dẫn cho người tham gia, có bảng giải thích từ.
+  - `user_study/materials/checklist_dieu_phoi.md`: danh sách việc của người điều phối, dùng mã P1, P3, P5; tải nhật ký sau mỗi phần; không tải lại trang.
+  - `user_study/protocol_us1_us2.md`: thêm mục 9.
+- **Test:** thêm `tests/test_practice.py` (6 test). Sửa một test trong `tests/test_us1.py` cho đúng hành vi mới (phải có mã thì mới hiện nhiệm vụ) và thêm một test cho trường hợp chưa có mã.
+- **Chưa kiểm chứng:**
+  - Walkthrough do chính người làm đồ án thực hiện, nên dễ bỏ sót chỗ khó hiểu.
+  - Tờ hướng dẫn chưa được người thật đọc thử.
+  - Bản zip study chưa đóng gói lại sau thay đổi này.
+  - Ảnh chụp có sẵn trong `reports/figures/` không đổi. Nếu chụp lại màn hình US1 thì thanh bên sẽ không còn ô chọn nước và khoảng thời gian.

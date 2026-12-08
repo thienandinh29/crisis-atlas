@@ -42,7 +42,7 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Linking between modules (time range, country, mode, click and open-in-replay)
 - [x] Study cases selected (8, two sets) with an answer key kept out of git
 - [x] Tests (60 pass), headless runs
-- [ ] **Recruit 8 participants (yours).** 5 still allows a qualitative study; end of week 4 is the check
+- [ ] **Recruit participants (yours).** Decided 2026-12-08: about 3 people (P1, P3, P5) plus an author walkthrough; reported as qualitative
 - [x] Build the baseline time-series dashboard (same variables, same future hiding) for the user study (done in week 5, page 6)
 - [x] Look at modules 3 to 5 rendered in a browser (done 2026-12-05; open-in-replay button works; map click on Module 2 tried 2026-12-08: selects the country, heatmap row and outline follow; the first click sometimes only shows the tooltip)
 
@@ -182,3 +182,10 @@ Decisions taken with the user (2026-12-05):
 - [x] Chile 8/2007 reserves cause found (central bank bulletin Nov 2007, p. 99): banks withdrew dollar deposits at the central bank, no FX sales. Recorded in the case doc and defense Q&A
 - [x] Chapter 2 sources and manual-download dates reviewed: `docs/ra_soat_nguon.md` (Word file not touched)
 - Decided 2026-12-08: the EMP is the two-component Kaminsky-Lizondo-Reinhart (1998) form; interest rates left out because monthly market rates in emerging markets are often missing or administered (two review papers, KLR full text not read). Wording in `docs/ra_soat_nguon.md` 1.1 and a defense Q&A row; adding rates stays a limitation, not run
+
+## 2026-12-08 evaluation without 8 people
+
+- [x] Decision: combined route. Author cognitive walkthrough (`docs/danh_gia_walkthrough.md`) now, about 3 real participants later
+- [x] Fixed before any participant: practice code P0 (config `user_study.practice`, excluded from results); no study item shown before a code is entered; sidebar country/time controls hidden in study mode
+- [x] Participant guide with glossary and coordinator checklist in `user_study/materials/`
+- [ ] Run with 3 people, then write results and update `stories.EVALUATION`

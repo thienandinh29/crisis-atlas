@@ -200,3 +200,11 @@ user_study:
     seed: 20261205
     # Đáp án = 3 nước có z ngoại lực hiệu dụng cao nhất ở tháng X (đúng z của heatmap Module 2), để ngoài git.
     # Chấm điểm: số nước trùng đáp án (0–3), thời gian, độ tự tin 1–5.
+  # Bài luyện tập cố định (chốt 2026-12-08, trước buổi study): giống nhau cho mọi người, không tính điểm, không vào kết quả.
+  # Nhập mã người tham gia P0 ở trang 5 hoặc 6 để mở bài luyện tập; nhật ký của P0 bị loại khi tổng hợp.
+  # US2: nước không có trong 8 ca chính, tháng ngoài làn sóng 2008 và 2020.
+  # US1: kênh duy nhất không dùng trong U1–U4; tháng = tháng hợp lệ đầu tiên từ 2014-01 theo đúng quy tắc us1 ở trên.
+  practice:
+    code: P0
+    us2: {country: KOR, month: "2014-06"}
+    us1: {month: "2014-12", channel: usd_strength}
