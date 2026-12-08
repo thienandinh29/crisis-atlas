@@ -52,5 +52,12 @@ Trang 12, mục 4 (ảnh `case_lv_chl_reserves_light.jpg`); chỉ đọc `data/r
 - **Không phải lỗi xử lý của đồ án.** Chuỗi thô của IMF đi từ 18,52 xuống 15,69 tỷ USD trong tháng 8/2007 (−15,3%). EMP đã lưu tách lại đúng từ con số này.
 - **Năm 2007 dự trữ giảm thật trong số liệu chính thức:** World Bank ghi 19,40 tỷ USD cuối 2006 và 16,84 tỷ cuối 2007 (−13%), trùng với tháng 12 của IMF. World Bank lấy số của IMF nên đây không phải xác nhận độc lập.
 - **Dạng dao động bất thường so với chính chuỗi đó:** trong 12 tháng tới 8/2007 có bốn tháng thay đổi từ ±10%: 12/2006 (+13,2%), 1/2007 (−10,7%), 4/2007 (+14,0%), 8/2007 (−15,3%). Tăng và giảm xen kẽ, không phải dự trữ hao dần dưới áp lực, và tỷ giá gần như đứng yên (−2% trong 12 tháng). Cả giai đoạn 1995–2005 chỉ có 1/132 tháng như vậy; 2006–2024 có 6/228.
-- **Kết luận:** nhãn đúng theo công thức và dữ liệu; đợt Chile 2007-08 nhiều khả năng phản ánh một biến động dự trữ không do thị trường (giao dịch của nhà nước hoặc cách hạch toán), không phải áp lực lên đồng peso. Nguyên nhân cụ thể **chưa xác minh**: cần báo cáo của Ngân hàng Trung ương Chile năm 2007. Nhãn giữ nguyên; điểm này nằm trong phần giới hạn của báo cáo như một ví dụ về điểm yếu của thành phần dự trữ trong EMP.
+- **Nguyên nhân (đã xác minh 2026-12-08).** Nguồn: Ngân hàng Trung ương Chile, *Boletín Mensual* tháng 11/2007, tr. 99, bảng "Activos de reservas internacionales: Contrapartida de las variaciones, apertura por sector y operaciones" (triệu USD). Tháng 8/2007 dự trữ giảm 2.819,2 triệu USD. Trong đó:
+  - −2.726,0 triệu nằm ở cột "Depósitos y otros" của khu vực ngân hàng. Chú thích (4) của bảng định nghĩa cột này là tiền gửi qua đêm, tài khoản vãng lai và các khoản nợ khác của ngân hàng thương mại tại Ngân hàng Trung ương.
+  - −261,4 triệu đến từ hợp đồng mua lại (pactos).
+  - Mua bán ngoại tệ với ngân hàng (cột can thiệp) bằng **0,0**. Chính phủ trung ương góp +89,6 triệu.
+  - Như vậy, các ngân hàng thương mại đã rút tiền gửi đô la khỏi Ngân hàng Trung ương. Đây không phải can thiệp bán ngoại tệ để đỡ đồng peso.
+  - Cùng cột này cũng giải thích các bước nhảy trước đó: 1/2007 −1.797,9 triệu, 4/2007 +1.899,9 triệu.
+  - Thời điểm trùng với đợt khan hiếm thanh khoản đô la toàn cầu tháng 8/2007. Mối liên hệ này là suy luận, bảng không ghi lý do.
+- **Kết luận:** nhãn đúng theo công thức và dữ liệu. Đợt Chile 2007-08 là biến động bảng cân đối do ngân hàng rút tiền gửi ngoại tệ, không phải áp lực lên đồng peso. Đây là ví dụ cụ thể cho điểm yếu của thành phần dự trữ trong EMP: dự trữ gộp gồm cả tiền gửi ngoại tệ của ngân hàng tại Ngân hàng Trung ương. Nhãn giữ nguyên, không sửa sau khi đã xem kết quả.
 - Ngưỡng "±10%" là ngưỡng kiểm dữ liệu, đặt trong config (`labels.cross_check.reserve_jump_pct`), không dùng cho nhãn.
