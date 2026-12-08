@@ -62,6 +62,10 @@ if months:
     current = pd.Timestamp(st.session_state["map_month"] + "-01")
 else:
     current, tail = None, 24
+if mode == "blind" and current is not None:  # đứng ở tháng hiện tại của quỹ đạo: không thấy tháng sau, không thấy pha chưa biết
+    ss = data.state_space_as_of(ss, current)
+    st.info(f"**Chế độ Blind Replay: bạn đang đứng ở tháng {current:%Y-%m}.** Bản đồ không có tháng nào sau đó; "
+            f"pha của {settings()['labels']['pre_crisis_horizon_months']} tháng gần nhất là \"Chưa biết kết quả\" vì kết cục của chúng chưa xảy ra.")
 
 fig = vmap.state_space_fig(ss, loadings, explained, layer, (a, b), country, current, tail, show_arrows, full)
 event = st.plotly_chart(fig, key=f"m3_chart_{mode}_{layer}_{per_country}", on_select="rerun", selection_mode=("points",), width="stretch")

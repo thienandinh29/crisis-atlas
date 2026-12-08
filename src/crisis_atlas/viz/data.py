@@ -40,6 +40,15 @@ def load_spectrum() -> pd.DataFrame:
     return pd.read_csv(PROCESSED_DIR / "force_spectrum.csv", parse_dates=["date"])
 
 
+def state_space_as_of(ss: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
+    """Module 3 ở chế độ Blind Replay, đứng ở tháng `now`: bỏ mọi tháng sau `now`, và pha của các tháng chưa biết kết quả
+    (trong `pre_crisis_horizon_months` tháng gần nhất, kể cả chính `now`) thành "unknown", như bản đồ của Blind Replay."""
+    horizon = settings()["labels"]["pre_crisis_horizon_months"]
+    out = ss[ss["date"] <= now].copy()
+    out.loc[out["date"] > now - pd.DateOffset(months=horizon), "phase_3s"] = "unknown"
+    return out
+
+
 def calibration_end() -> pd.Timestamp:
     return pd.Timestamp(settings()["period"]["calibration_end"] + "-01")
 

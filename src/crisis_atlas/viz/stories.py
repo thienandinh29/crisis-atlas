@@ -117,6 +117,31 @@ ROLE_SCENARIOS = {
         "level": "Đủ ở bước nhận diện (lực nào, nước nào, qua kênh nào, không dùng tương lai). Một phần ở bước quyết định: "
                  "app thu hẹp danh sách, còn quyết định cần thêm dữ liệu của quỹ và đánh giá trong nước của từng nước.",
     },
+    "US2": {
+        "job": "Với một nước ở một tháng, so trạng thái hiện tại với các giai đoạn lịch sử tương tự, xem chúng kết thúc ra sao, rồi viết "
+               "**báo cáo cảnh báo có căn cứ**. Chỉ được dùng những gì đã biết ở tháng đó.",
+        "steps": [
+            "Nhận danh sách nước từ US1 (danh sách theo dõi ở Module 2), xem từng nước một.",
+            "Blind Replay (chế độ tự do): chọn nước và tháng. Tab \"Chuỗi thời gian\": tỷ giá, dự trữ, EMP so với ngưỡng, 5 kênh ngoại lực.",
+            "Tab \"Bản đồ trạng thái\": nước đang ở vùng nào so với các tháng tiền khủng hoảng trong quá khứ; số Neighborhood Lift kèm dải qua k.",
+            "Tab \"Giai đoạn tương tự\": 5 giai đoạn gần nhất đã biết kết cục, mỗi giai đoạn có khởi phát hay không, sau bao lâu, "
+            "và áp lực lên cao tới đâu so với ngưỡng.",
+            "Module 3 (chế độ Blind Replay) để xem quỹ đạo dài hơn. Module 4 để so với hình dạng các làn sóng trước; Module 4 "
+            "vẽ mọi làn sóng 1995–2024 nên chuyên viên phải tự bỏ qua các làn sóng sau tháng đang xem.",
+            "Bấm \"Tải ghi chú bằng chứng\": một trang Markdown có Lift, 5 giai đoạn tương tự và kết cục, kèm giới hạn, để đưa vào báo cáo.",
+        ],
+        "output": "Một ghi chú bằng chứng cho từng nước: vùng lân cận trong quá khứ có nhiều tháng tiền khủng hoảng không (Lift), "
+                  "các giai đoạn giống nhất đã kết thúc ra sao, và các giới hạn phải nêu.",
+        "cannot": [
+            "Bằng chứng yếu trên toàn mẫu: Lift của tháng tiền khủng hoảng gần như bằng tháng bình thường. Lift cao đáng xem kỹ, "
+            "nhưng Lift thấp không có nghĩa là an toàn (Thổ Nhĩ Kỳ 2018 ở dưới).",
+            "Lift thường bằng 0 khi vùng lân cận không có tháng tiền khủng hoảng nào: chỉ có 32 đợt 3σ trong 12 nước.",
+            "Không giải thích nguyên nhân: app cho biết \"giống giai đoạn nào\", không cho biết vì sao (ví dụ chính sách trong nước).",
+            "Pseudo-real-time: không có dữ liệu theo phiên bản công bố; biến năm trễ 12–18 tháng.",
+        ],
+        "level": "Đủ ở bước so sánh và xem kết cục (không dùng tương lai, có ghi chú để đưa vào báo cáo). Một phần ở bước \"có căn cứ\": "
+                 "căn cứ mang tính mô tả và yếu, nên báo cáo phải nêu rõ giới hạn.",
+    },
 }
 
 # ---------------------------------------------------------------- hạng mục 8: đáp ứng User Stories
@@ -138,10 +163,12 @@ EVALUATION = {
     "US2": [
         ("So sánh trạng thái hiện tại với các giai đoạn tương tự", "Module 3, bảng Giai đoạn tương tự (Module 5)", "Đủ",
          "Bản đồ PCA giữ 35% phương sai (độ tin cậy 0,79) nên khoảng cách và Lift tính trên không gian gốc; bảng chỉ lấy giai đoạn đã biết kết cục."),
-        ("Xem các giai đoạn đó kết thúc ra sao", "Cột kết cục ở Module 5, Module 4", "Đủ",
+        ("Xem các giai đoạn đó kết thúc ra sao", "Module 5 (kết cục, sau bao lâu, áp lực cao nhất), Module 4", "Đủ",
+         "Bảng giai đoạn tương tự có khởi phát hay không, sau bao lâu và EMP cao nhất so với ngưỡng trong 12 tháng sau. "
          "Module 4: mỗi làn sóng một ô từ −24 đến +12 tháng; ô chỉ có 1–2 đợt được cảnh báo là chưa đủ để nói mẫu hình."),
-        ("Viết báo cáo cảnh báo có căn cứ", "Lift qua k (Module 3), forest plot, phân phối", "Một phần",
-         "Lift tháng tiền khủng hoảng gần như trùng tháng bình thường (chênh B −0,26, C +0,15, D +0,01): căn cứ mang tính mô tả, không phải xác suất."),
+        ("Viết báo cáo cảnh báo có căn cứ", "Ghi chú bằng chứng (Blind Replay), Lift qua k, forest plot, phân phối", "Một phần",
+         "Có ghi chú bằng chứng để đưa vào báo cáo (kịch bản theo vai ở trên). Nhưng Lift tháng tiền khủng hoảng gần như trùng tháng "
+         "bình thường (chênh B −0,26, C +0,15, D +0,01): căn cứ mang tính mô tả, không phải xác suất."),
         ("Phán đoán bất ổn đúng hơn (nhiệm vụ US2 trong user study)", "Blind Replay so với baseline", "Chưa đánh giá",
          "Điền sau khi chạy user study."),
     ],

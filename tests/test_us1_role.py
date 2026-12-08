@@ -93,4 +93,4 @@ def test_page11_shows_the_us1_role_scenario():
     at = AppTest.from_file(str(ROOT / "app/pages/11_Đáp_ứng_User_Stories.py"), default_timeout=300).run()
     assert not at.exception
     assert any(m.value.startswith("#### Đứng ở vai giám đốc rủi ro") for m in at.markdown)
-    assert sum("Chạy thật: đứng ở" in m.value for m in at.markdown) == 2
+    assert sum("Chạy thật: đứng ở" in m.value for m in at.markdown) == 4  # 2 tháng × 2 vai (US1, US2)
