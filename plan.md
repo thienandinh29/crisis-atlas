@@ -197,3 +197,11 @@ Decisions taken with the user (2026-12-05):
 - [x] US1 watchlist under the Module 2 map: trailing 12-month positive pressure per channel, ranked by number of channels in the top 3 (config `us1_watch`)
 - [x] Page 11 role scenario for US1, computed from data: 2018-02 list TUR, KOR, CHL, ARG, ZAF (TUR, ARG 3σ in 2018-08; ZAF 2σ); 2022-03 list misses CHL (3σ 2022-06)
 - [x] US2 role (analyst) 2026-12-09: Module 3 Blind mode leaked the future (all points to 2024 and the current month's phase, e.g. "Tiền khủng hoảng" for TUR 2018-02); fixed with `data.state_space_as_of`. Analog table now says how each analog ended (months to onset, peak EMP/threshold in the next 12 months, all before t). Evidence note download (Markdown) in Blind Replay free mode. Page 11 US2 role scenario: the analyst checks the 5 countries of the US1 list with a rule set beforehand (warn if the whole Lift range over k is above 1, config `us2_role`): 2018-02 warns ARG (hit), misses TUR; 2022-03 warns none, none had 3σ
+
+## 2026-12-09 frame v3 for slides and report
+
+- [x] Frame v3 written: `docs/khung_v3_slide_bao_cao.md`. One storyline told through the two roles; 14 slides (10 minutes) plus 5 backup slides; report in 9 chapters ordered by the rubric (mid-term, then final), each rubric item placed
+- [ ] Apply to the slide deck (generator + republish, keep the user's hand edits)
+- [ ] Defense script v3 following the 14 slides
+- [ ] Report: user reorders v2 by hand, or a new v3 Word file (never overwrite v2)
+- [ ] Retake the 5 new screenshots listed in the frame
