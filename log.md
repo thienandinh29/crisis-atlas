@@ -451,3 +451,28 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Tờ hướng dẫn chưa được người thật đọc thử.
   - Bản zip study chưa đóng gói lại sau thay đổi này.
   - Ảnh chụp có sẵn trong `reports/figures/` không đổi. Nếu chụp lại màn hình US1 thì thanh bên sẽ không còn ô chọn nước và khoảng thời gian.
+
+## 2026-12-08 · User story theo vai: US1 (giám đốc rủi ro) (nhánh `feat/us1-role-scenario`)
+
+- **Cách hiểu đã chốt:** mục 2.3 chấm theo vai người dùng: người đó dùng dữ liệu làm được gì, và app có đáp ứng việc họ cần không. Làm từng vai một, US1 trước. User study chỉ là bằng chứng phụ.
+- **Đi qua bằng vai US1** (quyết định giảm tỷ trọng *trước khi* áp lực bùng phát). Phát hiện chính: Module 1 và 2 bỏ qua chế độ Blind Replay. Chúng luôn vẽ cả 1995–2024, kể cả các đợt khởi phát sau tháng đang xem, và z chuẩn hóa trên toàn lịch sử. Vì vậy người dùng không đứng được ở một tháng để ra quyết định.
+- **Sửa:**
+  - Ở chế độ Blind Replay, Module 1 và 2 đứng ở tháng cuối của khoảng đã chọn (không sớm hơn `replay_start`): bỏ mọi tháng và mọi khởi phát sau tháng đó; z chuẩn hóa bằng trung bình và độ lệch chuẩn đến `calibration_end` rồi đóng băng, đúng quy tắc Blind Replay. Code: `data.spectrum_as_of`, `exposure_matrix(..., frozen=True)`, `ui.blind_now`.
+  - Chế độ Historical không đổi (có test).
+- **Danh sách theo dõi** dưới bản đồ Module 2 (`data.vulnerability_table`, config `us1_watch`):
+  - Mỗi kênh tính áp lực dương trung bình trong 12 tháng gần nhất. Ban đầu mình thử ảnh chụp đúng một tháng, nhưng quá nhiễu: tháng 2/2018 Fed không tăng nên kênh Fed gần 0.
+  - Xếp theo số kênh mà nước nằm trong top 3, rồi theo thứ hạng trung bình. Không so z giữa các kênh: Hàn Quốc có z địa chính trị khoảng 6,7 và sẽ lấn át nếu so.
+- **Trang 11:** thêm "Đứng ở vai giám đốc rủi ro": việc cần làm, các bước, đầu ra, chạy thật ở hai tháng trong config (2018-02, 2022-03, theo câu chuyện Fed đã chốt), điều không làm được, và mức đáp ứng. Số liệu tính từ dữ liệu (`analysis/role_scenarios.py`). Sửa dòng "Quyết định trước khi áp lực bùng phát" (vẫn ở mức một phần).
+  - 2018-02: danh sách là TUR, KOR, CHL, ARG, ZAF. Sau đó TUR và ARG khởi phát 3σ tháng 8/2018; ZAF chỉ vượt 2σ; KOR và CHL không có gì.
+  - 2022-03: danh sách là KOR, TUR, ARG, ZAF, IND. Không nước nào khởi phát 3σ; IND vượt 2σ; danh sách **bỏ sót CHL**, nước khởi phát 3σ tháng 6/2022.
+- **Test:** `tests/test_us1_role.py` (7 test):
+  - đổi hẳn dữ liệu tương lai thì z và danh sách theo dõi không đổi;
+  - Module 1 và 2 ở chế độ Blind Replay không vẽ tháng nào sau tháng đang đứng, còn chế độ Historical vẫn vẽ đủ;
+  - số liệu của kịch bản khớp dữ liệu;
+  - trang 11 hiện phần kịch bản theo vai.
+- **Xem trên trình duyệt:** Module 2 ở chế độ Blind Replay hiện thông báo tháng đang đứng và danh sách theo dõi. Lần tải đầu sau khi khởi động server mất khoảng 20 giây. Phần tính thêm chỉ tốn khoảng 0,2 giây cho 15 lần gọi.
+- **Chưa kiểm chứng:**
+  - Chưa chụp lại ảnh cho báo cáo.
+  - Kéo thanh "Đến tháng" qua 360 tháng hơi vụng; chưa có ô nhập tháng.
+  - Đối chiếu chỉ ở 2 tháng, nên đây là minh họa, không phải đánh giá khả năng dự báo.
+- **Sửa lỗi sót từ PR #13:** `tests/test_app.py::test_page5_study_mode_hides_country_and_year` hỏng sau khi app yêu cầu mã người tham gia mới hiện ca. Lần đó mình báo "toàn bộ test đạt" là sai: lệnh chạy nền đọc mã thoát của `tail` chứ không phải của pytest, nên lỗi bị che. Đã sửa test (đặt mã P1). Toàn bộ test giờ đạt: 196 đạt, có file đáp án, đọc đúng mã thoát của pytest.

@@ -18,10 +18,18 @@ def _load():
 
 
 spec, episodes, onsets = _load()
+now = ui.blind_now()
+if now is not None:  # Blind Replay: đứng ở tháng `now`, chuẩn hóa đóng băng đến calibration_end, không có gì sau `now`
+    spec = data.spectrum_as_of(spec, now)
+    episodes = episodes[episodes.onset <= now]
+    onsets = data.onset_counts(episodes, pd.DatetimeIndex(spec["date"]))
 st.header("1 · Global Force Spectrum")
 st.caption("Ngoại lực tích tụ khi nào? Mỗi hàng là một lực toàn cầu, mỗi cột là một tháng; cam = áp lực cao hơn bình thường, "
            "xanh dương = thấp hơn (z-score trên toàn lịch sử, cắt ở ±3). Viền chấm là các làn sóng khủng hoảng; "
            "thanh dưới là số nước (trong 12 nước) có khởi phát khủng hoảng 3σ ở tháng đó.")
+if now is not None:
+    st.info(f"**Chế độ Blind Replay: bạn đang đứng ở tháng {now:%Y-%m}.** Không hiện tháng nào sau đó, kể cả các đợt khởi phát. "
+            f"Z-score chuẩn hóa trên 1995 → {data.calibration_end():%Y-%m} rồi đóng băng. Đổi tháng đứng bằng thanh \"Đến tháng\" ở thanh bên.")
 
 fig = figures.force_spectrum_fig(spec, onsets, ui.get_time_range())
 event = st.plotly_chart(fig, key="m1_chart", on_select="rerun", selection_mode=("box",), width="stretch")
@@ -45,7 +53,8 @@ with right:
 
 with st.expander("Cách đọc và giới hạn"):
     st.markdown(
-        "- Z-score tính trên toàn lịch sử 1995–2024 (chế độ Historical Atlas), nên chỉ dùng để phân tích hồi cứu.\n"
+        "- Chế độ Historical Atlas: z-score tính trên toàn lịch sử 1995–2024, chỉ dùng để phân tích hồi cứu. "
+        "Chế độ Blind Replay: chuẩn hóa đóng băng đến hết giai đoạn hiệu chỉnh và không hiện gì sau tháng đang đứng.\n"
         "- Lãi suất Fed, USD và dầu được vẽ ở dạng **thay đổi 12 tháng** để thấy sự tích tụ; VIX và GPR vẽ ở dạng mức. "
         "Ma trận kênh truyền dẫn (Module 2) vẫn dùng thay đổi theo tháng của các lực này.\n"
         "- Dầu có thể là áp lực với nước nhập khẩu nhưng là lợi với nước xuất khẩu: xem Module 2 để thấy dấu theo từng nước.\n"

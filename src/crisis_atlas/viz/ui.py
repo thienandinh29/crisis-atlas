@@ -48,6 +48,15 @@ def get_mode() -> str:
     return st.session_state["mode"]
 
 
+def blind_now() -> pd.Timestamp | None:
+    """Chế độ Blind Replay: tháng người xem đang đứng = tháng cuối của khoảng đã chọn, không sớm hơn replay_start.
+    Chế độ Historical: None."""
+    if get_mode() != "blind":
+        return None
+    from .data import replay_start
+    return max(get_time_range()[1], replay_start())
+
+
 def _sync_country() -> None:
     st.session_state["country"] = st.session_state["_country_widget"]
 
