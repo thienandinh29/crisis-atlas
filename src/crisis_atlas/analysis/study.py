@@ -16,7 +16,7 @@ def practice() -> dict:
 
 
 def is_practice(participant: str) -> bool:
-    return participant.strip().upper() == str(practice()["code"]).upper()
+    return str(participant).strip().upper() == str(practice()["code"]).upper()
 
 
 def load_cases() -> pd.DataFrame | None:
@@ -46,7 +46,11 @@ def load_responses(folder=None) -> pd.DataFrame | None:
     if not files:
         return None
     log = pd.concat([pd.read_csv(p, encoding="utf-8-sig").assign(file=p.name) for p in files], ignore_index=True)
-    log = log[~log["participant"].astype(str).map(is_practice)]  # nhật ký luyện tập không bao giờ vào kết quả
+    # Chỉ giữ dòng của người tham gia thật (mã trong sơ đồ P1–P8). Bỏ dòng luyện tập (P0) và dòng ở chế độ tự do (ô mã để trống),
+    # ví dụ khi ai đó thử một ca trước khi bật chế độ nghiên cứu trong cùng phiên.
+    code = log["participant"].fillna("").astype(str).str.strip().str.upper()
+    keep = code.isin(set(settings()["user_study"]["design"]))
+    log = log[keep].assign(participant=code[keep])
     if log.empty:
         return None
     return (log.assign(task_type=log["kind"].map(_task_type))

@@ -70,3 +70,14 @@ def test_study_mode_shows_no_case_before_a_participant_code_is_entered():
         at.checkbox(key="_rp_study").check().run()
         assert not at.exception and not at.get("plotly_chart")
         assert any("Nhập mã người tham gia" in i.value for i in at.info)
+
+
+def test_free_mode_rows_without_a_code_are_dropped_not_crashing(tmp_path):
+    """Nhật ký thật có thể chứa dòng ở chế độ tự do (ô mã trống) trước khi bật chế độ nghiên cứu; trước đây làm trang 11 báo lỗi."""
+    base = dict(interface="atlas", mark="Ổn", confidence=3, truth_unstable=False, correct=True, seconds=10.0, kind="đúng")
+    rows = [{**base, "participant": "", "case": "CHL 2009-10"}, {**base, "participant": "P0", "case": "LUYỆN TẬP"},
+            {**base, "participant": " p1 ", "case": "C1"}, {**base, "participant": "P1", "case": "C2"}]
+    pd.DataFrame(rows).to_csv(tmp_path / "P1.csv", index=False, encoding="utf-8-sig")
+    log = study.load_responses(tmp_path)
+    assert list(log.case) == ["C1", "C2"] and set(log.participant) == {"P1"}
+    assert study.summarize_responses(log)["Số câu"].sum() == 2
