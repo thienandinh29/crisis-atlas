@@ -547,3 +547,11 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Chưa mở file Word v3 bằng Word để xem bố cục.
   - Kịch bản bảo vệ dạng văn bản (v3) chưa viết riêng; lời thoại hiện nằm trong ghi chú slide.
   - Chưa chụp 5 ảnh mới; báo cáo có chỗ [CẦN ĐIỀN] để chèn.
+
+## 2026-12-09 · Sửa: dòng ở chế độ tự do làm trang 11 báo lỗi (nhánh `fix/study-free-mode-rows`)
+
+- **Phát hiện từ ảnh nhật ký thật của bạn.** Phiên của P1 có một dòng "CHL 2009-10" không có mã người tham gia: ai đó đã thử một ca ở chế độ tự do trước khi bật chế độ nghiên cứu.
+- **Hậu quả nếu không sửa:** khi file CSV có ô mã để trống, `study.load_responses` gặp giá trị trống và báo lỗi, nên trang 11 không hiện bảng kết quả. Trước đó, dòng loại này cũng có thể bị tính vào kết quả.
+- **Sửa:** chỉ giữ dòng có mã trong sơ đồ P1–P8 (chuẩn hóa khoảng trắng và chữ hoa); bỏ dòng luyện tập P0 và dòng chế độ tự do.
+- **Test:** thêm 1 test vào `tests/test_practice.py`. Toàn bộ test đạt: 207 (có file đáp án, đọc đúng mã thoát của pytest).
+- **Chưa kiểm chứng:** chưa chạy trang 11 với chính file CSV của bạn (file đó nằm trên máy bạn, ngoài git).
