@@ -201,7 +201,7 @@ Decisions taken with the user (2026-12-05):
 ## 2026-12-09 frame v3 for slides and report
 
 - [x] Frame v3 written: `docs/khung_v3_slide_bao_cao.md`. One storyline told through the two roles; 14 slides (10 minutes) plus 5 backup slides; report in 9 chapters ordered by the rubric (mid-term, then final), each rubric item placed
-- [ ] Apply to the slide deck (generator + republish, keep the user's hand edits)
+- [x] Slide deck rebuilt to frame v3 and republished 2026-12-09 (version 1796758523-86a1): 14 main + 6 backup slides; no hand edits existed (hashes matched)
 - [ ] Defense script v3 following the 14 slides
-- [ ] Report: user reorders v2 by hand, or a new v3 Word file (never overwrite v2)
+- [x] Report v3: `scripts/report_v3.py` -> `docs/01_Bao_cao_do_an_v3.docx` (refuses to overwrite without --force); v2 untouched
 - [ ] Retake the 5 new screenshots listed in the frame

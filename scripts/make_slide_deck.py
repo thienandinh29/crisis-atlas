@@ -1,6 +1,8 @@
-"""Sinh deck slide CRISIS ATLAS (định dạng Slides type) từ dữ liệu của repo. Chạy từ thư mục repo:
+"""Sinh deck slide CRISIS ATLAS (định dạng Slides type) từ dữ liệu của repo, theo khung v3 (docs/khung_v3_slide_bao_cao.md).
+Chạy từ thư mục repo:
     uv run python scripts/make_slide_deck.py <thư mục ra>   (ví dụ một thư mục tạm; không ghi vào repo)
-Mọi con số trên slide được tính ở đây từ data/ và reports/; lời thoại theo docs/kich_ban_bao_ve_v2.md.
+Mọi con số trên slide được tính ở đây từ data/ và reports/ (và các hàm đã có test); lời thoại nằm trong ghi chú của từng slide.
+Ảnh lấy từ reports/figures, đã tải lên deck; BLOBS ghi đường dẫn của chúng trong deck.
 """
 from __future__ import annotations
 
@@ -14,8 +16,10 @@ import numpy as np
 import pandas as pd
 
 from crisis_atlas.analysis import fingerprint as fp
-from crisis_atlas.config import PROCESSED_DIR, RAW_DIR, ROOT
-from crisis_atlas.viz import data
+from crisis_atlas.analysis import replay as rp
+from crisis_atlas.analysis.role_scenarios import us1_scenario, us1_watchlist, us2_scenario
+from crisis_atlas.config import PROCESSED_DIR, RAW_DIR, ROOT, settings
+from crisis_atlas.viz import data, stories
 
 OUT = Path(sys.argv[1])
 SL = OUT / "project" / "slides"
@@ -25,11 +29,20 @@ INK, PAPER, PAPER2, NIGHT, CREAM = "#17202A", "#F6F4EF", "#ECE8DF", "#13202E", "
 MUTED, MUTED_D, BLUE, BLUE_D, ORANGE, GHOST = "#4B5563", "#B9C6D3", "#0B5FA5", "#7DB8EE", "#B4531A", "#A7B0BA"
 NAMES = {"ARG": "Argentina", "BRA": "Brazil", "CHL": "Chile", "IDN": "Indonesia", "IND": "Ấn Độ", "KOR": "Hàn Quốc",
          "MEX": "Mexico", "MYS": "Malaysia", "PHL": "Philippines", "THA": "Thái Lan", "TUR": "Thổ Nhĩ Kỳ", "ZAF": "Nam Phi"}
+# ảnh trong deck (tải từ reports/figures ngày 2026-12-09)
+BLOBS = {"wire_us1": "/_blob/e2eabf19ce49c8649367d75df375c4b8", "wire_us2": "/_blob/e77b0e95d5a96b90aa2552f7818f94b4",
+         "palette": "/_blob/442bced1b698f09652da87bf11205fd2", "coverage": "/_blob/dcfb55c79aa567e1dc41afd9c81daee6"}
+NOW, CONTRAST = settings()["us1_watch"]["scenario_months"]  # 2018-02 (chính), 2022-03 (đối chiếu)
 
 
 def vn(x, d=2, sign=False):
     s = f"{x:+.{d}f}" if sign else f"{x:.{d}f}"
     return s.replace(".", ",").replace("-", "−")
+
+
+def mon(m):  # "2018-02" -> "2/2018"
+    y, mm = m.split("-")
+    return f"{int(mm)}/{y}"
 
 
 def write(sid, html):
@@ -38,6 +51,10 @@ def write(sid, html):
 
 def notes(text):
     return f"<aside>{escape(text)}</aside>"
+
+
+def plain(md):
+    return md.replace("**", "")
 
 
 # ------------------------------------------------------------------ dữ liệu
@@ -51,6 +68,12 @@ onsets = {(r.country, r.onset.strftime("%Y-%m"), r.k) for r in eps.itertuples()}
 zfed, _, _ = data.exposure_matrix(panel, "fed_rate")
 zvix, _, _ = data.exposure_matrix(panel, "risk_aversion")
 pc = panel[panel.country.isin(core)]
+n3 = len(data.load_episodes(3.0))
+rd = rp.load_replay_data()
+s1 = {m: us1_scenario(m) for m in (NOW, CONTRAST)}
+s2 = {m: us2_scenario(m, rd) for m in (NOW, CONTRAST)}
+assert set(s1[NOW]["hit3"]) == {"TUR", "ARG"} and s2[NOW]["hit"] == ["ARG"] and s2[NOW]["missed"] == ["TUR"]
+assert s1[CONTRAST]["missed3"] == [("CHL", "2022-06")]
 
 
 def window_mean(z, a, b):
@@ -62,17 +85,21 @@ def debt(a, b):
 
 
 # ------------------------------------------------------------------ deck.json, deck.css
+MAIN = ["cover", "quiz", "roles", "data", "design", "fed-force", "us1-who", "us2-analogs", "outcome", "evidence", "craft",
+        "evaluation", "limits", "end"]
+BACKUP = ["fed-exposure", "fed-contrast", "who", "map", "fingerprint", "labels"]
 deck = {
     "v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-06T14:44:34Z"}, "lists": "css",
     "format": {"v": 1, "shared": ["project/deck.css"]},
     "title": "CRISIS ATLAS · Slide bảo vệ",
-    "order": ["cover", "quiz", "question", "fed-force", "fed-exposure", "fed-contrast", "who", "map", "evidence",
-              "fingerprint", "users", "limits", "end"],
+    "order": MAIN + BACKUP,
     "sections": {
-        "s1": {"description": "Mở đầu: câu đố Blind Replay và câu hỏi trung tâm", "start": "cover"},
-        "s2": {"description": "Ngoại lực: Fed 2017–18 (chính), 2022–23 (đối chiếu), cú sốc 10/2008", "start": "fed-force"},
-        "s3": {"description": "Bằng chứng: bản đồ trạng thái, ablation, dấu vân tay", "start": "map"},
-        "s4": {"description": "Người dùng, giới hạn và kết", "start": "users"},
+        "s1": {"description": "Mở đầu: câu đố Thổ Nhĩ Kỳ 2/2018 và hai người dùng", "start": "cover"},
+        "s2": {"description": "Dữ liệu, chống rò rỉ tương lai và thiết kế năm module", "start": "data"},
+        "s3": {"description": "Vai 1, giám đốc rủi ro: lực Fed nhỏ nhưng đè lệch, danh sách theo dõi", "start": "fed-force"},
+        "s4": {"description": "Vai 2, chuyên viên: lịch sử nói gì, rồi ghép hai vai", "start": "us2-analogs"},
+        "s5": {"description": "Căn cứ trên toàn mẫu, thiết kế để đọc đúng, đánh giá, giới hạn, kết", "start": "evidence"},
+        "s6": {"description": "Slide dự phòng cho phần hỏi đáp", "start": BACKUP[0]},
     },
     "cover": "cover",
     "faces": {
@@ -84,7 +111,6 @@ deck = {
 }
 (OUT / "project").mkdir(parents=True, exist_ok=True)
 (OUT / "project/deck.json").write_text(json.dumps(deck, ensure_ascii=False, indent=1), encoding="utf-8")
-
 css = f"""
 :root {{ --ink:{INK}; --paper:{PAPER}; --paper2:{PAPER2}; --night:{NIGHT}; --cream:{CREAM}; --muted:{MUTED};
   --muted-d:{MUTED_D}; --blue:{BLUE}; --blue-d:{BLUE_D}; --orange:{ORANGE}; --ghost:{GHOST}; }}
@@ -117,10 +143,14 @@ section.dark .big {{ color:var(--cream); }}
 .stat {{ display:flex; flex-direction:column; gap:12px; }}
 .card {{ background:var(--paper2); border-radius:16px; padding:28px 32px; display:flex; flex-direction:column; gap:12px; }}
 section.alt .card {{ background:var(--paper); }}
+section.dark .card {{ background:#1E2E40; }}
 .card h3 {{ font-size:32px; }}
 .card .small {{ color:var(--muted); }}
+section.dark .card .small {{ color:var(--muted-d); }}
 .bars {{ display:flex; flex-direction:column; gap:10px; }}
 .bar-row {{ display:grid; grid-template-columns:260px 1fr 330px; gap:20px; align-items:center; }}
+.bars.narrow {{ gap:8px; }}
+.bars.narrow .bar-row {{ grid-template-columns:200px 1fr 250px; }}
 .bar-row p {{ font-size:26px; }}
 .bar-row .name {{ color:var(--ink); }}
 .track {{ height:30px; background:var(--paper2); border-radius:4px; overflow:hidden; display:flex; }}
@@ -132,51 +162,98 @@ section.alt .track {{ background:var(--paper); }}
 .chart {{ position:relative; }}
 .chart p {{ position:absolute; font-size:24px; }}
 table {{ font-size:26px; color:var(--ink); width:100%; }}
+table.mini {{ font-size:24px; }}
 .quote {{ font-family:'Be Vietnam Pro', Georgia, serif; font-size:56px; font-weight:600; line-height:1.2; color:var(--cream); }}
 .todo {{ color:var(--orange); font-weight:600; }}
+.hot {{ color:var(--orange); font-weight:600; }}
+.step {{ background:var(--paper2); border-radius:16px; padding:24px 24px; display:flex; flex-direction:column; gap:8px; flex:1; }}
+section.alt .step {{ background:var(--paper); }}
+.step .num {{ font-family:'Be Vietnam Pro', Georgia, serif; font-size:44px; font-weight:700; color:var(--blue); line-height:1; }}
+.step h3 {{ font-size:28px; }}
+.step .small {{ color:var(--muted); }}
+.shot {{ background:#FFFFFF; border-radius:12px; object-fit:contain; }}
 .reveal {{ animation:rise 600ms ease-out both; }}
 @keyframes rise {{ from {{ opacity:0; transform:translateY(24px); }} to {{ opacity:1; transform:translateY(0); }} }}
 """
 (OUT / "project/deck.css").write_text(css.strip() + "\n", encoding="utf-8")
 
-# ------------------------------------------------------------------ 1 cover
+# ================================================================== 1 cover
 write("cover", f"""
 <section id="cover" class="dark" data-transition="fade" style="justify-content:center;">
 <p class="eyebrow">Đồ án môn Trực quan hóa dữ liệu</p>
 <h1>CRISIS ATLAS</h1>
-<p class="lead">Hình học của khủng hoảng: ngoại lực và hành trình của 12 nền kinh tế mới nổi trước các đợt áp lực ngoại hối, 1995–2024</p>
+<p class="lead">Ngoại lực toàn cầu và hành trình của 12 nền kinh tế mới nổi trước các đợt áp lực ngoại hối, 1995–2024</p>
 <p>[Họ và tên] · [Mã sinh viên] · GVHD: [Tên giảng viên] · [Ngày bảo vệ]</p>
 {notes("Chào hội đồng. Đi thẳng vào câu đố, không giới thiệu dài.")}
 </section>""")
 
-# ------------------------------------------------------------------ 2 quiz
+# ================================================================== 2 quiz
 write("quiz", f"""
 <section id="quiz" class="dark" data-transition="fade" style="justify-content:center; gap:40px;">
 <p class="eyebrow">Câu đố · Blind Replay</p>
-<p class="quote">Một nước. Một tháng. Mọi dữ liệu sau tháng này đã bị che.</p>
-<p class="lead">Trong 12 tháng tới, nước này có chịu áp lực ngoại hối nghiêm trọng (EMP vượt ngưỡng 3σ) không?</p>
-<p>Chuyển sang app, trang Blind Replay: Thổ Nhĩ Kỳ, tháng 02/2018, đặt sẵn. Hỏi hội đồng đoán và mức tự tin, rồi bấm “Mở kết quả”.</p>
-{notes("Lời thoại: Trước khi tôi giải thích gì, mời thầy cô chơi thử. Đây là một nước, một tháng, và mọi dữ liệu sau tháng này đã bị che. Câu hỏi: trong 12 tháng tới nước này có chịu áp lực ngoại hối nghiêm trọng không? (đợi hội đồng trả lời, hỏi mức tự tin) Tôi mở kết quả. Sau đó: Cách này buộc ta nhìn như người ở thời điểm đó, không như người đã biết kết cục. Thời lượng 1 phút.")}
+<p class="quote">Bạn đứng ở tháng {mon(NOW)}. Mọi dữ liệu sau tháng này đã bị che.</p>
+<p class="lead">Trong 12 tháng tới, Thổ Nhĩ Kỳ có chịu áp lực ngoại hối nghiêm trọng (EMP vượt ngưỡng 3σ) không?</p>
+<p>Chuyển sang app, trang Blind Replay: Thổ Nhĩ Kỳ, tháng {NOW}, đặt sẵn (nút “Ca mở màn”). Hỏi hội đồng đoán và mức tự tin. Chưa bấm mở kết quả.</p>
+{notes(f"Thời lượng 45 giây. Lời thoại: Trước khi tôi giải thích gì, mời thầy cô thử. Đây là Thổ Nhĩ Kỳ, tháng {mon(NOW)}, mọi dữ liệu sau tháng này đã bị che. Trong 12 tháng tới nước này có chịu áp lực ngoại hối nghiêm trọng không? (đợi hội đồng trả lời, hỏi mức tự tin) Tôi chưa mở đáp án; ta sẽ quay lại ca này sau khi đi qua cách hai người dùng của đồ án làm việc.")}
 </section>""")
 
-# ------------------------------------------------------------------ 3 question
-mods = [("1", "Global Force Spectrum", "5 lực toàn cầu theo tháng"), ("2", "Exposure Matrix", "lực × phơi nhiễm của từng nước"),
-        ("3", "Economic State Space", "bản đồ trạng thái và Lift"), ("4", "Crisis Fingerprint", "các làn sóng giống hay khác"),
-        ("5", "Blind Replay", "nhìn như người ở thời điểm đó")]
-cards = "\n".join(f'<div class="card grow"><p class="eyebrow">Module {n}</p><h3>{t}</h3><p class="small">{d}</p></div>' for n, t, d in mods)
-write("question", f"""
-<section id="question" data-transition="fade">
-<p class="eyebrow">Câu hỏi trung tâm</p>
-<h2>Trước khi sụp đổ, các nền kinh tế đã ở đâu, và ngoại lực đẩy chúng tới đó như thế nào?</h2>
-<p class="lead">12 nền kinh tế mới nổi × 1995–2024 × theo tháng. Mô tả, không dự báo.</p>
-<div class="row" style="gap:24px;">
-{cards}
+# ================================================================== 3 roles
+us = stories.USER_STORIES
+rs = stories.ROLE_SCENARIOS
+role_cards = "\n".join(
+    f'<div class="card grow"><p class="eyebrow">{sid} · {us[sid]["level"]}</p><h3>{us[sid]["role"].capitalize()}</h3>'
+    f'<p class="small">“{us[sid]["text"]}”</p><p class="small"><b>Việc cần làm:</b> {plain(rs[sid]["job"])}</p></div>'
+    for sid in ("US1", "US2"))
+write("roles", f"""
+<section id="roles" data-transition="fade">
+<p class="eyebrow">Hai người dùng</p>
+<h2>Một người chọn nước cần xem, một người viết cảnh báo có căn cứ</h2>
+<div class="row" style="gap:32px; align-items:stretch;">
+{role_cards}
 </div>
-<p class="foot">Nhãn: chỉ số áp lực ngoại hối (EMP) vượt ngưỡng 3σ của từng nước, ngưỡng chốt trên 1995–2005; 2σ chỉ để phân tích độ nhạy.</p>
-{notes("Nêu câu hỏi trung tâm và năm module. Nhấn: đây là công cụ mô tả, không dự báo. Không dừng lâu ở slide này.")}
+<p class="foot">Đồ án chỉ mô tả, không dự báo. Mức đáp ứng của mỗi vai được chấm trên trang 11 “Đáp ứng User Stories”.</p>
+{notes("Thời lượng 45 giây. Lời thoại: Đồ án phục vụ hai người dùng. Giám đốc rủi ro của một quỹ cần biết ngoại lực nào đang tích tụ và nước nào hứng nặng nhất, để quyết định giảm tỷ trọng trước khi áp lực bùng phát. Chuyên viên phân tích nhận danh sách đó, xem từng nước so với các giai đoạn lịch sử tương tự, rồi viết báo cáo cảnh báo. Cả hai chỉ được dùng những gì đã biết ở tháng ra quyết định. Đây là công cụ mô tả, không dự báo.")}
 </section>""")
 
-# ------------------------------------------------------------------ 4 fed-force (Module 1 line)
+# ================================================================== 4 data
+steps = [("1", "Tải 6 nguồn công khai", "IMF, World Bank, BIS, FRED, GPR, Chinn–Ito; tái lập bằng một script"),
+         ("2", "Căn độ trễ công bố", "biến năm chỉ xuất hiện từ tháng được công bố (trễ 12–18 tháng)"),
+         ("3", "Nhãn EMP 3σ", "tỷ giá và dự trữ (dạng Kaminsky–Lizondo–Reinhart 1998), ngưỡng riêng từng nước"),
+         ("4", "Không gian trạng thái", "PCA và Neighborhood Lift trên không gian gốc"),
+         ("5", "App 5 module", "Historical Atlas hoặc Blind Replay")]
+step_html = "\n".join(f'<div class="step"><p class="num">{n}</p><h3>{t}</h3><p class="small">{d}</p></div>' for n, t, d in steps)
+calib = settings()["period"]["calibration_end"]
+write("data", f"""
+<section id="data" class="alt" data-transition="fade">
+<p class="eyebrow">Dữ liệu</p>
+<h2>12 nước × 360 tháng, nhãn EMP 3σ, không dùng dữ liệu tương lai</h2>
+<div class="row" style="gap:20px; align-items:stretch;">
+{step_html}
+</div>
+<div class="row" style="gap:64px;">
+<div class="stat"><p class="big">12</p><p>nền kinh tế mới nổi</p></div>
+<div class="stat"><p class="big">360</p><p>tháng, 1995–2024</p></div>
+<div class="stat"><p class="big orange">{n3}</p><p>đợt khởi phát 3σ</p></div>
+<div class="stat"><p class="big blue">{calib[:4]}</p><p>chuẩn hóa đóng băng đến {mon(calib)} (Blind Replay)</p></div>
+</div>
+<p class="foot">Blind Replay: Module 1, 2, 3, 5 dừng ở tháng đang xem, không lộ pha chưa biết. 2σ chỉ để phân tích độ nhạy.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Dữ liệu là 12 nền kinh tế mới nổi theo tháng từ 1995 đến 2024, lấy từ sáu nguồn công khai và dựng lại được bằng một script. Biến năm chỉ xuất hiện từ tháng nó được công bố. Nhãn là chỉ số áp lực ngoại hối EMP, dạng hai thành phần tỷ giá và dự trữ của Kaminsky, Lizondo và Reinhart 1998, vượt ngưỡng 3σ của chính nước đó: có {n3} đợt khởi phát. Quan trọng nhất cho hai người dùng: ở chế độ Blind Replay, chuẩn hóa đóng băng đến {mon(calib)} và mọi module dừng ở tháng đang xem. Nếu hỏi vì sao không có lãi suất trong EMP: lãi suất thị trường theo tháng ở nước mới nổi thường thiếu hoặc bị điều tiết, nên các nghiên cứu theo hướng KLR bỏ thành phần này.")}
+</section>""")
+
+# ================================================================== 5 design
+write("design", f"""
+<section id="design" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Thiết kế</p>
+<h2>Năm module nối nhau theo đúng thứ tự làm việc của hai vai</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="gap:12px; width:808px;"><img class="shot" src="{BLOBS['wire_us1']}" alt="Wireframe US1: Module 1, Module 2, bản đồ, đọc từ trên xuống" style="width:808px; height:487px;"><p class="small">US1: lực nào tích tụ (Module 1) → ai hứng, qua kênh nào (Module 2, bản đồ)</p></div>
+<div class="col" style="gap:12px; width:808px;"><img class="shot" src="{BLOBS['wire_us2']}" alt="Wireframe US2: chọn nước và tháng, bản đồ trạng thái, giai đoạn tương tự, các làn sóng, phán đoán rồi mở kết quả" style="width:808px; height:470px;"><p class="small">US2: trạng thái so với lịch sử (Module 3) → giai đoạn tương tự (Module 5) → các làn sóng (Module 4)</p></div>
+</div>
+<p class="foot">Mỗi câu hỏi của người dùng gắn một nhóm biểu đồ (trang 10). Chọn nước hoặc khoảng thời gian ở một module thì các module khác đổi theo.</p>
+{notes("Thời lượng 45 giây. Lời thoại: Năm module được sắp theo thứ tự làm việc của hai vai. Giám đốc rủi ro đọc từ Module 1 (lực nào đang tích tụ) xuống Module 2 và bản đồ (ai hứng, qua kênh nào). Chuyên viên đi từ bản đồ trạng thái sang giai đoạn tương tự và các làn sóng, rồi tự phán đoán trước khi mở kết quả. Mỗi câu hỏi gắn một nhóm biểu đồ: heatmap cho chuỗi nhiều nước, bản đồ cho không gian, bảng cho giai đoạn tương tự, small multiples cho các làn sóng.")}
+</section>""")
+
+# ================================================================== 6 fed-force (Module 1 line)
 z = fs["z_fed"].loc["1995-01":"2024-12"]
 W, H = 1664, 380
 lo, hi = float(np.nanmin(z.values)) - 0.1, float(np.nanmax(z.values)) + 0.2
@@ -214,8 +291,8 @@ lab = (f'<p style="left:{xs[idx["2017-06"]] - 120:.0f}px; top:{ys[idx["2018-11"]
        f'<p style="left:{xs[idx["2022-03"]] - 330:.0f}px; top:10px; width:300px; color:{ORANGE}; text-align:right;">2022–23: z {vn(z22)}</p>')
 write("fed-force", f"""
 <section id="fed-force" data-transition="fade">
-<p class="eyebrow">Module 1 · Global Force Spectrum</p>
-<h2>Năm 2017–18, lực Fed nhỏ: dải gần như không thấy</h2>
+<p class="eyebrow">Vai 1 · Giám đốc rủi ro · Module 1</p>
+<h2>Lực nhỏ: Fed chỉ tăng từ {vn(ff['2017-06'].iloc[0])}% lên {vn(ff['2018-08'].iloc[0])}% (z cao nhất {vn(z18)})</h2>
 <div class="row">
 <div class="stat"><p>6/2017 → 8/2018</p><p class="big orange">{vn(ff['2017-06'].iloc[0])}% → {vn(ff['2018-08'].iloc[0])}%</p></div>
 <div class="stat"><p>3/2022 → 7/2023</p><p class="big">{vn(ff['2022-03'].iloc[0])}% → {vn(ff['2023-07'].iloc[0])}%</p></div>
@@ -224,13 +301,13 @@ write("fed-force", f"""
 {svg}
 {years}{lab}
 </div>
-<p class="foot">Đường: z-score của thay đổi 12 tháng của lãi suất Fed funds (Module 1). Nguồn: FRED; data/processed/force_spectrum.csv.</p>
-{notes(f"Lời thoại: Đây là năm lực toàn cầu trong 30 năm, vẽ theo z-score của thay đổi 12 tháng. Lấy lãi suất Fed. Từ 6/2017 đến 8/2018, Fed chỉ nâng lãi suất từ {vn(ff['2017-06'].iloc[0])}% lên {vn(ff['2018-08'].iloc[0])}%. Trên Module 1 dải này rất nhạt, z cao nhất khoảng {vn(z18)}, trong khi đợt 2022–23 lên tới {vn(z22)}. Demo: mở Module 1 trong app.")}
+<p class="foot">Đường: z-score của thay đổi 12 tháng của lãi suất Fed funds (Module 1, toàn lịch sử). Nguồn: FRED; data/processed/force_spectrum.csv.</p>
+{notes(f"Thời lượng 45 giây. Lời thoại: Giám đốc rủi ro mở Module 1: năm lực toàn cầu trong 30 năm. Lấy lãi suất Fed. Từ 6/2017 đến 8/2018, Fed chỉ nâng từ {vn(ff['2017-06'].iloc[0])}% lên {vn(ff['2018-08'].iloc[0])}%. Dải này rất nhạt, z cao nhất khoảng {vn(z18)}, trong khi đợt 2022–23 lên tới {vn(z22)}. Một lực nhỏ thì đè lên ai? Đó là câu hỏi của Module 2.")}
 </section>""")
 
 
-# ------------------------------------------------------------------ 5, 6 bars
-def bars(zmean, dmean, tags, scale, default=None):
+# ================================================================== bars helper (dùng cho us1-who và các slide dự phòng)
+def bars(zmean, dmean, tags, scale, default=None, cls="bars"):
     order = zmean.sort_values(ascending=False).index
     rows = []
     for c in order:
@@ -240,9 +317,234 @@ def bars(zmean, dmean, tags, scale, default=None):
         rows.append(f'<div class="bar-row"><p class="name">{NAMES[c]}</p>'
                     f'<div class="track"><div class="fill{" hot" if hot else ""}" style="width:{w:.1f}%;"></div></div>'
                     f'<p class="tag{" hot" if hot else ""}">{tag}</p></div>')
-    return '<div class="bars">' + "\n".join(rows) + "</div>"
+    return f'<div class="{cls}">' + "\n".join(rows) + "</div>"
 
 
+# ================================================================== 7 us1-who (đứng ở NOW, Blind Replay)
+watch = us1_watchlist(NOW, panel)
+watch["code"] = watch["Nước"].str.extract(r"\((\w+)\)$")[0]
+fedcol = data.CHANNEL_LABELS["fed_rate"]
+fed_now = watch.set_index("code")[fedcol]
+top_fed = list(fed_now.sort_values(ascending=False).index[:settings()["us1_watch"]["top"]])
+listed = s1[NOW]["listed"]
+tags_now = {c: f"z {vn(fed_now[c])}" for c in top_fed}
+fed_bars = bars(fed_now, None, tags_now, max(fed_now.max(), 0.01) * 1.05, default=lambda c: f"z {vn(fed_now[c])}",
+                cls="bars narrow")
+wrow = watch.set_index("code")
+list_html = "\n".join(
+    f'<p class="small"><b>{n}. {NAMES[c]}</b> · {int(wrow.at[c, "Số kênh trong top 3"])} kênh</p>'
+    for n, c in enumerate(listed, start=1))
+d_now = debt(pd.Timestamp(NOW + "-01") - pd.DateOffset(months=11), pd.Timestamp(NOW + "-01"))
+write("us1-who", f"""
+<section id="us1-who" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Vai 1 · Module 2 ở chế độ Blind Replay, đứng ở {mon(NOW)}</p>
+<h2>Nhưng đè lệch: Argentina và Thổ Nhĩ Kỳ hứng lực Fed nặng nhất</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div class="col grow" style="gap:12px;"><p class="small">Kênh Fed × nợ ngắn hạn/dự trữ, áp lực dương TB 12 tháng tới {mon(NOW)}; cam: 3 nước đầu</p>
+{fed_bars}</div>
+<div class="card" style="width:420px;"><h3>Danh sách theo dõi</h3><p class="small">5 nước nằm trong top 3 ở nhiều kênh nhất, chỉ dùng dữ liệu đến {mon(NOW)}</p>
+{list_html}</div>
+</div>
+<p class="foot">Chuẩn hóa đóng băng đến {mon(calib)}; không dùng tháng nào sau {mon(NOW)}. Nguồn: Module 2, trang 11.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Giám đốc rủi ro chuyển Module 2 sang chế độ Blind Replay và đứng ở {mon(NOW)}: không có tháng nào sau đó. Ở kênh Fed nhân với nợ ngắn hạn so với dự trữ, lực nhỏ nhưng không chia đều: {', '.join(NAMES[c] for c in top_fed)} đứng đầu. Danh sách theo dõi bên phải gộp cả năm kênh: {', '.join(NAMES[c] for c in listed)}. Hàn Quốc vào danh sách vì rủi ro địa chính trị (căng thẳng Triều Tiên), không phải vì Fed. Nợ ngắn hạn so với dự trữ trung bình 12 tháng tới {mon(NOW)}: Argentina {d_now['ARG']:.0f}%, Thổ Nhĩ Kỳ {d_now['TUR']:.0f}%, Brazil {d_now['BRA']:.0f}%. Đây là đầu ra của vai 1: một danh sách ngắn cần xem kỹ, kèm kênh gây áp lực. Danh sách chưa phải cảnh báo.")}
+</section>""")
+
+# ================================================================== 8 us2-analogs (ARG, TUR ở NOW)
+thr = settings()["us2_role"]["warn_if_lift_lo_above"]
+
+
+def analog_col(c):
+    i = rp.row_index(rd, c, NOW)
+    lf, an = rp.current_lift(rd, i), rp.analog_table(rd, i)
+    warn = lf["lo"] > thr
+    trs = "".join(
+        f"<tr><td>{NAMES[r.country]} {r.date:%Y-%m}</td><td>{'có' if r.outcome == 'có' else 'không'}</td>"
+        f"<td>{'' if pd.isna(r.months_to_onset) else f'{int(r.months_to_onset)} th'}</td><td>{vn(r.peak_emp_ratio)}</td></tr>"
+        for r in an.itertuples())
+    n_yes = int((an.outcome == "có").sum())
+    verdict = ('<p class="hot">Kết luận: cảnh báo</p>' if warn
+               else '<p style="color:var(--ink); font-weight:600;">Kết luận: không đủ căn cứ cảnh báo</p>')
+    return (f'<div class="col" style="gap:14px; width:808px;"><h3>{NAMES[c]} · {mon(NOW)}</h3>'
+            f'<p class="big{" orange" if warn else ""}">Lift {vn(lf["lift"])}</p>'
+            f'<p class="small">dải qua k: {vn(lf["lo"])}–{vn(lf["hi"])} · tỷ lệ nền π = {vn(lf["pi"], 3)} · '
+            f'{n_yes}/{len(an)} giai đoạn tương tự có khủng hoảng</p>{verdict}'
+            f'<table class="mini"><tr><th>Giai đoạn tương tự</th><th>Khủng hoảng?</th><th>Sau</th><th>EMP cao nhất</th></tr>{trs}</table></div>')
+
+
+write("us2-analogs", f"""
+<section id="us2-analogs" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Vai 2 · Chuyên viên · Blind Replay, tab “Giai đoạn tương tự”</p>
+<h2>Lịch sử của Argentina đáng lo, của Thổ Nhĩ Kỳ thì không</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+{analog_col("ARG")}
+{analog_col("TUR")}
+</div>
+<p class="foot">Quy tắc đặt trước: cảnh báo khi cả dải Lift qua k nằm trên {vn(thr, 0)}. EMP cao nhất: 12 tháng sau giai đoạn đó, 1 = ngưỡng 3σ.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Chuyên viên nhận danh sách và xem từng nước trong Blind Replay, vẫn đứng ở {mon(NOW)}. Argentina: vùng lân cận trong quá khứ có tỷ lệ tháng tiền khủng hoảng cao gấp khoảng năm lần bình thường, và 2 trong 5 giai đoạn giống nhất đã khủng hoảng sau 2 và 5 tháng. Theo quy tắc đặt trước, đó là cảnh báo. Thổ Nhĩ Kỳ, chính là câu đố lúc đầu: Lift bằng 0, không giai đoạn tương tự nào dẫn tới khủng hoảng, nên chuyên viên không có căn cứ để cảnh báo. Nút Tải ghi chú bằng chứng đưa đúng các con số này vào báo cáo, kèm giới hạn.")}
+</section>""")
+
+# ================================================================== 9 outcome (ghép hai vai, hai tháng)
+def outcome_short(c, m):
+    t = s1[m]["table"]
+    v = t.loc[t["Nước"].str.endswith(f"({c})")].iloc[0, -1]
+    return v.replace("khởi phát 3σ ", "3σ · ").replace("chỉ vượt 2σ ", "chỉ 2σ · ")
+
+
+def outcome_table(m):
+    t2 = s2[m]["table"]
+    rows = []
+    for c in s1[m]["listed"]:
+        r = t2[t2["Nước"].str.endswith(f"({c})")].iloc[0]
+        warn = r["Kết luận của chuyên viên"] == "cảnh báo"
+        out = outcome_short(c, m)
+        us2_cell = '<b class="hot">cảnh báo</b>' if warn else "không"
+        out_cell = f"<b>{out}</b>" if out.startswith("3σ") else out
+        n_ch = int(wrow_m[m].at[c, "Số kênh trong top 3"])
+        rows.append(f"<tr><td>{NAMES[c]}</td><td>{n_ch}</td><td>{us2_cell}</td><td>{out_cell}</td></tr>")
+    return ('<table class="mini"><tr><th>Danh sách US1</th><th>Số kênh</th><th>US2</th><th>12 tháng sau</th></tr>'
+            + "".join(rows) + "</table>")
+
+
+wrow_m = {}
+for m in (NOW, CONTRAST):
+    w_ = us1_watchlist(m, panel)
+    w_["code"] = w_["Nước"].str.extract(r"\((\w+)\)$")[0]
+    wrow_m[m] = w_.set_index("code")
+miss = ", ".join(f"{NAMES[c]} ({mon(d)})" for c, d in s1[CONTRAST]["missed3"])
+write("outcome", f"""
+<section id="outcome" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Ghép hai vai · cột cuối là đối chiếu, dùng tương lai</p>
+<h2>{mon(NOW)} bắt đúng Argentina, sót Thổ Nhĩ Kỳ; {mon(CONTRAST)} danh sách sót Chile</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div class="col" style="gap:12px; width:808px;"><h3>Đứng ở {mon(NOW)}</h3>{outcome_table(NOW)}
+<p class="small">Danh sách có đủ 3 nước bị áp lực sau đó; chuyên viên giữ lại đúng Argentina nhưng loại Thổ Nhĩ Kỳ.</p></div>
+<div class="col" style="gap:12px; width:808px;"><h3>Đứng ở {mon(CONTRAST)}</h3>{outcome_table(CONTRAST)}
+<p class="small">Không cảnh báo ai, và không nước nào trong danh sách khủng hoảng 3σ; nhưng {miss} nằm ngoài danh sách.</p></div>
+</div>
+<p class="foot">Hai tháng chọn theo câu chuyện Fed đã chốt trước. Minh họa mô tả, không phải đánh giá dự báo. Nguồn: trang 11.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Ghép hai vai lại. Đứng ở {mon(NOW)}: danh sách của giám đốc rủi ro có đủ ba nước bị áp lực sau đó, Thổ Nhĩ Kỳ, Argentina và Nam Phi. Chuyên viên giữ lại đúng Argentina, nhưng loại Thổ Nhĩ Kỳ vì lịch sử của nó không giống các giai đoạn tiền khủng hoảng. Đáp án câu đố: Thổ Nhĩ Kỳ khởi phát tháng 8/2018. Đứng ở {mon(CONTRAST)}, khi Fed tăng mạnh nhất 30 năm: không ai được cảnh báo và không nước nào trong danh sách khủng hoảng 3σ, nhưng Chile, nằm ngoài danh sách, khởi phát tháng 6/2022. Tôi chọn hai tháng này theo câu chuyện Fed đã chốt trước, không sau khi xem kết quả.")}
+</section>""")
+
+# ================================================================== 10 evidence (forest)
+summ = pd.read_csv(ROOT / "reports/ablation_summary.csv", encoding="utf-8-sig")
+main = summ[(summ.label == "3s") & (~summ.strict) & (summ.rule == "onset")]
+auc_h = float(main[(main.space == "D") & (main["mode"] == "historical")].iloc[0].auc)
+auc_b = float(main[(main.space == "D") & (main["mode"] == "blind")].iloc[0].auc)
+b = pd.read_csv(ROOT / "reports/ablation_bootstrap.csv", encoding="utf-8-sig")
+b = b[(b.label == "3s") & (~b.strict) & (b.rule == "onset")]
+rows = []
+for mode in ("historical", "blind"):
+    for pair in ("C − B", "D − B", "D − C"):
+        for cl in ("ep_cluster", "wave_cluster"):
+            r = b[(b["mode"] == mode) & (b.pair == pair) & (b.cluster == cl)]
+            if len(r):
+                rows.append((mode, pair, cl, r.iloc[0]))
+FW, rowh = 1000, 42
+FH = rowh * len(rows)
+vmin, vmax = -0.8, 1.0
+
+
+def fx(v):
+    return (v - vmin) / (vmax - vmin) * FW
+
+
+parts = [f'<line x1="{fx(0):.1f}" y1="0" x2="{fx(0):.1f}" y2="{FH}" stroke="{INK}" stroke-width="2" stroke-dasharray="6 6"/>']
+for i, (mode, pair, cl, r) in enumerate(rows):
+    y = i * rowh + rowh / 2
+    col = ORANGE if r.ci_lo > 0 else "#8A94A0"
+    parts.append(f'<line x1="{fx(r.ci_lo):.1f}" y1="{y:.1f}" x2="{fx(r.ci_hi):.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="6" stroke-linecap="round"/>')
+    parts.append(f'<circle cx="{fx(r.diff_point):.1f}" cy="{y:.1f}" r="11" fill="{col}"/>')
+svgf = (f'<svg aria-label="Khoảng bootstrap 95% của chênh lệch Lift giữa các không gian; cam: cận dưới trên 0" width="{FW}" height="{FH}" '
+        f'viewBox="0 0 {FW} {FH}" xmlns="http://www.w3.org/2000/svg">' + "".join(parts) + "</svg>")
+lab_rows = "".join(
+    f'<p style="left:0px; top:{i * rowh + 8}px; width:560px; font-size:24px; color:{INK if mode == "historical" else MUTED};">'
+    f'{"Historical" if mode == "historical" else "Blind"} · {pair} · {"cụm đợt" if cl == "ep_cluster" else "cụm làn sóng"}</p>'
+    for i, (mode, pair, cl, r) in enumerate(rows))
+cb = b[(b["mode"] == "historical") & (b.pair == "C − B") & (b.cluster == "ep_cluster")].iloc[0]
+db = b[(b["mode"] == "historical") & (b.pair == "D − B")]
+assert len(rows) <= 24
+write("evidence", f"""
+<section id="evidence" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Căn cứ trên toàn mẫu · Neighborhood Lift, 3σ, không gian B / C / D</p>
+<h2>Căn cứ yếu: ngoại lực tách hơn chỉ báo nội tại khi dùng toàn lịch sử, blind thì chưa</h2>
+<div class="row" style="gap:24px; align-items:flex-start;">
+<div class="chart" style="width:560px; height:{FH}px;">{lab_rows}</div>
+<div class="col" style="gap:8px;">
+{svgf}
+<div class="chart" style="width:{FW}px; height:36px;">{"".join(f'<p style="left:{fx(v) - 40:.0f}px; top:0px; width:80px; text-align:center;">{vn(v, 1) if v else "0"}</p>' for v in (-0.5, 0.0, 0.5, 1.0))}</div>
+</div>
+</div>
+<p class="foot">B: nội tại; C: ngoại lực; D: kết hợp. Thanh: khoảng bootstrap 95%, cam: cận dưới trên 0. AUC của D: {vn(auc_h)} / {vn(auc_b)}.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Hai tháng là minh họa; còn trên toàn mẫu thì sao? Khi dùng toàn lịch sử, Neighborhood Lift cho chênh lệch C − B là {vn(cb.diff_point, 2, True)}, khoảng bootstrap theo cụm đợt từ {vn(cb.ci_lo, 2, True)} đến {vn(cb.ci_hi, 2, True)}. D − B có cận dưới {vn(db[db.cluster == 'ep_cluster'].iloc[0].ci_lo, 4, True)} theo cụm đợt và {vn(db[db.cluster == 'wave_cluster'].iloc[0].ci_lo, 4, True)} theo cụm làn sóng. Nhưng ở chế độ blind, đúng điều kiện của hai người dùng, các khoảng đều chứa 0; AUC mô tả chỉ {vn(auc_h)} và {vn(auc_b)}. Vì vậy tháng tiền khủng hoảng chồng lên tháng bình thường, và Thổ Nhĩ Kỳ 2018 là chuyện bình thường của dữ liệu này, không phải lỗi riêng. App thu hẹp nơi cần nhìn, không phải máy báo động.")}
+</section>""")
+
+# ================================================================== 11 craft
+write("craft", f"""
+<section id="craft" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Thiết kế để đọc đúng</p>
+<h2>Màu an toàn với người mù màu, dữ liệu thiếu hiện rõ, bất định luôn đi kèm</h2>
+<div class="row" style="gap:52px; align-items:flex-start;">
+<div class="col" style="gap:12px; width:520px;"><img class="shot" src="{BLOBS['palette']}" alt="Bảng màu của app dưới mô phỏng các dạng mù màu (Machado 2009) và thang xám" style="width:520px; height:294px;"><h3>Màu</h3><p class="small">Thang xanh dương–cam quanh điểm giữa gần trắng; bốn pha khác độ sáng ít nhất 19,9 L* và có marker riêng.</p></div>
+<div class="col" style="gap:12px; width:520px;"><img class="shot" src="{BLOBS['coverage']}" alt="Heatmap độ phủ dữ liệu theo quốc gia, biến và thời gian" style="width:520px; height:325px;"><h3>Dữ liệu thiếu</h3><p class="small">Phân biệt có, thay thế, chưa công bố và thiếu thật; chỉ điền xuôi, không nội suy ngược.</p></div>
+<div class="col" style="gap:16px; width:520px;"><div class="card"><h3>Bất định</h3><p class="small">Lift luôn kèm dải qua k và bị ẩn khi thiếu láng giềng; forest plot có khoảng bootstrap; ô small multiples chỉ 1–2 đợt được cảnh báo.</p></div>
+<div class="card"><h3>Dữ liệu-mực</h3><p class="small">Trang Before/After: từng lỗi của biểu đồ mặc định, quyết định sửa và lý do.</p></div></div>
+</div>
+<p class="foot">Kiểm tra màu: scripts/check_palette.py. Độ phủ: trang 8. Before/After: trang 7.</p>
+{notes("Thời lượng 30 giây. Lời thoại: Ba quyết định thiết kế để người dùng đọc đúng. Màu: thang xanh dương–cam, kiểm bằng mô phỏng mù màu và in trắng đen; bốn pha khác độ sáng và có marker riêng. Dữ liệu thiếu: hiện rõ ô nào có, ô nào thay thế, ô nào chưa công bố, ô nào thiếu thật, và không nội suy ngược. Bất định: Lift luôn đi kèm dải theo số láng giềng, ô ít đợt có cảnh báo.")}
+</section>""")
+
+# ================================================================== 12 evaluation
+fixes = [("Module 1, 2 ở chế độ Blind vẫn vẽ cả tương lai", "dừng ở tháng đang xem, chuẩn hóa đóng băng"),
+         ("Module 3 ghi “Pha: Tiền khủng hoảng” cho tháng hiện tại", "pha chưa biết hiện là “Chưa biết kết quả”"),
+         ("Nhiệm vụ thật hiện ra trước khi nhập mã người tham gia", "chưa có mã thì không hiện ca nào"),
+         ("Thanh bên ghi tên một nước khi ca đang ẩn tên", "ẩn điều khiển thanh bên khi làm nhiệm vụ")]
+fix_rows = "".join(f"<tr><td>{a}</td><td>{c}</td></tr>" for a, c in fixes)
+write("evaluation", f"""
+<section id="evaluation" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Đánh giá · walkthrough theo nhiệm vụ và theo vai, rồi người dùng thật</p>
+<h2>Đi qua app trước khi có người dùng đã tìm và sửa bốn lỗi</h2>
+<table class="mini"><tr><th style="width:52%;">Lỗi tìm được</th><th>Đã sửa</th></tr>{fix_rows}</table>
+<div class="row" style="gap:32px; align-items:flex-start;">
+<div class="card grow"><h3>Mini user study · 3 người (định tính)</h3>
+<p class="small">US2 đúng: ATLAS [__/__], baseline [__/__] · US1 số nước đúng: [__] / [__] · độ tự tin: [__] / [__]</p>
+<p class="small">“[Trích một ý kiến của người tham gia]”</p></div>
+</div>
+<p class="foot">Walkthrough: docs/danh_gia_walkthrough.md. Với 3 người chỉ mô tả, không kiểm định. Kết quả tổng hợp ở trang 11.</p>
+{notes("Thời lượng 45 giây. Lời thoại: Trước khi có người dùng, tôi đi qua app theo từng nhiệm vụ và theo từng vai. Việc đó tìm ra bốn lỗi; ba lỗi làm người dùng thấy điều không được thấy: hai module vẫn vẽ tương lai ở chế độ Blind, Module 3 lộ pha của tháng hiện tại, và trong study thì nhiệm vụ hiện ra trước khi nhập mã. Lỗi thứ tư là thanh bên ghi tên một nước trong lúc ca đang ẩn tên, dễ gây nhầm. Tất cả đã sửa và có test. CẦN ĐIỀN: kết quả 3 người tham gia, chỉ mô tả.")}
+</section>""")
+
+# ================================================================== 13 limits
+lim = [("Ngưỡng σ gộp cho mọi nước", "ngưỡng riêng từng nước, độ nhạy khác nhau"),
+       ("Nhãn theo mất giá cộng dồn 12 tháng", "bỏ sót mất giá dàn trải (Brazil, Nam Phi 2015)"),
+       ("Mở rộng danh sách làn sóng", "14/32 đợt 3σ ngoài mọi làn sóng"),
+       ("Baseline mạnh hơn", "baseline không xem được lịch sử nước khác"),
+       ("Ablation có / không nợ ngắn hạn", "proxy yếu ở Argentina, Thái Lan, Nam Phi"),
+       ("Lợi suất 10 năm cho lực Fed", "không thấy cú sốc taper tantrum 2013"),
+       ("Loại định giá khỏi dự trữ", "7/32 đợt khởi phát do dự trữ nhiều hơn tỷ giá")]
+trs = "\n".join(f"<tr><td>{a}</td><td>{c}</td></tr>" for a, c in lim)
+write("limits", f"""
+<section id="limits" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Giới hạn</p>
+<h2>Bảy hướng cố ý để lại, vì làm lúc này là đổi kết quả sau khi đã xem số liệu</h2>
+<table>
+<tr><th style="width:45%;">Hướng chưa làm</th><th style="width:55%;">Hạn chế nó để lại</th></tr>
+{trs}
+</table>
+<p>Ngoài ra: {n3} đợt 3σ, dồn ở 1997 và 2008; Blind Replay là giả thời gian thực (không có dữ liệu theo phiên bản công bố); đối chiếu Laeven & Valencia chỉ ở mức mô tả.</p>
+{notes(f"Thời lượng 30 giây. Lời thoại: Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ {n3} đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; Blind Replay là giả thời gian thực. Có bảy hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu.")}
+</section>""")
+
+# ================================================================== 14 end
+write("end", f"""
+<section id="end" class="dark" style="justify-content:center; gap:40px;">
+<p class="eyebrow">Kết</p>
+<p class="quote">App thu hẹp nơi cần nhìn và cho thấy căn cứ tới đâu. Nó không thay người ra quyết định.</p>
+<p class="lead">Bước tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố, và một baseline mạnh hơn.</p>
+<p>App: [link Streamlit] · Mã nguồn: [link repo, sau user study] · Cảm ơn thầy cô, em xin nhận câu hỏi.</p>
+{notes("Thời lượng 15 giây. Kết và chuyển sang hỏi đáp. Các slide dự phòng nằm sau slide này.")}
+</section>""")
+
+# ================================================================== DỰ PHÒNG (sau slide kết, dùng khi bị hỏi)
 SCALE = 2.6
 m18, d18 = window_mean(zfed, "2017-06", "2018-08"), debt("2017-06", "2018-08")
 assert set(m18.sort_values(ascending=False).index[:2]) == {"ARG", "TUR"}
@@ -251,11 +553,11 @@ tags18 = {"ARG": f"3σ, 8/2018 · nợ NH {d18['ARG']:.0f}%", "TUR": f"3σ, 8/20
           "ZAF": f"2σ, 8/2018 · nợ NH {d18['ZAF']:.0f}%"}
 write("fed-exposure", f"""
 <section id="fed-exposure" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Module 2 · Exposure Matrix, tab Fed × nợ ngắn hạn/dự trữ</p>
-<h2>Lực nhỏ, nhưng không chia đều: Argentina và Thổ Nhĩ Kỳ hứng nhiều nhất</h2>
+<p class="eyebrow">Dự phòng · Module 2, toàn lịch sử, 6/2017–8/2018</p>
+<h2>Cả giai đoạn Fed tăng: Argentina và Thổ Nhĩ Kỳ hứng nhiều nhất</h2>
 {bars(m18, d18, tags18, SCALE)}
-<p class="foot">Thanh: z trung bình của lực Fed hiệu dụng, 6/2017–8/2018. Nhãn cam: khởi phát đợt áp lực ngoại hối. Mô tả, không phải nhân quả.</p>
-{notes(f"Lời thoại: Lực nhỏ, nhưng không chia đều. Ở mọi tháng Fed tăng lãi suất trong giai đoạn này, hai hàng đậm nhất là Argentina và Thổ Nhĩ Kỳ, hai nước có nợ ngắn hạn so với dự trữ cao nhất: trung bình {d18['ARG']:.0f}% và {d18['TUR']:.0f}%, so với {d18['BRA']:.0f}% của Brazil. Tháng 8/2018, cả hai cùng khởi phát một đợt áp lực ngoại hối 3σ. Nam Phi, đứng thứ ba, vượt ngưỡng 2σ cùng tháng. Hàn Quốc, Philippines và Brazil ở cuối bảng và không có đợt nào. Thổ Nhĩ Kỳ cũng chính là câu đố lúc nãy. Demo: Module 2, khoảng 2017-06 đến 2018-12, tab Fed.")}
+<p class="foot">Thanh: z trung bình lực Fed hiệu dụng, chế độ Historical (dùng cả tháng sau 2/2018). Cam: khởi phát.</p>
+{notes(f"Dùng khi bị hỏi về cả giai đoạn Fed tăng. Nợ ngắn hạn so với dự trữ trung bình 6/2017–8/2018: Argentina {d18['ARG']:.0f}%, Thổ Nhĩ Kỳ {d18['TUR']:.0f}%, Brazil {d18['BRA']:.0f}%. Tháng 8/2018 Argentina và Thổ Nhĩ Kỳ khởi phát 3σ, Nam Phi vượt 2σ. Hàn Quốc, Philippines và Brazil ở cuối bảng và không có đợt nào. Slide này dùng toàn lịch sử, khác slide chính đứng ở 2/2018.")}
 </section>""")
 
 m22, d22 = window_mean(zfed, "2022-03", "2023-07"), debt("2022-03", "2023-07")
@@ -264,34 +566,29 @@ assert on22 == [("ARG", "2023-12"), ("CHL", "2022-06")]
 tags22 = {"CHL": "3σ, 6/2022", "ARG": "3σ, 12/2023"}
 write("fed-contrast", f"""
 <section id="fed-contrast" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Đối chiếu · 3/2022–7/2023</p>
+<p class="eyebrow">Dự phòng · đối chiếu 3/2022–7/2023</p>
 <h2>Lực lớn nhất 30 năm, cùng thứ tự phơi nhiễm, nhưng chỉ hai đợt 3σ</h2>
 {bars(m22, d22, tags22, SCALE)}
 <p class="foot">Cùng thang với slide trước. Thổ Nhĩ Kỳ đứng đầu nhưng không có đợt 3σ trong giai đoạn này. Lực lớn không tự kéo theo đổ vỡ.</p>
-{notes(f"Lời thoại: Để đối chiếu, năm 2022–23 Fed nâng lãi suất từ {vn(ff['2022-03'].iloc[0])}% lên {vn(ff['2023-07'].iloc[0])}%, mạnh nhất trong 30 năm. Thứ tự phơi nhiễm gần như giữ nguyên: Thổ Nhĩ Kỳ, Argentina, Nam Phi, Chile. Nhưng ở ngưỡng 3σ chỉ có Chile (6/2022) và Argentina (12/2023, trùng đợt phá giá trong nước sau bầu cử) khởi phát. Lực lớn không tự kéo theo đổ vỡ. Tôi trình bày đây là trùng khớp mô tả, không phải quan hệ nhân quả: năm 2018 cả hai nước còn có vấn đề trong nước. Tôi cũng không dùng ví dụ Fed 2013, vì chuỗi lãi suất Fed phẳng năm đó.")}
+{notes(f"Dùng khi bị hỏi: năm 2022 Fed tăng mạnh hơn nhiều thì sao? Fed nâng từ {vn(ff['2022-03'].iloc[0])}% lên {vn(ff['2023-07'].iloc[0])}%. Thứ tự phơi nhiễm gần như giữ nguyên: Thổ Nhĩ Kỳ, Argentina, Nam Phi, Chile. Nhưng ở ngưỡng 3σ chỉ có Chile (6/2022) và Argentina (12/2023, trùng đợt phá giá trong nước sau bầu cử). Lực lớn không tự kéo theo đổ vỡ; đây là trùng khớp mô tả, không phải nhân quả. Không dùng ví dụ Fed 2013 vì chuỗi lãi suất Fed phẳng năm đó.")}
 </section>""")
 
-# ------------------------------------------------------------------ 7 who (10/2008, VIX)
 v08 = zvix.loc[:, "2008-10-01"]
 on08 = sorted(c for c, m, k in onsets if k == 3.0 and m == "2008-10")
 assert len(on08) == 6
 tags08 = {c: "khởi phát 3σ, 10/2008" for c in on08}
 write("who", f"""
 <section id="who" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Module 2 · tab VIX × mở cửa tài khoản vốn, tháng 10/2008</p>
+<p class="eyebrow">Dự phòng · Module 2, tab VIX × mở cửa tài khoản vốn, 10/2008</p>
 <h2>Cùng một cú sốc, không đập đều: 6 nước khởi phát trong một tháng</h2>
 {bars(v08, None, tags08, max(v08.max(), 0.01) * 1.05, default=lambda c: f'z {vn(v08[c])}')}
 <p class="foot">Thanh: z của lực VIX hiệu dụng tháng 10/2008 (mỗi lực chỉ nhân với một biến phơi nhiễm). Thanh không đánh dấu: không khởi phát trong tháng.</p>
-{notes("Lời thoại: Cùng một cú sốc toàn cầu không đập đều lên mọi nước. Mỗi lực chỉ nhân với một biến phơi nhiễm; ở tab VIX thì nhân với độ mở cửa vốn. Tháng 10/2008: bản đồ đánh dấu đúng 6 nước khởi phát trong tháng. Chuyển sang tab giá dầu: nước nhập khẩu và nước xuất khẩu nhiên liệu ngược màu nhau. Demo: bấm một nước trên bản đồ để hàng của nó sáng lên ở heatmap.")}
+{notes("Dùng khi bị hỏi về lây lan hoặc bản đồ. Tháng 10/2008: bản đồ đánh dấu đúng 6 nước khởi phát trong tháng. Ở tab VIX, lực nhân với độ mở cửa vốn. Tab giá dầu: nước nhập khẩu và xuất khẩu nhiên liệu ngược màu nhau. Demo: bấm một nước trên bản đồ để hàng của nó sáng lên ở heatmap.")}
 </section>""")
-# ------------------------------------------------------------------ 8 map (PCA)
+
 pca = (ROOT / "reports/pca_summary.md").read_text(encoding="utf-8")
 pc12 = float(re.search(r"PC1\+PC2 = ([\d.]+)%", pca).group(1))
 trust = float(re.search(r"\*\*(0\.\d+)\*\* \(1 là hoàn hảo\)", pca).group(1))
-summ = pd.read_csv(ROOT / "reports/ablation_summary.csv", encoding="utf-8-sig")
-main = summ[(summ.label == "3s") & (~summ.strict) & (summ.rule == "onset")]
-auc_h = float(main[(main.space == "D") & (main["mode"] == "historical")].iloc[0].auc)
-auc_b = float(main[(main.space == "D") & (main["mode"] == "blind")].iloc[0].auc)
 ss = pd.read_csv(PROCESSED_DIR / "state_space_historical.csv", parse_dates=["date"])
 ss = ss[ss.country.isin(core)]
 SW, SH = 900, 600
@@ -316,7 +613,7 @@ svgm = (f'<svg aria-label="Bản đồ trạng thái PC1–PC2: tháng tiền kh
 assert len(svgm) < 50000, len(svgm)
 write("map", f"""
 <section id="map" data-transition="fade">
-<p class="eyebrow">Module 3 · Economic State Space</p>
+<p class="eyebrow">Dự phòng · Module 3 · Economic State Space</p>
 <h2>Tháng tiền khủng hoảng không tụ thành vùng riêng</h2>
 <div class="row" style="align-items:flex-start;">
 {svgm}
@@ -327,61 +624,9 @@ write("map", f"""
 </div>
 </div>
 <p class="foot">Chấm xám: tháng bình thường (mẫu 1.400); chấm cam: tháng trong 12 tháng trước khởi phát 3σ (mẫu 400). Lift tính trên không gian gốc.</p>
-{notes(f"Lời thoại: Mỗi nước ở mỗi tháng là một điểm. Bản đồ 2D giữ {vn(pc12, 1)}% phương sai và có độ tin cậy {vn(trust)}. Tháng tiền khủng hoảng chồng lên tháng bình thường. Giá trị của bản đồ là quỹ đạo và giai đoạn tương tự, không phải một vùng nguy hiểm tách bạch. Demo: Module 3, chọn một nước để thấy quỹ đạo.")}
+{notes(f"Dùng khi bị hỏi về bản đồ trạng thái. Bản đồ 2D giữ {vn(pc12, 1)}% phương sai, độ tin cậy {vn(trust)}. Tháng tiền khủng hoảng chồng lên tháng bình thường. Giá trị của bản đồ là quỹ đạo và giai đoạn tương tự, không phải một vùng nguy hiểm tách bạch.")}
 </section>""")
 
-# ------------------------------------------------------------------ 9 evidence (forest)
-b = pd.read_csv(ROOT / "reports/ablation_bootstrap.csv", encoding="utf-8-sig")
-b = b[(b.label == "3s") & (~b.strict) & (b.rule == "onset")]
-rows = []
-for mode in ("historical", "blind"):
-    for pair in ("C − B", "D − B", "D − C"):
-        for cl in ("ep_cluster", "wave_cluster"):
-            r = b[(b["mode"] == mode) & (b.pair == pair) & (b.cluster == cl)]
-            if len(r):
-                rows.append((mode, pair, cl, r.iloc[0]))
-FW, rowh = 1000, 42
-FH = rowh * len(rows)
-vmin, vmax = -0.8, 1.0
-
-
-def fx(v):
-    return (v - vmin) / (vmax - vmin) * FW
-
-
-parts = [f'<line x1="{fx(0):.1f}" y1="0" x2="{fx(0):.1f}" y2="{FH}" stroke="{INK}" stroke-width="2" stroke-dasharray="6 6"/>']
-labels = []
-for i, (mode, pair, cl, r) in enumerate(rows):
-    y = i * rowh + rowh / 2
-    pos = r.ci_lo > 0
-    col = ORANGE if pos else "#8A94A0"
-    parts.append(f'<line x1="{fx(r.ci_lo):.1f}" y1="{y:.1f}" x2="{fx(r.ci_hi):.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="6" stroke-linecap="round"/>')
-    parts.append(f'<circle cx="{fx(r.diff_point):.1f}" cy="{y:.1f}" r="11" fill="{col}"/>')
-svgf = (f'<svg aria-label="Khoảng bootstrap 95% của chênh lệch Lift giữa các không gian; cam: cận dưới trên 0" width="{FW}" height="{FH}" '
-        f'viewBox="0 0 {FW} {FH}" xmlns="http://www.w3.org/2000/svg">' + "".join(parts) + "</svg>")
-lab_rows = "".join(
-    f'<p style="left:0px; top:{i * rowh + 8}px; width:560px; font-size:24px; color:{INK if mode == "historical" else MUTED};">'
-    f'{"Historical" if mode == "historical" else "Blind"} · {pair} · {"cụm đợt" if cl == "ep_cluster" else "cụm làn sóng"}</p>'
-    for i, (mode, pair, cl, r) in enumerate(rows))
-cb = b[(b["mode"] == "historical") & (b.pair == "C − B") & (b.cluster == "ep_cluster")].iloc[0]
-db = b[(b["mode"] == "historical") & (b.pair == "D − B")]
-assert len(rows) <= 24
-write("evidence", f"""
-<section id="evidence" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Ablation B / C / D · Neighborhood Lift, 3σ</p>
-<h2>Ngoại lực tách tốt hơn chỉ báo nội tại khi dùng toàn lịch sử; blind thì chưa</h2>
-<div class="row" style="gap:24px; align-items:flex-start;">
-<div class="chart" style="width:560px; height:{FH}px;">{lab_rows}</div>
-<div class="col" style="gap:8px;">
-{svgf}
-<div class="chart" style="width:{FW}px; height:36px;">{"".join(f'<p style="left:{fx(v) - 40:.0f}px; top:0px; width:80px; text-align:center;">{vn(v, 1) if v else "0"}</p>' for v in (-0.5, 0.0, 0.5, 1.0))}</div>
-</div>
-</div>
-<p class="foot">B: chỉ báo nội tại; C: ngoại lực hiệu dụng; D: kết hợp. Chấm: chênh lệch; thanh: khoảng bootstrap 95% theo cụm. Cam: cận dưới trên 0.</p>
-{notes(f"Lời thoại: Khi dùng toàn lịch sử, Neighborhood Lift cho chênh lệch C − B là {vn(cb.diff_point, 2, True)}, với khoảng bootstrap theo cụm đợt từ {vn(cb.ci_lo, 2, True)} đến {vn(cb.ci_hi, 2, True)}. Khoảng theo cụm làn sóng cũng nằm trên 0. D − B có cận dưới {vn(db[db.cluster == 'ep_cluster'].iloc[0].ci_lo, 4, True)} theo cụm đợt và {vn(db[db.cluster == 'wave_cluster'].iloc[0].ci_lo, 4, True)} theo cụm làn sóng. Hiệu Lift của D chỉ +0,01 và hiệu của B là −0,26. Ở chế độ blind, các khoảng trong hình đều chứa 0. Chỉ vào forest plot.")}
-</section>""")
-
-# ------------------------------------------------------------------ 10 fingerprint (nặng vs chỉ 2σ)
 frame = fp.build_metric_frame()
 win = fp.severity_windows(frame, eps)
 waves = ["1997", "2008", "2020", "2022"]
@@ -423,61 +668,33 @@ for w in waves:
                 f'<p class="small">tích tụ xa→gần: <b>{vn(gh, 2, True)}</b> / <span style="color:{BLUE};"><b>{vn(gm, 2, True)}</b></span></p></div>')
 write("fingerprint", f"""
 <section id="fingerprint" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Module 4 · Crisis Fingerprint, chế độ “Nặng vs chỉ vượt 2σ”</p>
+<p class="eyebrow">Dự phòng · Module 4, chế độ “Nặng vs chỉ vượt 2σ”</p>
 <h2>1997 tích tụ dần ở cả đợt nặng lẫn đợt nhẹ; 2020 ập đến không báo trước</h2>
 <div class="row" style="gap:48px;">
 {"".join(cols)}
 </div>
 <p class="foot">Nét liền: đợt nặng (3σ); nét đứt xanh: đợt chỉ vượt 2σ, hai nhóm không chung đợt. Trục ngang −24…+12 tháng quanh khởi phát.</p>
-{notes(f"Lời thoại: Mỗi ô là một làn sóng, cùng thang đo, từ 24 tháng trước đến 12 tháng sau khởi phát. Nhãn chính là 3σ; tôi so đợt nặng với các đợt chỉ vượt 2σ, hai nhóm không chung đợt nào, nên hai đường trùng nhau mới là bằng chứng. 1997: cả hai nhóm tích tụ {vn(bt['nang'].loc['1997', 'tang_xa_den_gan'], 2, True)} từ xa đến gần. 2020: không có tích tụ ở cả hai nhóm, khủng hoảng ập đến cùng lúc với cú sốc. Các ô 1 đến 2 đợt không phải mẫu hình chung. Demo: trang 4, chọn Nặng vs chỉ vượt 2σ.")}
+{notes(f"Dùng khi bị hỏi các làn sóng có giống nhau không, hoặc ngưỡng 2σ thì sao. Mỗi ô là một làn sóng, cùng thang đo. Nhãn chính là 3σ; so đợt nặng với các đợt chỉ vượt 2σ, hai nhóm không chung đợt nào. 1997: cả hai nhóm tích tụ {vn(bt['nang'].loc['1997', 'tang_xa_den_gan'], 2, True)} từ xa đến gần. 2020: không có tích tụ, khủng hoảng ập đến cùng cú sốc. Các ô 1 đến 2 đợt không phải mẫu hình chung.")}
 </section>""")
 
-# ------------------------------------------------------------------ 11 users
-write("users", f"""
-<section id="users" class="alt" data-transition="fade">
-<p class="eyebrow">Mini user study · 2 × 2, 8 người</p>
-<h2>Người dùng có đọc đúng hơn với CRISIS ATLAS không?</h2>
-<table>
-<tr><th style="width:34%;">Nhiệm vụ</th><th style="width:22%;">Chỉ số</th><th style="width:22%;">CRISIS ATLAS</th><th style="width:22%;">Baseline</th></tr>
-<tr><td>US2 · bất ổn trong 12 tháng tới?</td><td>tỷ lệ đúng</td><td>[__%]</td><td>[__%]</td></tr>
-<tr><td>US2</td><td>thời gian trung vị</td><td>[__ giây]</td><td>[__ giây]</td></tr>
-<tr><td>US1 · 3 nước chịu lực lớn nhất</td><td>số nước đúng / 3</td><td>[__]</td><td>[__]</td></tr>
-<tr><td>Cả hai</td><td>độ tự tin trung bình (1–5)</td><td>[__]</td><td>[__]</td></tr>
-</table>
-<p class="lead">“[Trích một ý kiến của người tham gia]”</p>
-<p class="foot">Chỉ mô tả, không kiểm định ý nghĩa thống kê. Số liệu điền sau khi chạy study (trang “Đáp ứng User Stories” tự tổng hợp).</p>
-{notes("CẦN ĐIỀN sau user study. Nêu: 8 người, hai giao diện, hai loại nhiệm vụ (US2 phán đoán Blind Replay, US1 3 nước chịu ngoại lực lớn nhất); độ chính xác, thời gian, độ tự tin; một hai ý kiến trích. Với 8 người tôi chỉ mô tả, không tuyên bố ý nghĩa thống kê. Nếu giao diện mới không hơn: nói thẳng và nêu lý do. Thời lượng 1 phút 30.")}
-</section>""")
-
-# ------------------------------------------------------------------ 12 limits
-lim = [("Ngưỡng σ gộp cho mọi nước", "ngưỡng riêng từng nước, độ nhạy khác nhau"),
-       ("Nhãn theo mất giá cộng dồn 12 tháng", "bỏ sót mất giá dàn trải (Brazil, Nam Phi 2015)"),
-       ("Mở rộng danh sách làn sóng", "14/32 đợt 3σ ngoài mọi làn sóng"),
-       ("Baseline mạnh hơn", "baseline không xem được lịch sử nước khác"),
-       ("Ablation có / không nợ ngắn hạn", "proxy yếu ở Argentina, Thái Lan, Nam Phi"),
-       ("Lợi suất 10 năm cho lực Fed", "không thấy cú sốc taper tantrum 2013"),
-       ("Loại định giá khỏi dự trữ", "7/32 đợt khởi phát do dự trữ nhiều hơn tỷ giá")]
-trs = "\n".join(f"<tr><td>{a}</td><td>{c}</td></tr>" for a, c in lim)
-write("limits", f"""
-<section id="limits" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Giới hạn</p>
-<h2>Bảy hướng cố ý để lại, vì làm lúc này là đổi kết quả sau khi đã xem số liệu</h2>
-<table>
-<tr><th style="width:45%;">Hướng chưa làm</th><th style="width:55%;">Hạn chế nó để lại</th></tr>
-{trs}
-</table>
-<p>Ngoài ra: 32 đợt 3σ, dồn ở 1997 và 2008; Blind Replay là giả thời gian thực (không có dữ liệu theo phiên bản công bố); đối chiếu Laeven & Valencia chỉ ở mức mô tả.</p>
-{notes("Lời thoại: Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ 32 đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; đối chiếu nhãn với Laeven và Valencia 2018 chỉ ở mức mô tả; Blind Replay là giả thời gian thực. Có bảy hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu. Bước tiếp theo là dự báo ngoài mẫu và một baseline mạnh hơn.")}
-</section>""")
-
-# ------------------------------------------------------------------ 13 end
-write("end", f"""
-<section id="end" class="dark" style="justify-content:center; gap:40px;">
-<p class="eyebrow">Kết</p>
-<p class="quote">Ngoại lực không đập đều. Cùng một cú sốc, nước phơi nhiễm cao hứng nhiều hơn, nhưng lực lớn không tự kéo theo đổ vỡ.</p>
-<p class="lead">Bước tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố, và một baseline mạnh hơn.</p>
-<p>App: [link Streamlit] · Mã nguồn: [link repo, sau user study] · Cảm ơn thầy cô, em xin nhận câu hỏi.</p>
-{notes("Kết và chuyển sang hỏi đáp. Bảng câu hỏi dự kiến nằm ở docs/kich_ban_bao_ve_v2.md mục 4.")}
+# ---------------------------------------------------------------- nhãn có đáng tin không (L&V 2018, Chile 8/2007)
+lvc = pd.read_csv(ROOT / "reports/laeven_valencia_currency_check.csv", encoding="utf-8-sig")
+lve = pd.read_csv(ROOT / "reports/laeven_valencia_currency_check_emp.csv", encoding="utf-8-sig")
+n_lv, n_lv3 = len(lvc), int(lvc.emp3_near.notna().sum())
+n_lv32 = int((lvc.emp3_near.notna() | lvc.emp2_near.notna()).sum())
+n_e, n_e_lv = len(lve), int(lve.lv_start_near.notna().sum())
+write("labels", f"""
+<section id="labels" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Dự phòng · trang 12 “Đối chiếu nhãn”</p>
+<h2>Nhãn EMP khớp phần lớn khủng hoảng tiền tệ của Laeven & Valencia, lệch ở chỗ định nghĩa khác</h2>
+<div class="row" style="gap:48px;">
+<div class="stat"><p class="big orange">{n_lv3}/{n_lv}</p><p>khủng hoảng tiền tệ L&V 2018 (1995–2017) có đợt EMP 3σ gần ({n_lv32}/{n_lv} nếu tính 2σ)</p></div>
+<div class="stat"><p class="big">{n_e_lv}/{n_e}</p><p>đợt EMP 3σ đến 2017 có khủng hoảng L&V gần; phần lệch dồn ở Ấn Độ và Chile, hai nước L&V không ghi khủng hoảng nào</p></div>
+</div>
+<div class="card"><h3>Chile 8/2007: dự trữ giảm 15% trong một tháng, tỷ giá đứng yên</h3>
+<p class="small">Bản tin tháng 11/2007 của Ngân hàng Trung ương Chile (tr. 99): dự trữ giảm 2.819 triệu USD, trong đó 2.726 triệu do ngân hàng thương mại rút tiền gửi đô la tại ngân hàng trung ương; bán ngoại tệ bằng 0. Nhãn đúng công thức nhưng không phải áp lực lên đồng peso: đây là giới hạn của thành phần dự trữ.</p></div>
+<p class="foot">L&V theo năm, EMP theo tháng; cửa sổ ghép ±1 năm đặt trước. L&V không phải đáp án. Nguồn: trang 12.</p>
+{notes("Dùng khi bị hỏi nhãn có đáng tin không. Đối chiếu ở mức mô tả với Laeven và Valencia 2018 (khủng hoảng tiền tệ theo năm, đến 2017). Bốn kiểu lệch đều do định nghĩa, không thấy lỗi tính. Ca Chile 8/2007 đã xác minh nguyên nhân từ nguồn của ngân hàng trung ương. Nhãn chốt từ đầu nên không chỉnh theo L&V.")}
 </section>""")
 
 print("ok", sorted(p.name for p in SL.iterdir()))
