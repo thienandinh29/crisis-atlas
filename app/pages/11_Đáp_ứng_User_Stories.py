@@ -23,13 +23,23 @@ def _role_scenario(sid: str) -> None:
     st.markdown(f"**Đầu ra:** {r['output']}")
     months = settings()["us1_watch"]["scenario_months"]
     for m, col in zip(months, st.columns(len(months)), strict=True):
-        sc = role_scenarios.us1_scenario(m)
         with col:
-            st.markdown(f"**Chạy thật: đứng ở {m}** (danh sách lấy từ dữ liệu đến hết {m}; cột cuối là đối chiếu, dùng tương lai)")
-            st.dataframe(sc["table"], hide_index=True, width="stretch")
-            st.caption(f"Trong danh sách và khởi phát 3σ sau đó: {_names(sc['hit3'])}; chỉ vượt 2σ: {_names(sc['hit2'])}; "
-                       f"không có gì: {_names(sc['quiet'])}. Khởi phát 3σ nhưng không có trong danh sách: "
-                       f"{_names([f'{c} {d}' for c, d in sc['missed3']])}.")
+            if sid == "US1":
+                sc = role_scenarios.us1_scenario(m)
+                st.markdown(f"**Chạy thật: đứng ở {m}** (danh sách lấy từ dữ liệu đến hết {m}; cột cuối là đối chiếu, dùng tương lai)")
+                st.dataframe(sc["table"], hide_index=True, width="stretch")
+                st.caption(f"Trong danh sách và khởi phát 3σ sau đó: {_names(sc['hit3'])}; chỉ vượt 2σ: {_names(sc['hit2'])}; "
+                           f"không có gì: {_names(sc['quiet'])}. Khởi phát 3σ nhưng không có trong danh sách: "
+                           f"{_names([f'{c} {d}' for c, d in sc['missed3']])}.")
+            else:
+                sc = role_scenarios.us2_scenario(m)
+                st.markdown(f"**Chạy thật: đứng ở {m}**, xem 5 nước trong danh sách của US1 (bằng chứng đến hết {m}; "
+                            "cột cuối là đối chiếu, dùng tương lai)")
+                st.dataframe(sc["table"], hide_index=True, width="stretch")
+                st.caption(f"Quy tắc đặt trước: cảnh báo khi cả dải Lift qua k nằm trên "
+                           f"{settings()['us2_role']['warn_if_lift_lo_above']:g} (tỷ lệ nền π = {sc['pi']:.3f}). "
+                           f"Cảnh báo đúng: {_names(sc['hit'])}; cảnh báo nhưng không có gì: {_names(sc['false_alarm'])}; "
+                           f"không cảnh báo nhưng khởi phát 3σ: {_names(sc['missed'])}; không cảnh báo, không có gì: {_names(sc['quiet'])}.")
     st.markdown("**Không làm được:**\n" + "\n".join(f"- {x}" for x in r["cannot"]))
     st.markdown(f"**Mức đáp ứng của vai này:** {r['level']}")
     st.caption("Đối chiếu ở hai tháng là minh họa mô tả, không phải đánh giá khả năng dự báo: hai tháng này lấy theo câu chuyện Fed đã chốt "

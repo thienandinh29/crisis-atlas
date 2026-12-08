@@ -174,6 +174,11 @@ us1_watch:
   list_size: 5                      # kịch bản US1 (trang 11): số nước đầu danh sách được đối chiếu
   scenario_months: ["2018-02", "2022-03"]   # theo câu chuyện Fed đã chốt 2026-12-06: 2018 chính, 2022 đối chiếu (tháng Fed bắt đầu tăng)
 
+# Kịch bản US2 (trang 11), thêm 2026-12-09, đặt trước khi chạy: chuyên viên xem từng nước trong danh sách US1 ở các tháng
+# us1_watch.scenario_months và "cảnh báo" khi cả dải Lift qua k (k = 10–50) nằm trên mức này (1 = bằng tỷ lệ nền).
+us2_role:
+  warn_if_lift_lo_above: 1.0
+
 user_study:
   n_true: 4                  # ca có khởi phát khủng hoảng trong 12 tháng sau (cách khởi phát 6 tháng)
   n_false: 4                 # "báo động giả": tháng bình thường nhưng căng thẳng gần đây cao (EMP/ngưỡng lớn nhất trong 12 tháng)

@@ -476,3 +476,32 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Kéo thanh "Đến tháng" qua 360 tháng hơi vụng; chưa có ô nhập tháng.
   - Đối chiếu chỉ ở 2 tháng, nên đây là minh họa, không phải đánh giá khả năng dự báo.
 - **Sửa lỗi sót từ PR #13:** `tests/test_app.py::test_page5_study_mode_hides_country_and_year` hỏng sau khi app yêu cầu mã người tham gia mới hiện ca. Lần đó mình báo "toàn bộ test đạt" là sai: lệnh chạy nền đọc mã thoát của `tail` chứ không phải của pytest, nên lỗi bị che. Đã sửa test (đặt mã P1). Toàn bộ test giờ đạt: 196 đạt, có file đáp án, đọc đúng mã thoát của pytest.
+
+## 2026-12-09 · User story theo vai: US2 (chuyên viên phân tích) (nhánh `feat/us2-role-scenario`)
+
+- Đã merge PR #14 (US1). Để không tự chọn ca có lợi, chuyên viên nối tiếp quy trình của US1: xem đúng 5 nước trong danh sách theo dõi của US1 ở 2018-02 và 2022-03.
+- **Đi qua bằng vai US2.** Phát hiện:
+  - (1) **Module 3 ở chế độ Blind Replay lộ tương lai.** Bản đồ hiện mọi điểm đến 2024 kèm pha khủng hoảng, và ô thông tin ghi "Pha: Tiền khủng hoảng" cho Thổ Nhĩ Kỳ 2018-02, tức là báo trước khủng hoảng 8/2018. Module 5 thì đã làm đúng.
+  - (2) Bảng giai đoạn tương tự chỉ ghi "có/không", chưa nói các giai đoạn đó kết thúc ra sao.
+  - (3) Chưa có cách mang bằng chứng ra để viết báo cáo.
+  - (4) Module 4 vẽ mọi làn sóng 1995–2024. Chưa sửa; đã ghi trong các bước của kịch bản.
+- **Sửa:**
+  - (1) `data.state_space_as_of`: Module 3 ở chế độ Blind Replay đứng ở tháng hiện tại của quỹ đạo, bỏ mọi tháng sau đó, và pha của 12 tháng gần nhất là "Chưa biết kết quả", như bản đồ của Blind Replay.
+  - (2) `analog_table` thêm "sau bao lâu" và "EMP cao nhất 12 tháng sau so với ngưỡng". Cả hai nằm trong 12 tháng sau giai đoạn tương tự, nên đã xảy ra trước t (có assert).
+  - (3) `replay.evidence_note`: nút "Tải ghi chú bằng chứng" (Markdown) ở chế độ tự do của Blind Replay, có Lift, 5 giai đoạn tương tự với kết cục, và giới hạn. Không có ở chế độ nghiên cứu.
+- **Trang 11:** thêm "Đứng ở vai chuyên viên". Quy tắc đặt trước trong config (`us2_role.warn_if_lift_lo_above: 1.0`): cảnh báo khi cả dải Lift qua k nằm trên tỷ lệ nền.
+  - 2018-02: cảnh báo Argentina (Lift 5,15, dải 3,66–5,72, 2/5 giai đoạn tương tự có khủng hoảng); đúng, Argentina khởi phát 3σ tháng 8/2018. **Bỏ sót Thổ Nhĩ Kỳ** (Lift 0, 0/5), dù nước này cũng khởi phát tháng 8/2018. Hàn Quốc, Chile, Nam Phi không cảnh báo; Nam Phi chỉ vượt 2σ.
+  - 2022-03: không cảnh báo nước nào, và không nước nào trong 5 nước khởi phát 3σ.
+  - Mức đáp ứng: đủ ở bước so sánh và xem kết cục; một phần ở bước "có căn cứ", vì căn cứ yếu.
+- **Test:** `tests/test_us2_role.py` (6 test):
+  - Module 3 không lộ pha hiện tại;
+  - kết cục của giai đoạn tương tự nhất quán và đã biết ở t;
+  - ghi chú không nhắc tháng nào sau t;
+  - số liệu kịch bản khớp dữ liệu;
+  - trang 11 có cả hai vai; nút ghi chú chỉ có ở chế độ tự do.
+  - Sửa số đếm trong một test US1 (giờ có 4 lần chạy thật: 2 tháng × 2 vai).
+- **Chưa kiểm chứng:**
+  - Module 4 chưa có chế độ đứng ở một tháng.
+  - Ghi chú bằng chứng mới thử trên Argentina 2018-02.
+  - Chưa chụp lại ảnh cho báo cáo.
+  - Trên trình duyệt, khung xem hẹp nên chỉ thấy 3 cột đầu của bảng; AppTest xác nhận đủ 5 cột.

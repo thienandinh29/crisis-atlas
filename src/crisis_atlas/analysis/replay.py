@@ -114,7 +114,44 @@ def analog_table(rd: ReplayData, i: int, n: int = 5) -> pd.DataFrame:
     out["outcome"] = np.where(a["y"].to_numpy() > 0, "có", "không")  # khởi phát trong 12 tháng sau
     out["months_ago"] = ((t.year - out["date"].dt.year) * 12 + (t.month - out["date"].dt.month)).astype(int)
     assert (out["date"] + pd.DateOffset(months=HORIZON) <= t).all()  # kết quả của giai đoạn tương tự đã biết ở t
+    # giai đoạn đó kết thúc ra sao (US2), chỉ trong HORIZON tháng sau nó, nên đều đã xảy ra trước t
+    rows = a["row"].to_numpy()
+    nxt = next_onset(rd.df.loc[rows], rd.episodes, 3.0)["onset_idx"].to_numpy()
+    out["months_to_onset"] = np.where(nxt >= 0, nxt - rd.df.loc[rows, "month_idx"].to_numpy(), np.nan)
+    peaks = []
+    for c, d in zip(out["country"], out["date"], strict=True):
+        w = rd.df[(rd.df.country == c) & (rd.df.date > d) & (rd.df.date <= d + pd.DateOffset(months=HORIZON))]
+        assert w["date"].max() <= t
+        peaks.append(float((w["emp"] / w["thr_3s"]).max()))
+    out["peak_emp_ratio"] = peaks
     return out
+
+
+def evidence_note(rd: ReplayData, i: int, names: dict[str, str]) -> str:
+    """Ghi chú bằng chứng cho báo cáo cảnh báo (US2), chỉ từ thông tin có đến hết tháng t. Không có nhãn của t."""
+    row = rd.df.loc[i]
+    t, c = row["date"], row["country"]
+    lf = current_lift(rd, i)
+    an = analog_table(rd, i)
+    lift = ("chưa tính (không đủ láng giềng đã biết kết quả)" if pd.isna(lf["lift"]) else
+            f"{lf['lift']:.2f} (khoảng qua k = 10–50: {lf['lo']:.2f}–{lf['hi']:.2f}; tỷ lệ nền π = {lf['pi']:.3f}; 1 = bằng tỷ lệ nền)")
+    lines = [f"# Ghi chú bằng chứng: {names[c]} ({c}), tháng {t:%Y-%m}", "",
+             f"Chỉ dùng thông tin có đến hết {t:%Y-%m}. Bản đồ và chuẩn hóa fit đến {settings()['period']['calibration_end']} rồi đóng băng.", "",
+             "## Vùng lân cận trong quá khứ", f"- Neighborhood Lift: {lift}", "",
+             "## Năm giai đoạn lịch sử gần nhất (không gian gốc) và kết cục của chúng", "",
+             "| Giai đoạn | Khoảng cách | Khởi phát 3σ trong 12 tháng sau? | Sau bao lâu | EMP cao nhất 12 tháng sau (so ngưỡng 3σ) |",
+             "| --- | --- | --- | --- | --- |"]
+    for r in an.itertuples():
+        after = "" if pd.isna(r.months_to_onset) else f"{int(r.months_to_onset)} tháng"
+        lines.append(f"| {names[r.country]} {r.date:%Y-%m} | {r.distance:.2f} | {r.outcome} | {after} | {r.peak_emp_ratio:.2f} |")
+    n_yes = int((an["outcome"] == "có").sum())
+    lines += ["", f"{n_yes}/{len(an)} giai đoạn tương tự có khởi phát khủng hoảng trong 12 tháng sau.", "",
+              "## Giới hạn (ghi vào báo cáo)",
+              "- Đây là mô tả vùng lân cận trong quá khứ, không phải xác suất hay dự báo.",
+              "- Trên toàn mẫu, Lift của tháng tiền khủng hoảng gần như bằng tháng bình thường (ở không gian kết hợp D, chênh lệch chỉ "
+              "+0,01); một Lift cao là dấu hiệu cần xem kỹ, Lift thấp không có nghĩa là an toàn.",
+              "- Chỉ có 32 đợt khủng hoảng 3σ trong 12 nước; biến năm công bố trễ 12–18 tháng; không có dữ liệu theo phiên bản công bố."]
+    return "\n".join(lines) + "\n"
 
 
 def reveal(rd: ReplayData, i: int) -> dict:

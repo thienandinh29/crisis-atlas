@@ -54,10 +54,17 @@ with tab3:
         "Giai đoạn": [f"Nước {chr(65 + n)}, cách đây {m} tháng" if case.study else f"{names[c]} {d:%Y-%m}"
                       for n, (c, d, m) in enumerate(zip(an.country, an.date, an.months_ago, strict=True))],
         "Khoảng cách (không gian gốc)": an.distance.round(2),
-        "Khởi phát khủng hoảng trong 12 tháng sau đó?": an.outcome})
+        "Khởi phát khủng hoảng trong 12 tháng sau đó?": an.outcome,
+        "Sau bao lâu (tháng)": an.months_to_onset.astype("Int64"),
+        "EMP cao nhất 12 tháng sau (1 = ngưỡng 3σ)": an.peak_emp_ratio.round(2)})
     st.dataframe(show, hide_index=True, width="stretch")
     st.caption("5 giai đoạn lịch sử gần nhất, mỗi nước một giai đoạn, chỉ lấy từ những tháng đã biết kết quả; cùng quy tắc loại láng giềng như Lift "
-               "(không lấy cùng nước trong ±12 tháng, cùng làn sóng, hay tháng khủng hoảng/hậu khủng hoảng).")
+               "(không lấy cùng nước trong ±12 tháng, cùng làn sóng, hay tháng khủng hoảng/hậu khủng hoảng). "
+               "Hai cột cuối cho biết giai đoạn đó kết thúc ra sao: khởi phát sau bao lâu, và áp lực ngoại hối lên cao tới đâu so với ngưỡng 3σ "
+               "trong 12 tháng sau nó (dưới 1 là có áp lực nhưng chưa tới ngưỡng). Cả hai đều đã xảy ra trước tháng đang xem.")
+    if not case.study:
+        st.download_button("Tải ghi chú bằng chứng cho báo cáo (Markdown)", rp.evidence_note(rd, i, names).encode("utf-8"),
+                           f"bang_chung_{case.country}_{case.month}.md", "text/markdown", key=f"rp_note_{case.key}")
 
 rui.answer_and_reveal(rd, case, i)
 rui.session_log(case.study)
