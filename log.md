@@ -427,3 +427,9 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Chile 8/2007:** đã tìm ra nguyên nhân. Bản tin tháng 11/2007 của Ngân hàng Trung ương Chile, tr. 99, cho thấy −2.726 triệu trên tổng −2.819 triệu USD đến từ việc ngân hàng thương mại rút tiền gửi tại Ngân hàng Trung ương; mua bán ngoại tệ với ngân hàng bằng 0. Đã ghi vào `docs/case_doi_chieu_nhan_LV.md` mục 6 và câu trả lời Q&A trong `docs/kich_ban_bao_ve_v2.md`. Nhãn không đổi.
 - **Rà nguồn chương 2 và ngày tải file tay:** xem `docs/ra_soat_nguon.md`. Tên tác giả Ostrensky & da Frota (2023) đã xác nhận. Chỉ số của Eichengreen–Rose–Wyplosz có thêm lãi suất, nên câu mô tả trong báo cáo chưa đủ. Danh mục thiếu L&V 2018. File Word không bị sửa. Đồng thời sửa tên file Chinn–Ito trong `data/external/README.md`.
 - **Chưa kiểm chứng:** mới đọc tóm tắt các bài, chưa đọc toàn văn; KLR 1998, Rey, Caldara–Iacoviello, Munzner chưa tra lại. Mối liên hệ giữa Chile 8/2007 và đợt khan hiếm thanh khoản đô la tháng 8/2007 là suy luận của mình. Lỗi phải bấm hai lần trên bản đồ chưa tái hiện lại lần nữa.
+
+## 2026-12-08 · Chốt cách giải thích EMP không có lãi suất (cùng nhánh `chore/self-checks`)
+
+- Bạn chốt: công thức EMP trong đề xuất là dạng hai thành phần của Kaminsky, Lizondo và Reinhart (1998). Lý do bỏ lãi suất: lãi suất thị trường theo tháng ở các nước mới nổi thường thiếu hoặc bị điều tiết hành chính.
+- `docs/ra_soat_nguon.md` thêm mục 1.1, có câu thay thế cho mục 2.1 của báo cáo; file Word không sửa. `docs/kich_ban_bao_ve_v2.md` thêm một dòng hỏi đáp.
+- Chưa kiểm chứng: lý do lấy từ hai bài tổng quan (Vlaar, Tanner), chưa đọc toàn văn KLR 1998. Chưa kiểm xem 12 nước có chuỗi lãi suất theo tháng hay không, nên không nói đồ án thiếu số liệu lãi suất.

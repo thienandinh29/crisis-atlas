@@ -181,4 +181,4 @@ Decisions taken with the user (2026-12-05):
 - [x] Packages rebuilt at 6ba9e33 (public, study zip); package tests pass; zip copied to `dist/` of the main checkout
 - [x] Chile 8/2007 reserves cause found (central bank bulletin Nov 2007, p. 99): banks withdrew dollar deposits at the central bank, no FX sales. Recorded in the case doc and defense Q&A
 - [x] Chapter 2 sources and manual-download dates reviewed: `docs/ra_soat_nguon.md` (Word file not touched)
-- Open question: the EMP drops the interest-rate component of Eichengreen-Rose-Wyplosz; the reason is not written anywhere yet
+- Decided 2026-12-08: the EMP is the two-component Kaminsky-Lizondo-Reinhart (1998) form; interest rates left out because monthly market rates in emerging markets are often missing or administered (two review papers, KLR full text not read). Wording in `docs/ra_soat_nguon.md` 1.1 and a defense Q&A row; adding rates stays a limitation, not run
