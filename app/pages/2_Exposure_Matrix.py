@@ -18,17 +18,29 @@ def _load():
 panel, episodes, emp_ratio = _load()
 names = data.country_names()
 channels = list(settings()["transmission_channels"])
+now = ui.blind_now()
+if now is not None:  # Blind Replay: đứng ở tháng `now`, chuẩn hóa đóng băng đến calibration_end, không có gì sau `now`
+    episodes = episodes[episodes.onset <= now]
+    emp_ratio = emp_ratio.loc[:, emp_ratio.columns <= now]
+
+
+def _z(ch: str):
+    return data.exposure_matrix(panel, ch, as_of=now, frozen=now is not None)
+
 
 st.header("2 · Exposure Matrix")
 st.caption("Ai hứng đòn nặng nhất, qua kênh nào? Cùng một cú sốc toàn cầu nhưng màu khác nhau theo hàng, vì mỗi nước phơi nhiễm khác nhau. "
            "Mỗi tab là một kênh trong ma trận truyền dẫn; chấm trắng viền đen là tháng khởi phát khủng hoảng (3σ). "
            "Ô đậm là ngoại lực hiệu dụng cao (cam) hoặc thấp (xanh dương) so với mọi nước-tháng của cùng kênh.")
+if now is not None:
+    st.info(f"**Chế độ Blind Replay: bạn đang đứng ở tháng {now:%Y-%m}.** Không hiện tháng nào sau đó, kể cả các đợt khởi phát. "
+            f"Z-score chuẩn hóa trên 1995 → {data.calibration_end():%Y-%m} rồi đóng băng. Đổi tháng đứng bằng thanh \"Đến tháng\" ở thanh bên.")
 
 tabs = st.tabs([data.CHANNEL_LABELS[c] for c in channels])
 changed = False
 for ch, tab in zip(channels, tabs, strict=True):
     with tab:
-        z, raw, expo = data.exposure_matrix(panel, ch)
+        z, raw, expo = _z(ch)
         st.markdown(f"**Cơ chế:** {settings()['transmission_channels'][ch]['mechanism']}")
         fig = figures.exposure_fig(z, raw, expo, episodes, names, data.CHANNEL_UNITS[ch],
                                    ui.get_time_range(), ui.get_country())
@@ -61,7 +73,7 @@ if qty == "emp":
     extra = pd.Series("<br>1 = EMP chạm ngưỡng 3σ của nước đó", index=vals.index)
     cb_title, what = "EMP / ngưỡng 3σ", "chỉ số áp lực ngoại hối EMP so với ngưỡng 3σ"
 else:
-    zq, rawq, expoq = data.exposure_matrix(panel, qty)
+    zq, rawq, expoq = _z(qty)
     vals = zq[t]
     extra = pd.Series([f"<br>ngoại lực = {rawq.at[c, t]:.3g}<br>phơi nhiễm = {expoq.at[c, t]:.3g}" for c in vals.index], index=vals.index)
     cb_title, what = "z-score", f"ngoại lực hiệu dụng kênh {data.CHANNEL_LABELS[qty]}"
@@ -77,6 +89,19 @@ st.caption("Màu theo mã ISO-3 của 12 nước (cam = cao, xanh dương = th�
            "Viền đỏ sẫm = có khởi phát khủng hoảng 3σ trong đúng tháng này; viền xanh = quốc gia đang chọn: **bấm một nước để chọn nước đó, "
            "heatmap phía trên sẽ tô sáng hàng của nước đó** (nên bấm vào mã nước, không kéo chuột). Bản đồ vẽ từ ranh giới Natural Earth 110m đóng gói trong repo nên không cần mạng. "
            "Nguồn: data/processed/panel.csv, labels.csv; ranh giới: Natural Earth (public domain).")
+
+# ---------------------------------------------------------------- US1: nước nào dễ tổn thương nhất ở tháng đang xem
+wcfg = settings()["us1_watch"]
+st.subheader(f"Danh sách theo dõi ở tháng {month}: nước nào chịu ngoại lực lớn ở nhiều kênh nhất?")
+watch = data.vulnerability_table({ch: _z(ch)[0] for ch in channels}, t, names)
+n_top, which = f"Số kênh trong top {wcfg['top']}", f"Các kênh trong top {wcfg['top']}"
+st.dataframe(watch, hide_index=True, width="stretch")
+lead = watch.iloc[0]
+st.caption(f"Mỗi ô: áp lực dương trung bình (z) của kênh đó trong {wcfg['window_months']} tháng tính đến hết {month}; không dùng tháng nào sau đó. "
+           f"Xếp theo số kênh mà nước nằm trong {wcfg['top']} nước đầu, rồi theo thứ hạng trung bình; không so z giữa các kênh vì mỗi kênh một thang. "
+           f"Đầu bảng: {lead['Nước']} ({lead[n_top]} kênh: {lead[which]}). "
+           "Đây là áp lực đang có, **không phải xác suất khủng hoảng**: đồ án chỉ mô tả, không dự báo. "
+           "Dùng làm danh sách cần xem kỹ, rồi đối chiếu Module 3 và Blind Replay cho từng nước.")
 if changed:
     st.rerun()
 ui.sidebar_controls()
@@ -85,7 +110,7 @@ a, b = ui.get_time_range()
 st.subheader(f"Khoảng đang chọn: {a:%Y-%m} → {b:%Y-%m}")
 cols = st.columns(len(channels))
 for ch, col in zip(channels, cols, strict=True):
-    z, _, _ = data.exposure_matrix(panel, ch)
+    z, _, _ = _z(ch)
     with col:
         st.markdown(f"**{data.CHANNEL_LABELS[ch]}**")
         st.caption("3 nước chịu áp lực lớn nhất trong khoảng chọn")

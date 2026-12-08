@@ -40,6 +40,25 @@ def load_spectrum() -> pd.DataFrame:
     return pd.read_csv(PROCESSED_DIR / "force_spectrum.csv", parse_dates=["date"])
 
 
+def calibration_end() -> pd.Timestamp:
+    return pd.Timestamp(settings()["period"]["calibration_end"] + "-01")
+
+
+def replay_start() -> pd.Timestamp:
+    return pd.Timestamp(settings()["period"]["replay_start"] + "-01")
+
+
+def spectrum_as_of(spec: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
+    """Module 1 ở chế độ Blind Replay: z chuẩn hóa bằng trung bình và độ lệch chuẩn đến calibration_end rồi đóng băng,
+    và bỏ mọi tháng sau `now` (người xem đứng ở tháng `now`, không thấy tương lai)."""
+    out = spec[spec["date"] <= now].copy()
+    calib = spec["date"] <= calibration_end()
+    for c in [c for c in spec.columns if c.startswith("raw_")]:
+        ref = spec.loc[calib, c]
+        out["z_" + c[4:]] = (out[c] - ref.mean()) / ref.std()
+    return out
+
+
 def load_episodes(k: float = 3.0) -> pd.DataFrame:
     """Các đợt có khởi phát trong cửa sổ nghiên cứu, 12 nước chính."""
     e = pd.read_csv(ROOT / "reports" / "emp_episodes.csv", parse_dates=["onset", "end", "peak_month"])
@@ -57,21 +76,49 @@ def onset_counts(episodes: pd.DataFrame, months: pd.DatetimeIndex) -> pd.Series:
     return episodes.groupby("onset").size().reindex(months, fill_value=0)
 
 
-def exposure_matrix(panel: pd.DataFrame, channel: str, *,
-                    as_of: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def exposure_matrix(panel: pd.DataFrame, channel: str, *, as_of: pd.Timestamp | None = None,
+                    frozen: bool = False) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Ngoại lực hiệu dụng của một kênh: (z-score, giá trị thô, phơi nhiễm) dạng nước × tháng.
 
     z-score dùng chung một thang cho mọi nước. Nếu có as_of, chỉ dùng các tháng đến hết mốc đó.
+    frozen=True (chế độ Blind Replay): trung bình và độ lệch chuẩn lấy từ các tháng đến calibration_end rồi đóng băng.
     """
+    col = f"E_{channel}"
+    if frozen:
+        ref = panel[panel["date"] <= calibration_end()][col]
+        mu, sd = ref.mean(), ref.std()
     if as_of is not None:
         panel = panel[panel["date"] <= as_of]
-    col = f"E_{channel}"
     raw = panel.pivot(index="country", columns="date", values=col).reindex(core_countries())
-    z = (raw - raw.stack().mean()) / raw.stack().std()
+    if not frozen:
+        mu, sd = raw.stack().mean(), raw.stack().std()
+    z = (raw - mu) / sd
     exp_col = settings()["transmission_channels"][channel]["exposure"]
     expo = (panel.pivot(index="country", columns="date", values=exp_col).reindex(core_countries())
             if exp_col else pd.DataFrame(1.0, index=raw.index, columns=raw.columns))
     return z, raw, expo
+
+
+def vulnerability_table(zs: dict[str, pd.DataFrame], month: pd.Timestamp, names: dict[str, str],
+                        window: int | None = None, top: int | None = None) -> pd.DataFrame:
+    """Bảng theo dõi của US1 tại tháng `month`, chỉ dùng các tháng đến hết `month`.
+
+    Mỗi ô = áp lực dương trung bình (phần dương của z) trong `window` tháng gần nhất của kênh đó, cùng cách tính với bảng
+    "3 nước đầu" của Module 2 (ngoại lực là thay đổi theo tháng nên một tháng lẻ rất nhiễu). Xếp theo số kênh mà nước nằm
+    trong `top` nước đầu, rồi theo thứ hạng trung bình qua các kênh. Không so z giữa các kênh với nhau vì mỗi kênh một thang.
+    Chỉ mô tả áp lực đang có, không phải xác suất khủng hoảng. window, top: config `us1_watch`."""
+    cfg = settings()["us1_watch"]
+    window, top = window or cfg["window_months"], top or cfg["top"]
+    lo = month - pd.DateOffset(months=window - 1)
+    sc = pd.DataFrame({CHANNEL_LABELS[ch]: z.loc[:, (z.columns >= lo) & (z.columns <= month)].clip(lower=0).mean(axis=1)
+                       for ch, z in zs.items()})
+    ranks = sc.rank(ascending=False, method="min")
+    n_top = f"Số kênh trong top {top}"
+    out = sc.round(2).assign(**{n_top: (ranks <= top).sum(axis=1), "Thứ hạng TB": ranks.mean(axis=1).round(1),
+                                f"Các kênh trong top {top}": [", ".join(c for c in sc.columns if ranks.at[i, c] <= top) or "—"
+                                                              for i in sc.index]})
+    out = out.sort_values([n_top, "Thứ hạng TB"], ascending=[False, True])
+    return out.rename(index=lambda c: f"{names[c]} ({c})").rename_axis("Nước").reset_index()
 
 
 def month_options() -> list[str]:

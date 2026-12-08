@@ -166,6 +166,14 @@ anti_leakage:
   sensitivity_drop_fx_and_reserves: true
 
 # Mini user study: chọn ca (script select_cases.py). Quy tắc cố định trước khi xem kết quả.
+# Danh sách theo dõi của US1 (Module 2, dưới bản đồ), thêm 2026-12-08. Ngoại lực theo kênh là thay đổi theo tháng nên lấy
+# áp lực dương trung bình trong cửa sổ gần nhất, cùng cách tính với bảng "3 nước đầu"; chỉ dùng tháng đến hết tháng đang xem.
+us1_watch:
+  window_months: 12
+  top: 3
+  list_size: 5                      # kịch bản US1 (trang 11): số nước đầu danh sách được đối chiếu
+  scenario_months: ["2018-02", "2022-03"]   # theo câu chuyện Fed đã chốt 2026-12-06: 2018 chính, 2022 đối chiếu (tháng Fed bắt đầu tăng)
+
 user_study:
   n_true: 4                  # ca có khởi phát khủng hoảng trong 12 tháng sau (cách khởi phát 6 tháng)
   n_false: 4                 # "báo động giả": tháng bình thường nhưng căng thẳng gần đây cao (EMP/ngưỡng lớn nhất trong 12 tháng)

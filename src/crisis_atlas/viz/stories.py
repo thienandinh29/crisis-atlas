@@ -91,6 +91,34 @@ WIREFRAMES = {
     "US2": ("wireframe_us2.png", "Wireframe US2: chọn nước và tháng (1), đối chiếu trạng thái với lịch sử (2, 3), đọc các giai đoạn tương tự (4), so các làn sóng (5), rồi tự phán đoán và mở kết quả (6)."),
 }
 
+# ---------------------------------------------------------------- hạng mục 8: kịch bản theo vai
+# Đứng ở vai người dùng: việc họ cần làm, các bước trong app, đầu ra, và điều họ vẫn không làm được.
+# Số liệu của kịch bản không viết ở đây: trang 11 tính từ dữ liệu (crisis_atlas.analysis.role_scenarios), có test.
+ROLE_SCENARIOS = {
+    "US1": {
+        "job": "Quyết định giảm tỷ trọng ở thị trường dễ tổn thương **trước khi** áp lực bùng phát, nên chỉ được dùng những gì "
+               "đã biết ở tháng ra quyết định.",
+        "steps": [
+            "Thanh bên: chọn chế độ **Blind Replay**, kéo \"Đến tháng\" về tháng ra quyết định. Module 1 và 2 không còn hiện tháng nào "
+            "sau đó, và chuẩn hóa đóng băng đến hết 2005.",
+            "Module 1: lực toàn cầu nào đang tích tụ (ví dụ lãi suất Fed tăng liên tục trong 12 tháng).",
+            "Module 2: tab của kênh tương ứng cho thấy nước nào hứng lực đó nặng nhất. **Danh sách theo dõi** dưới bản đồ gộp "
+            "5 kênh: nước nào nằm trong 3 nước đầu ở nhiều kênh nhất trong 12 tháng gần đây.",
+            "Bản đồ: xem các nước đó nằm ở đâu, có cùng khu vực không.",
+            "Với từng nước trong danh sách: mở Module 3 hoặc Blind Replay để xem trạng thái trong nước (đó là việc của US2).",
+        ],
+        "output": "Một danh sách ngắn các nước cần xem kỹ, kèm kênh gây áp lực (Fed, USD, VIX, dầu, địa chính trị).",
+        "cannot": [
+            "Không cho xác suất khủng hoảng và không dự báo: danh sách xếp theo áp lực đang có, không theo khả năng đổ vỡ.",
+            "Không có dữ liệu danh mục của quỹ (tỷ trọng, thanh khoản), nên không nói được giảm bao nhiêu.",
+            "Kênh địa chính trị không nhân với phơi nhiễm, nên một nước có căng thẳng lớn (Hàn Quốc) có thể đứng đầu dù nền kinh tế vững.",
+            "Biến năm (nợ ngắn hạn, mở cửa vốn) trễ 12–18 tháng; proxy nợ ngắn hạn yếu ở Argentina, Thái Lan và Nam Phi.",
+        ],
+        "level": "Đủ ở bước nhận diện (lực nào, nước nào, qua kênh nào, không dùng tương lai). Một phần ở bước quyết định: "
+                 "app thu hẹp danh sách, còn quyết định cần thêm dữ liệu của quỹ và đánh giá trong nước của từng nước.",
+    },
+}
+
 # ---------------------------------------------------------------- hạng mục 8: đáp ứng User Stories
 EVAL_COLUMNS = ["Tiêu chí (từ câu chữ của story)", "Module đáp ứng", "Mức đáp ứng", "Bằng chứng"]
 LEVELS = ["Đủ", "Một phần", "Chưa đánh giá"]
@@ -101,8 +129,9 @@ EVALUATION = {
          "Thay đổi 12 tháng làm các đợt Fed thắt chặt 2004–06, 2017–18, 2022 hiện thành khối liền (ảnh item1_m1_light.jpg)."),
         ("Biết nước nào phơi nhiễm nhiều nhất, qua kênh nào", "Module 2 (một tab mỗi kênh, bảng 3 nước), bản đồ", "Đủ",
          "Tháng 10/2008 bản đồ viền đỏ sẫm đúng 6 nước khởi phát; tab VIX tô đậm các nước mở cửa vốn (ảnh item6_map_2008-10_light.jpg)."),
-        ("Quyết định trước khi áp lực bùng phát", "Module 1, 2; forest plot", "Một phần",
-         "Đồ án chỉ mô tả, không dự báo: ở chế độ blind mọi khoảng tin cậy của C − B và D − B đều chứa 0 (ảnh item5_forest_dark.jpg)."),
+        ("Quyết định trước khi áp lực bùng phát", "Module 1, 2 ở chế độ Blind Replay; danh sách theo dõi", "Một phần",
+         "Module 1, 2 đứng được ở một tháng, không dùng tương lai; danh sách theo dõi thu hẹp các nước cần xem (kịch bản theo vai ở trên). "
+         "Nhưng đồ án chỉ mô tả, không dự báo: ở chế độ blind mọi khoảng tin cậy của C − B và D − B đều chứa 0 (ảnh item5_forest_dark.jpg)."),
         ("Đọc ra đúng và nhanh (nhiệm vụ US1 trong user study)", "Module 2 và bản đồ so với baseline 12 đường", "Chưa đánh giá",
          "Điền sau khi chạy user study (bảng kết quả bên dưới tự tính khi có file trong user_study/responses/)."),
     ],

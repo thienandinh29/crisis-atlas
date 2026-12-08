@@ -96,7 +96,7 @@ def test_page5_study_mode_hides_country_and_year():
     if not (ROOT / "user_study" / "cases.csv").exists():
         pytest.skip("chưa chạy scripts/select_cases.py")
     at = AppTest.from_file(PAGE5, default_timeout=300)
-    at.session_state["study_mode"] = True
+    at.session_state["study_mode"], at.session_state["participant"] = True, "P1"  # từ 2026-12-08 phải có mã mới hiện ca
     at.run()
     assert not at.exception
     text = " ".join(str(x.value) for x in [*at.subheader, *at.markdown, *at.caption])

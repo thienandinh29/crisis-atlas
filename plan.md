@@ -189,3 +189,11 @@ Decisions taken with the user (2026-12-05):
 - [x] Fixed before any participant: practice code P0 (config `user_study.practice`, excluded from results); no study item shown before a code is entered; sidebar country/time controls hidden in study mode
 - [x] Participant guide with glossary and coordinator checklist in `user_study/materials/`
 - [ ] Run with 3 people, then write results and update `stories.EVALUATION`
+
+## 2026-12-08 user stories by role (US1 first)
+
+- [x] Reading of rubric 2.3 agreed: judge each story from the user's role (what they can do with the data, whether the app meets their need), one role at a time; user study is supporting evidence
+- [x] US1 walk found the core gap: Modules 1 and 2 ignored Blind Replay mode (future months, full-history z), so the risk director could not stand at a month and decide before the pressure. Fixed: in Blind mode both stop at the month you stand on, z frozen to calibration_end
+- [x] US1 watchlist under the Module 2 map: trailing 12-month positive pressure per channel, ranked by number of channels in the top 3 (config `us1_watch`)
+- [x] Page 11 role scenario for US1, computed from data: 2018-02 list TUR, KOR, CHL, ARG, ZAF (TUR, ARG 3σ in 2018-08; ZAF 2σ); 2022-03 list misses CHL (3σ 2022-06)
+- [ ] US2 role (analyst), next
