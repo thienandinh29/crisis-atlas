@@ -25,6 +25,7 @@ from . import data, figures
 from .colors import TEXT, style
 from .worldmap import choropleth_fig
 
+PRACTICE_ID = "U0 (luyện tập)"
 TASK_TYPES = {"US2": "US2 · nước này có bất ổn trong 12 tháng tới?", "US1": "US1 · 3 nước chịu ngoại lực lớn nhất"}
 QUESTION_US1 = "Trong tháng {month}, theo kênh \"{channel}\", 3 nước nào chịu ngoại lực hiệu dụng lớn nhất?"
 
@@ -37,6 +38,20 @@ def load_tasks() -> pd.DataFrame | None:
 def _load_key() -> pd.DataFrame | None:
     path = ROOT / "user_study" / "us1_tasks_key.csv"
     return pd.read_csv(path) if path.exists() else None
+
+
+def _practice_answer(row) -> list[str]:
+    """Đáp án bài luyện tập: 3 nước có z cao nhất ở tháng đó, đúng z người tham gia thấy (bài luyện tập không bí mật)."""
+    t = pd.Timestamp(row["month"] + "-01")
+    z, _, _ = data.exposure_matrix(data.load_panel(), row["channel"], as_of=t)
+    return list(z[t].dropna().sort_values(ascending=False).index[:3])
+
+
+def _answer(task_id: str, row) -> list[str] | None:
+    if task_id == PRACTICE_ID:
+        return _practice_answer(row)
+    k = _load_key()
+    return None if k is None else k[k["task"] == task_id].iloc[0]["answer"].split()
 
 
 def task_type_selector() -> str:
@@ -76,14 +91,23 @@ def us1_task(interface: str, panel: pd.DataFrame, episodes: pd.DataFrame) -> Non
     st.text_input("Mã người tham gia (P1–P8)", key="_us1_participant",
                   on_change=lambda: st.session_state.update(participant=st.session_state["_us1_participant"].strip().upper()))
     participant = st.session_state["participant"]
-    exp = study_mod.expected_set(participant, interface) if participant else None
-    pool = tasks
-    if participant and exp is None:
-        st.warning("Mã người tham gia không có trong sơ đồ P1–P8; hiện tất cả các nhiệm vụ.")
-    elif exp:
-        pool = tasks[tasks["set"] == exp]
-        st.info(f"Người điều phối: {study_mod.plan_text(participant)}. Với giao diện này: bộ **{exp}** ({len(pool)} nhiệm vụ US1).")
-    task_id = st.selectbox("Nhiệm vụ", list(pool["task"]), key=f"us1_task_{interface}")
+    if not participant:
+        st.info("Nhập mã người tham gia (P1–P8, hoặc P0 để luyện tập) rồi nhấn Enter. Chưa có mã thì không hiện ca nào, để người tham gia không thấy trước nhiệm vụ.")
+        return
+    if study_mod.is_practice(participant):
+        pr = study_mod.practice()["us1"]
+        tasks = pd.DataFrame([{"task": PRACTICE_ID, "set": "P", "month": pr["month"], "channel": pr["channel"]}])
+        st.info("Người điều phối: **bài luyện tập** (không tính điểm, không vào kết quả). Sau khi luyện xong, nhập mã thật của người tham gia.")
+        pool = tasks
+    else:
+        exp = study_mod.expected_set(participant, interface) if participant else None
+        pool = tasks
+        if participant and exp is None:
+            st.warning("Mã người tham gia không có trong sơ đồ P1–P8; hiện tất cả các nhiệm vụ.")
+        elif exp:
+            pool = tasks[tasks["set"] == exp]
+            st.info(f"Người điều phối: {study_mod.plan_text(participant)}. Với giao diện này: bộ **{exp}** ({len(pool)} nhiệm vụ US1).")
+    task_id = st.selectbox("Nhiệm vụ", list(pool["task"]), key=f"us1_task_{interface}" + ("_practice" if study_mod.is_practice(participant) else ""))
     row = tasks[tasks["task"] == task_id].iloc[0]
     t, ch = pd.Timestamp(row["month"] + "-01"), row["channel"]
     key = f"us1|{interface}|{task_id}"
@@ -111,8 +135,7 @@ def us1_task(interface: str, panel: pd.DataFrame, episodes: pd.DataFrame) -> Non
                           key=f"pick_{key}", disabled=done)
     conf = cb.slider("Độ tự tin (1–5)", 1, 5, 3, key=f"conf_{key}", disabled=done)
     if cc.button("Nộp", disabled=(len(pick) != 3) or done, key=f"submit_{key}"):
-        k = _load_key()
-        answer = set(k[k["task"] == task_id].iloc[0]["answer"].split()) if k is not None else set()
+        answer = set(_answer(task_id, row) or [])
         score = len(set(pick) & answer)
         st.session_state[f"revealed_{key}"] = True
         st.session_state["replay_log"].append({
@@ -121,13 +144,12 @@ def us1_task(interface: str, panel: pd.DataFrame, episodes: pd.DataFrame) -> Non
             "seconds": round(time.time() - st.session_state[f"tshow_{key}"], 1), "kind": "US1"})
         st.rerun()
     if done:
-        k = _load_key()
+        ans = _answer(task_id, row)
         mine = next((r for r in reversed(st.session_state["replay_log"]) if r["kind"] == "US1" and r["case"] == task_id
                      and r["interface"] == interface), None)
-        if k is None:
+        if ans is None:
             st.warning("Không có file đáp án user_study/us1_tasks_key.csv trên máy này nên không chấm được.")
         else:
-            ans = k[k["task"] == task_id].iloc[0]["answer"].split()
             st.success("Đáp án: " + ", ".join(f"{names[c]} ({c})" for c in ans))
         if mine:
             st.info(f"Bạn chọn: **{mine['mark']}** · đúng **{mine['score']}/3** · {mine['seconds']} giây")

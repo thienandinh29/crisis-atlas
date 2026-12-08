@@ -26,8 +26,7 @@ st.caption("Nếu đứng ở quá khứ, ta có nhận ra không? Bạn đứng
 if us1_ui.task_type_selector() == "US1":  # nhiệm vụ US1: cùng câu hỏi và cách trả lời ở cả hai giao diện
     us1_ui.us1_task("atlas", data.load_panel(), data.load_episodes(3.0))
     rui.session_log(True)
-    ui.sidebar_controls()
-    st.stop()
+    st.stop()  # nhiệm vụ nghiên cứu: không hiện điều khiển ở thanh bên (nước, khoảng thời gian) để khỏi nhầm với ca đang làm
 
 case = rui.select_case(rd, "atlas")
 if case is None:
@@ -62,4 +61,5 @@ with tab3:
 
 rui.answer_and_reveal(rd, case, i)
 rui.session_log(case.study)
-ui.sidebar_controls()
+if not case.study:  # chế độ nghiên cứu: ẩn điều khiển thanh bên, tránh người tham gia nhầm nước ở thanh bên với nước của ca
+    ui.sidebar_controls()

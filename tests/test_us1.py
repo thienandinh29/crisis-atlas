@@ -102,10 +102,18 @@ def test_us1_flow_uses_the_planned_set_scores_overlap_and_logs(page, iface):
 
 @needs_tasks
 def test_atlas_us1_view_has_heatmap_and_map_and_baseline_has_line_chart():
-    atl = _run_us1("5_Blind_Replay.py", "")
+    atl = _run_us1("5_Blind_Replay.py", "P1")
     assert len(atl.get("plotly_chart")) == 2
-    base = _run_us1("6_Baseline_TimeSeries.py", "")
+    base = _run_us1("6_Baseline_TimeSeries.py", "P1")
     assert len(base.get("plotly_chart")) == 1
+
+
+def test_no_study_task_is_shown_before_a_participant_code_is_entered():
+    """Sau khi tải lại trang, mã người tham gia mất: không được để lộ nhiệm vụ thật trước khi nhập mã."""
+    for page in ("5_Blind_Replay.py", "6_Baseline_TimeSeries.py"):
+        at = _run_us1(page, "")
+        assert not at.get("plotly_chart") and not at.multiselect
+        assert any("Nhập mã người tham gia" in i.value for i in at.info)
 
 
 def test_evaluation_covers_both_stories_with_valid_levels_and_existing_evidence():

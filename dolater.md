@@ -22,7 +22,8 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 ## User study
 
-- [ ] **Tuyển 8 người** (tối thiểu 5 nếu thiếu, khi đó báo cáo là đánh giá định tính).
+- [ ] **Chạy với 3 người** (chốt 2026-12-08: hướng kết hợp, walkthrough + khoảng 3 người; báo cáo là đánh giá định tính). Dùng mã P1, P3, P5; làm theo `user_study/materials/checklist_dieu_phoi.md`, đưa người tham gia đọc `user_study/materials/huong_dan_nguoi_tham_gia.md`. Người đầu tiên coi như chạy thử: sau người đó, báo mình chỗ nào bị kẹt. Xong thì gửi mình ghi chú quan sát (không tên) để viết kết quả. Bản walkthrough đã có: `docs/danh_gia_walkthrough.md`.
+- [ ] **Đóng gói lại bản study** trước buổi chạy nếu bạn chạy từ file zip: `uv run python scripts/package_app.py --profile study --zip` (code study đổi 2026-12-08).
 - [ ] **Chạy thử toàn bộ quy trình với 1 người** (khoảng 25 phút sau khi thêm nhiệm vụ US1), sửa câu chữ chỗ nào người đó hiểu sai. Thử riêng 4 nhiệm vụ US1 (U1–U4, trang Blind Replay và Baseline, chọn "US1" ở đầu trang): mỗi nhiệm vụ nên xong trong khoảng 2 phút; nếu lâu hơn nhiều thì báo tôi để giảm số nhiệm vụ.
 - [ ] **Giữ file đáp án ngoài git:** `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` chỉ nằm trên máy bạn (máy khác chạy US1 mà thiếu file này thì app báo không chấm được). Đừng gửi cho người tham gia, đừng chụp màn hình có đáp án.
 - [ ] **Lưu một CSV cuối phiên cho mỗi người.** Sau khi làm xong cả Blind Replay và Baseline, bấm "Tải nhật ký (CSV)" một lần và lưu thành `P<n>.csv` trong `user_study/responses/` (thư mục không đưa lên git). Trang "Đáp ứng User Stories" tự tổng hợp kết quả. Cập nhật mức "Chưa đánh giá" trong `src/crisis_atlas/viz/stories.py` (`EVALUATION`) sau khi có số liệu.
