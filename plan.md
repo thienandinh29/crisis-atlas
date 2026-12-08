@@ -43,8 +43,8 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Study cases selected (8, two sets) with an answer key kept out of git
 - [x] Tests (60 pass), headless runs
 - [ ] **Recruit 8 participants (yours).** 5 still allows a qualitative study; end of week 4 is the check
-- [ ] Build the baseline time-series dashboard (same variables, same future hiding) for the user study
-- [x] Look at modules 3 to 5 rendered in a browser (done 2026-12-05; open-in-replay button works; map click not tried)
+- [x] Build the baseline time-series dashboard (same variables, same future hiding) for the user study (done in week 5, page 6)
+- [x] Look at modules 3 to 5 rendered in a browser (done 2026-12-05; open-in-replay button works; map click on Module 2 tried 2026-12-08: selects the country, heatmap row and outline follow; the first click sometimes only shows the tooltip)
 
 ## Week 5 steps
 
@@ -52,9 +52,9 @@ Updated as work proceeds. History of what was done is in [log.md](log.md).
 - [x] Shared case / answer / reveal / log code for both interfaces
 - [x] Participant code, 2 × 2 plan in config, only the planned set offered per interface; log has participant and interface
 - [x] Tests (76 pass)
-- [x] Look at page 5 rendered in a browser (done 2026-12-05). Baseline page 6 not yet looked at
+- [x] Look at page 5 rendered in a browser (done 2026-12-05). Baseline page 6 looked at 2026-12-08: all 15 small charts and the answer row render
 - [ ] Dry run of the whole protocol on one person (about 20 minutes), then fix wording
-- [ ] Script to summarize `user_study/responses/*.csv` (descriptive only: means, dot plots, quotes; no significance claims)
+- [x] Script to summarize `user_study/responses/*.csv` (descriptive only): `study.summarize_responses` plus page 11. Dry run 2026-12-08 with 3 fake participants driven through pages 5 and 6 matched a hand count; fake files deleted
 - [ ] Deploy the app publicly (Gate 3) and make a 2-minute backup video. Packaging done 2026-12-06 (`scripts/package_app.py`, guide `docs/trien_khai.md`); putting it on Streamlit Community Cloud needs the user's accounts
 
 ## Gate 2 assessment
@@ -173,3 +173,12 @@ Decisions taken with the user (2026-12-05):
 - [x] Đồng bộ cách diễn giải bootstrap trong báo cáo và kịch bản.
 - [x] Đóng gói theo phương án (c) đã chọn (2026-12-06): `scripts/package_app.py` dựng bản `public` (không có danh sách ca và đáp án) và bản `study` (zip, có danh sách ca, đáp án chỉ khi `--with-keys`). Hướng dẫn ở `docs/trien_khai.md`.
 - [ ] Đưa bản public lên Streamlit Community Cloud qua một repo riêng chỉ chứa gói (bạn làm, cần tài khoản GitHub và Streamlit). Repo chính vẫn không chứa dữ liệu.
+
+## 2026-12-08 self-checks
+
+- [x] Study pipeline dry run: P1, P3, P5 counterbalance shows the right sets on both pages; log CSV -> page 11 summary matches a hand count
+- [x] Baseline page and Module 2 map click looked at in the browser
+- [x] Packages rebuilt at 6ba9e33 (public, study zip); package tests pass; zip copied to `dist/` of the main checkout
+- [x] Chile 8/2007 reserves cause found (central bank bulletin Nov 2007, p. 99): banks withdrew dollar deposits at the central bank, no FX sales. Recorded in the case doc and defense Q&A
+- [x] Chapter 2 sources and manual-download dates reviewed: `docs/ra_soat_nguon.md` (Word file not touched)
+- Decided 2026-12-08: the EMP is the two-component Kaminsky-Lizondo-Reinhart (1998) form; interest rates left out because monthly market rates in emerging markets are often missing or administered (two review papers, KLR full text not read). Wording in `docs/ra_soat_nguon.md` 1.1 and a defense Q&A row; adding rates stays a limitation, not run
