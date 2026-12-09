@@ -18,7 +18,7 @@ Có thêm người thứ tư thì dùng P7.
 
 - [ ] Máy có `user_study/cases_key.csv` và `user_study/us1_tasks_key.csv` (thiếu thì US1 không chấm được).
 - [ ] `user_study/responses/` không còn file cũ của lần chạy thử.
-- [ ] Mở PowerShell **ở thư mục chính của đồ án** (`D:nthien\lmao\ProjectK`, không phải thư mục `.claude\worktrees\…`, vì ở đó không có file đáp án) và chạy `uv run streamlit run app/Home.py`. Mở trang 5 và trang 6 một lần cho app nạp xong dữ liệu. Nếu trang US1 hiện ô đỏ "không có … us1_tasks_key.csv" thì dừng lại: app đang chạy sai thư mục.
+- [ ] Mở PowerShell **ở thư mục chính của đồ án** (`D:\anthien\lmao\ProjectK`, không phải thư mục `.claude\worktrees\…`, vì ở đó không có file đáp án) và chạy `uv run streamlit run app/Home.py`. Mở trang 5 và trang 6 một lần cho app nạp xong dữ liệu. Nếu trang US1 hiện ô đỏ "không có … us1_tasks_key.csv" thì dừng lại: app đang chạy sai thư mục.
 - [ ] In tờ hướng dẫn `huong_dan_nguoi_tham_gia.md` và phiếu đồng ý (`docs/03_User_study.docx`).
 - [ ] Đóng mọi tab hoặc cửa sổ có đáp án.
 
