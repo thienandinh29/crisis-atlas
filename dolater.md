@@ -47,6 +47,8 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 - [x] ~~**Chạy user study 3 người**~~ xong 2026-12-09 (P1, P3, P5). Kết quả: `docs/ket_qua_user_study.md`. Đã xác nhận cả ba người không chuyên. Đã làm cải tiến sau study: giải thích chỉ số bằng lời thường và nhãn "↑ xấu / ↓ xấu" (2026-12-09). **Còn lại nếu muốn:** chế độ đọc nhanh; chụp lại ảnh trang Baseline và Blind Replay cho báo cáo.
 
+- [ ] **Deck giữa kỳ (2026-12-09):** https://claude.ai/artifact/ERTTWUGwCXgq2tDTBgdThr (13 slide, rubric 1.1–1.3, lời thoại trong ghi chú). Điền tên, mã SV, GVHD, ngày ở slide bìa và link app ở slide kết; đọc to và bấm giờ (mình giả định 10 phút). Nếu sửa tay trên trang slide, nhờ mình sửa từng slide, đừng sinh lại cả bộ.
+
 ## Kiểm tra bằng mắt (tôi đã chụp, nhưng bạn cần xem trên máy mình)
 
 - [ ] Mở app trên máy bạn ở **cả theme sáng và tối** (Streamlit: menu ⋮ → Settings → Theme).

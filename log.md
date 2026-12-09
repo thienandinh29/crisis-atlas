@@ -623,3 +623,17 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - Đăng lại riêng 4 slide này; phiên bản mới `1796783061-29f1`.
 - **Test:** `tests/test_v3_outputs.py` đạt.
 - **Chưa kiểm chứng:** trình xem Slides thật có thể xuống dòng khác trang xem trước; craft còn dư 42 px.
+
+## 2026-12-09 · Deck giữa kỳ (nhánh `feat/midterm-deck`)
+
+- Bạn cho biết giữa kỳ cần trình bày đầy đủ trên slide, còn báo cáo cuối kỳ nộp sau. Deck cuối kỳ phủ tốt phần cuối kỳ nhưng thiếu ba mục giữa kỳ: phân loại dữ liệu, bảng chọn nhóm biểu đồ cho từng story, và tiền chú ý cùng Gestalt; phần bối cảnh cũng yếu.
+- **Tạo deck mới** "CRISIS ATLAS · Slide giữa kỳ" (https://claude.ai/artifact/ERTTWUGwCXgq2tDTBgdThr), cùng kiểu chữ và màu với deck cuối kỳ. Tải 8 ảnh lên deck: 2 wireframe và 6 ảnh minh họa `item7_ex_*`.
+- **13 slide theo thứ tự rubric:** bìa, bối cảnh, phân loại dữ liệu, quy trình dữ liệu, hai user story, chọn nhóm biểu đồ US1, chọn nhóm biểu đồ US2, wireframe, tiền chú ý, Gestalt, năm module (demo), tiến độ, kết.
+  - Ba slide quy trình dữ liệu, hai user story và wireframe dùng lại từ deck cuối kỳ.
+  - Lời thoại có thời lượng, khoảng 10 phút. Mình giả định 10 phút, bạn chưa xác nhận.
+  - Số liệu lấy từ dữ liệu: 32 đợt 3σ; 1997 có 6, 2008 có 7, 14/32 ngoài làn sóng; 24 biến.
+  - Bảng chọn biểu đồ, tiền chú ý và Gestalt lấy từ `stories.py`, cùng nguồn với trang 10.
+- **Bộ sinh:** `scripts/make_slide_deck.py <thư mục> --midterm`. Mỗi deck có đường dẫn ảnh riêng (`BLOBS_FINAL`, `BLOBS_MID`). Deck cuối kỳ sinh ra vẫn giống hệt bản đang đăng (đã so mã băm).
+- **Đo ở 1920×1080:** mọi slide nằm trong 920 px, ảnh tải đủ. Đã đăng (phiên bản `1796783752-1269`).
+- **Test:** thêm một test cho deck giữa kỳ vào `tests/test_v3_outputs.py`; 5 test đạt.
+- **Chưa làm:** tên, mã SV, GVHD, ngày và link app ở bìa và slide kết; chưa bấm giờ thật; trình xem Slides thật có thể xuống dòng khác trang xem trước.
