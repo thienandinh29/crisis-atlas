@@ -37,6 +37,10 @@ BLOBS_MID = {"wire_us1": "/_blob/0f2f649d3d452348e82d65af0f26b960", "wire_us2": 
              "color_intensity": "/_blob/2d00860af8be9473bcc2d6a5f8ed2e2f", "outline_figure_ground": "/_blob/314df93bb2e32c3682fbc6f88f0a269e",
              "shape_similarity": "/_blob/5ea7b66ebb035fea0cb10381a507e4f3", "proximity": "/_blob/f8847c77b4e523f4cd30241afbddfbd0",
              "enclosure": "/_blob/12ab2fb4d66324b63c3cce3d620d46c2", "continuity": "/_blob/322ea9691b9877e3ed4734e47edbb98c",
+             "m1_spectrum": "/_blob/5aa91c075c595faed22d4a6cb52caa81", "m2_fed": "/_blob/b7af04d10b39f234aa1e0eeb52ad9eb8",
+             "m2_vix": "/_blob/06fdfb6808ef8ece623cda7a0646af9c", "map_2008": "/_blob/1a1d0a14070d68bb75d973463ced9eba",
+             "m3_state": "/_blob/037f0b0c2fa6915a3c3fbb96e9908f92", "m3_liftk": "/_blob/1da4c24cfec6c9f6d619a6dbecf83b3a",
+             "m4_severity": "/_blob/677886c9f404ad7a48199b5afa8c6f77", "m5_series": "/_blob/51e4701733ac08560f232d1f43938284",
              "palette": "", "coverage": ""}
 BLOBS = BLOBS_MID if MIDTERM else BLOBS_FINAL
 NOW, CONTRAST = settings()["us1_watch"]["scenario_months"]  # 2018-02 (chính), 2022-03 (đối chiếu)
@@ -741,8 +745,11 @@ write("labels", f"""
 if MIDTERM:
     from crisis_atlas.viz import catalog
 
-    MID = ["m-cover", "context", "classify", "data", "roles", "choice-us1", "choice-us2", "design", "preatt", "gestalt",
+    MID = ["m-cover", "context", "classify", "data", "m-roles", "choice-us1", "choice-us2", "design", "preatt", "gestalt",
            "modules", "progress", "m-end"]
+
+    def fig(key, w, alt):  # ảnh biểu đồ thật của app, tỉ lệ 16:9
+        return f'<img class="shot" src="{BLOBS[key]}" alt="{alt}" style="width:{w}px; height:{round(w * 9 / 16)}px;">'
     wc = data.load_episodes(3.0).wave.astype(str).value_counts()
 
     write("m-cover", f"""
@@ -757,17 +764,17 @@ if MIDTERM:
     write("context", f"""
 <section id="context" data-transition="fade">
 <p class="eyebrow">Bối cảnh · rubric 1.1</p>
-<h2>Khủng hoảng tiền tệ ở nước mới nổi lặp lại theo làn sóng, và ngoại lực đè lên mỗi nước khác nhau</h2>
-<div class="row" style="gap:64px;">
+<h2>Khủng hoảng tiền tệ ở nước mới nổi lặp lại theo làn sóng, cùng lúc ngoại lực toàn cầu dâng lên</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+{fig('m1_spectrum', 1000, 'Module 1: năm lực toàn cầu theo tháng 1995–2024, kèm số nước khởi phát khủng hoảng mỗi tháng và các làn sóng')}
+<div class="col" style="gap:28px; width:616px;">
 <div class="stat"><p class="big orange">{n3}</p><p>đợt áp lực ngoại hối 3σ ở 12 nước, 1995–2024</p></div>
-<div class="stat"><p class="big">{int(wc.get('1997', 0))} · {int(wc.get('2008', 0))}</p><p>đợt trong làn sóng 1997 và 2008</p></div>
+<div class="stat"><p class="big">{int(wc.get('1997', 0))} · {int(wc.get('2008', 0))}</p><p>đợt trong làn sóng 1997 và 2008 (cột cao ở thanh dưới)</p></div>
 <div class="stat"><p class="big blue">{int(wc.get('none', 0))}/{n3}</p><p>đợt nằm ngoài mọi làn sóng đã biết</p></div>
 </div>
-<div class="row" style="gap:32px; align-items:stretch;">
-<div class="card grow"><h3>Cách xem thường gặp</h3><p class="small">Hàng chục biểu đồ chuỗi thời gian rời rạc cho từng nước, từng biến; người xem tự ghép lại, khó tách phần do ngoại lực toàn cầu (Rey 2015) khỏi điểm yếu trong nước, và dễ nhìn lại bằng con mắt người đã biết kết cục.</p></div>
-<div class="card grow"><h3>Đồ án làm gì</h3><p class="small">Xem mỗi nước ở mỗi tháng như một điểm trên một bản đồ chung, và xem ngoại lực qua đúng kênh truyền dẫn tới từng nước. Chỉ mô tả, không dự báo.</p></div>
 </div>
-{notes(f"Thời lượng 1 phút. Lời thoại: Khủng hoảng tiền tệ ở các nền kinh tế mới nổi không xảy ra lẻ tẻ. Trong 12 nước và 30 năm dữ liệu, có {n3} đợt áp lực ngoại hối vượt ngưỡng 3σ; làn sóng 1997 có {int(wc.get('1997', 0))} đợt, làn sóng 2008 có {int(wc.get('2008', 0))}, và {int(wc.get('none', 0))} đợt nằm ngoài mọi làn sóng đã biết. Cách xem thường gặp là hàng chục biểu đồ chuỗi thời gian rời rạc: người xem phải tự ghép lại, khó tách ngoại lực toàn cầu khỏi điểm yếu trong nước, và dễ nhìn lại như người đã biết kết cục. Đồ án đặt mỗi nước ở mỗi tháng lên một bản đồ chung và tách ngoại lực theo kênh truyền dẫn. Đây là công cụ mô tả, không dự báo.")}
+<p class="foot">Hình: Module 1 của app. Cam = lực cao hơn bình thường; khung chấm = làn sóng; thanh dưới = số nước khởi phát trong tháng.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Khủng hoảng tiền tệ ở các nền kinh tế mới nổi không xảy ra lẻ tẻ. Trong 12 nước và 30 năm dữ liệu, có {n3} đợt áp lực ngoại hối vượt ngưỡng 3σ; làn sóng 1997 có {int(wc.get('1997', 0))} đợt, làn sóng 2008 có {int(wc.get('2008', 0))}, và {int(wc.get('none', 0))} đợt nằm ngoài mọi làn sóng đã biết. Hình này là Module 1 của app: mỗi hàng một lực toàn cầu, cam là cao hơn bình thường, khung chấm là làn sóng, thanh dưới là số nước khởi phát mỗi tháng. Cách xem thường gặp là hàng chục biểu đồ chuỗi thời gian rời rạc: người xem phải tự ghép lại, khó tách ngoại lực toàn cầu khỏi điểm yếu trong nước, và dễ nhìn lại như người đã biết kết cục. Đồ án đặt mỗi nước ở mỗi tháng lên một bản đồ chung và tách ngoại lực theo kênh truyền dẫn. Đây là công cụ mô tả, không dự báo.")}
 </section>""")
 
     kinds = [("Định danh", ["Quốc gia (mã ISO-3)", "Pha", "Làn sóng"], "màu và marker theo pha; mỗi nước một hàng"),
@@ -776,26 +783,85 @@ if MIDTERM:
              ("Tỉ lệ", ["VIX", "nợ ngắn hạn / dự trữ", "Neighborhood Lift"], "vị trí trên trục từ 0; Lift so với 1"),
              ("Thời gian", ["Tháng 1995–2024", "biến năm có từ tháng công bố"], "trục ngang, thanh trượt, small multiples"),
              ("Không gian", ["12 nước trên bản đồ"], "bản đồ choropleth, bấm nước để chọn")]
-    krow = "".join(f"<tr><td><b>{k}</b></td><td>{', '.join(v)}</td><td>{e}</td></tr>" for k, v, e in kinds)
+    from crisis_atlas.viz import colors as vc
+
+    pc = vc.PHASE_COLORS
+    stops = "".join(f'<stop offset="{o:.2f}" stop-color="{c}"/>' for o, c in vc.DIVERGING)
+
+    def sw(body):
+        return f'<svg aria-label="mẫu mã hóa" width="200" height="44" viewBox="0 0 200 44" xmlns="http://www.w3.org/2000/svg">{body}</svg>'
+
+    swatch = {
+        "Định danh": sw(f'<circle cx="22" cy="22" r="11" fill="{pc["normal"]}"/><path d="M70 10 L82 34 L58 34 Z" fill="{pc["pre"]}"/>'
+                        f'<path d="M106 12 L126 32 M126 12 L106 32" stroke="{pc["crisis"]}" stroke-width="6"/>'
+                        f'<rect x="150" y="11" width="22" height="22" fill="{pc["post"]}"/>'),
+        "Thứ tự": sw(f'<line x1="8" y1="14" x2="192" y2="14" stroke="{INK}" stroke-width="5"/>'
+                     f'<line x1="8" y1="32" x2="192" y2="32" stroke="{BLUE}" stroke-width="4" stroke-dasharray="12 8"/>'),
+        "Khoảng": sw(f'<defs><linearGradient id="dv" x1="0" x2="1">{stops}</linearGradient></defs>'
+                     f'<rect x="4" y="8" width="192" height="28" fill="url(#dv)"/><line x1="100" y1="2" x2="100" y2="42" stroke="{INK}" stroke-width="2"/>'),
+        "Tỉ lệ": sw(f'<line x1="6" y1="40" x2="194" y2="40" stroke="{INK}" stroke-width="2"/>'
+                    + "".join(f'<rect x="{14 + k * 46}" y="{40 - h}" width="30" height="{h}" fill="{GHOST if k < 3 else ORANGE}"/>'
+                              for k, h in enumerate((10, 18, 26, 36)))),
+        "Thời gian": sw(f'<line x1="6" y1="30" x2="194" y2="30" stroke="{INK}" stroke-width="2"/>'
+                        + "".join(f'<line x1="{x}" y1="22" x2="{x}" y2="38" stroke="{INK}" stroke-width="2"/>' for x in (16, 62, 108, 154, 190))
+                        + f'<path d="M10 20 L50 14 L90 18 L130 8 L170 12 L190 4" fill="none" stroke="{BLUE}" stroke-width="3"/>'),
+        "Không gian": f'<img class="shot" src="{BLOBS["map_2008"]}" alt="Bản đồ 12 nước" style="width:120px; height:68px;">',
+    }
+    krow = "".join(f"<tr><td><b>{k}</b></td><td>{', '.join(v)}</td><td>{e}</td><td>{swatch[k]}</td></tr>" for k, v, e in kinds)
     write("classify", f"""
 <section id="classify" class="alt" data-transition="fade" style="gap:24px;">
 <p class="eyebrow">Phân loại dữ liệu · rubric 1.1</p>
 <h2>Mỗi kiểu dữ liệu một cách mã hóa trên màn hình</h2>
-<table><tr><th style="width:18%;">Kiểu dữ liệu</th><th style="width:40%;">Biến trong đồ án (ví dụ)</th><th>Mã hóa trên app</th></tr>{krow}</table>
+<table class="mini"><tr><th style="width:14%;">Kiểu dữ liệu</th><th style="width:32%;">Biến trong đồ án (ví dụ)</th><th style="width:38%;">Mã hóa trên app</th><th>Trông như thế nào</th></tr>{krow}</table>
 <p class="foot">{len(catalog.VARIABLES)} biến, 4 nhóm: G lực toàn cầu · B phơi nhiễm · V dễ tổn thương · R chống chịu. Bảng đầy đủ: trang 8 của app.</p>
 {notes(f"Thời lượng 1 phút. Lời thoại: Đồ án có {len(catalog.VARIABLES)} biến, chia bốn nhóm: lực toàn cầu, phơi nhiễm, dễ tổn thương và chống chịu, cộng nhãn. Theo kiểu dữ liệu: định danh là quốc gia, pha khủng hoảng, làn sóng, nên dùng màu và marker; thứ tự là ngưỡng 2σ nhỏ hơn 3σ; khoảng là EMP và ngoại lực theo z-score, có điểm 0 nhưng 0 không phải là không có gì, nên dùng thang phân kỳ quanh 0; tỉ lệ là VIX, nợ ngắn hạn so với dự trữ và Lift, có điểm 0 thật; thời gian là tháng, với biến năm chỉ xuất hiện từ tháng công bố; không gian là 12 nước trên bản đồ. Bảng đầy đủ ở trang 8 của app.")}
 </section>""")
 
+    ia = rp.row_index(rd, "ARG", NOW)
+    an = rp.analog_table(rd, ia)
+    an_rows = "".join(f"<tr><td>{NAMES[r.country]} {r.date:%Y-%m}</td><td>{'có' if r.outcome == 'có' else 'không'}</td></tr>"
+                      for r in an.itertuples())
+    an_table = (f'<table class="mini" style="width:448px;"><tr><th>Giống Argentina {mon(NOW)}</th><th>Khủng hoảng sau?</th></tr>'
+                f'{an_rows}</table>')
+    CHOICE_VIS = {
+        "US1": [fig("m1_spectrum", 448, "Module 1: heatmap 5 lực × tháng"), fig("m2_fed", 448, "Module 2: heatmap nước × tháng, kênh Fed"),
+                fig("map_2008", 448, "Bản đồ tháng 10/2008, kênh VIX"), fig("m2_vix", 448, "Module 2 kênh VIX: chấm là tháng khởi phát")],
+        "US2": [fig("m3_state", 448, "Module 3: bản đồ trạng thái PCA theo pha"), an_table,
+                fig("m4_severity", 448, "Module 4: small multiples theo làn sóng"), fig("m3_liftk", 448, "Lift theo thời gian kèm dải qua k")],
+    }
+
+    # ---- hai user story: mỗi vai kèm màn hình mà vai đó dùng
+    role_vis = {"US1": ("m2_fed", "Module 2, kênh Fed × nợ ngắn hạn/dự trữ: nước nào hứng nặng nhất"),
+                "US2": ("m5_series", "Blind Replay, Thổ Nhĩ Kỳ 2/2018: chỉ thấy dữ liệu tới tháng đó")}
+    rrows = "".join(
+        f'<div class="row" style="gap:48px; align-items:center;"><div class="col" style="gap:8px; width:1096px;">'
+        f'<p class="eyebrow">{sid} · {us[sid]["level"]}</p><h3 style="font-size:30px;">{us[sid]["role"].capitalize()}</h3>'
+        f'<p class="small">“{us[sid]["text"]}”</p></div>{fig(role_vis[sid][0], 520, role_vis[sid][1])}</div>'
+        for sid in ("US1", "US2"))
+    write("m-roles", f"""
+<section id="m-roles" data-transition="fade" style="gap:28px;">
+<p class="eyebrow">Hai user story · rubric 1.2</p>
+<h2>Hai vai, hai việc, hai màn hình chính</h2>
+{rrows}
+{notes("Thời lượng 1 phút. Lời thoại: Đồ án phục vụ hai người dùng. Giám đốc rủi ro của một quỹ cần biết ngoại lực nào đang tích tụ và nước nào hứng nặng nhất, để giảm tỷ trọng trước khi áp lực bùng phát; màn hình chính của vai này là Module 2, ở đây là kênh Fed nhân với nợ ngắn hạn so với dự trữ. Chuyên viên phân tích xem từng nước so với các giai đoạn lịch sử tương tự để viết cảnh báo có căn cứ; màn hình chính là Blind Replay, chỉ thấy dữ liệu tới tháng đang xem. Hai câu chuyện được viết nguyên văn trên slide.")}
+</section>""")
+
     for sid, slide_id, title in (("US1", "choice-us1", "US1 · Mỗi câu hỏi của giám đốc rủi ro gắn một nhóm biểu đồ"),
                                  ("US2", "choice-us2", "US2 · Mỗi câu hỏi của chuyên viên gắn một nhóm biểu đồ")):
-        rows_ = "".join(f"<tr><td>{q}</td><td>{g}</td><td>{a}</td></tr>" for q, _d, g, a, _why in stories.CHART_CHOICES[sid])
         why = " ".join(f"{q} {why}" for q, _d, _g, _a, why in stories.CHART_CHOICES[sid])
+        cells = []
+        for (q, _d, g, a, _why), vis in zip(stories.CHART_CHOICES[sid], CHOICE_VIS[sid], strict=True):
+            cells.append(f'<div class="row" style="gap:24px; width:808px; align-items:flex-start;">{vis}'
+                         f'<div class="col" style="gap:10px; width:336px;"><h3 style="font-size:28px;">{q}</h3>'
+                         f'<p class="small"><b>{g}</b></p><p class="small">{a}</p></div></div>')
+        grid = (f'<div class="col" style="gap:28px;"><div class="row" style="gap:48px;">{cells[0]}{cells[1]}</div>'
+                f'<div class="row" style="gap:48px;">{cells[2]}{cells[3]}</div></div>')
         write(slide_id, f"""
 <section id="{slide_id}" data-transition="fade" style="gap:24px;">
 <p class="eyebrow">Chọn nhóm biểu đồ · rubric 1.3</p>
 <h2>{title}</h2>
-<table class="mini"><tr><th style="width:30%;">Câu hỏi của người dùng</th><th style="width:25%;">Nhóm biểu đồ</th><th>Biểu đồ trong app</th></tr>{rows_}</table>
-<p class="foot">Lý do chọn từng nhóm nằm ở trang 10 của app và trong ghi chú thuyết trình.</p>
+{grid}
+<p class="foot">Mọi hình là biểu đồ thật của app. Lý do chọn từng nhóm: trang 10 và ghi chú thuyết trình.</p>
 {notes(f"Thời lượng 45 giây. Lời thoại, theo từng dòng: {why}")}
 </section>""")
 
@@ -833,12 +899,14 @@ if MIDTERM:
     mods = [("1", "Global Force Spectrum", "5 lực toàn cầu theo tháng"), ("2", "Exposure Matrix", "lực × phơi nhiễm của từng nước, bản đồ"),
             ("3", "Economic State Space", "bản đồ trạng thái và Lift"), ("4", "Crisis Fingerprint", "các làn sóng giống hay khác"),
             ("5", "Blind Replay", "nhìn như người ở thời điểm đó")]
-    mcards = "\n".join(f'<div class="card grow"><p class="eyebrow">Module {n}</p><h3>{t}</h3><p class="small">{d}</p></div>' for n, t, d in mods)
+    mod_img = {"1": "m1_spectrum", "2": "m2_fed", "3": "m3_state", "4": "m4_severity", "5": "m5_series"}
+    mcards = "\n".join(f'<div class="col" style="gap:10px; width:312px;">{fig(mod_img[n], 312, t)}<p class="eyebrow">Module {n}</p>'
+                        f'<h3 style="font-size:28px;">{t}</h3><p class="small">{d}</p></div>' for n, t, d in mods)
     write("modules", f"""
 <section id="modules" class="alt" data-transition="fade">
 <p class="eyebrow">Sản phẩm · demo</p>
 <h2>Năm module liên kết: chọn nước hoặc khoảng thời gian ở một nơi, mọi nơi đổi theo</h2>
-<div class="row" style="gap:24px; align-items:stretch;">
+<div class="row" style="gap:26px; align-items:flex-start;">
 {mcards}
 </div>
 <p class="lead">Hai chế độ: Historical Atlas (nhìn lại toàn lịch sử) và Blind Replay (đứng ở một tháng, không thấy tương lai).</p>

@@ -637,3 +637,19 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Đo ở 1920×1080:** mọi slide nằm trong 920 px, ảnh tải đủ. Đã đăng (phiên bản `1796783752-1269`).
 - **Test:** thêm một test cho deck giữa kỳ vào `tests/test_v3_outputs.py`; 5 test đạt.
 - **Chưa làm:** tên, mã SV, GVHD, ngày và link app ở bìa và slide kết; chưa bấm giờ thật; trình xem Slides thật có thể xuống dòng khác trang xem trước.
+
+## 2026-12-09 · Deck giữa kỳ: hình là chính (nhánh `feat/midterm-visual`)
+
+- **Góp ý của bạn:** môn trực quan hóa chấm theo những gì nhìn thấy, nên slide phải tập trung vào biểu đồ. Đã lưu thành ghi nhớ cho các lần sau.
+- **Xuất biểu đồ thật của app** (không có kaleido, không tải gói mới): `scripts/export_slide_figures.py` dựng 8 biểu đồ bằng chính hàm của app, phóng chữ 1,5 lần.
+  - Các biểu đồ: Module 1; Module 2 kênh Fed và kênh VIX; bản đồ 10/2008; bản đồ trạng thái; Lift qua k; Module 4 nặng/nhẹ; Blind Replay Thổ Nhĩ Kỳ 2/2018.
+  - Trình duyệt trong app vẽ từng biểu đồ rồi gửi PNG 2400×1350 về `scripts/slide_figure_server.py` (chỉ nghe ở localhost). Đã tải 8 ảnh lên deck giữa kỳ.
+- **Làm lại 6 slide:**
+  - Bối cảnh: hình Module 1 là chính, ba con số ở bên.
+  - Phân loại dữ liệu: thêm cột "Trông như thế nào", vẽ mẫu mã hóa bằng đúng màu của app (marker theo pha, nét liền/đứt, thang phân kỳ, thanh từ 0, trục thời gian, bản đồ).
+  - Hai user story: slide mới `m-roles`, mỗi vai kèm màn hình chính của vai đó (Module 2 kênh Fed; Blind Replay). Slide `roles` cũ đã gỡ khỏi deck giữa kỳ.
+  - Chọn nhóm biểu đồ US1, US2: thay bảng bằng lưới 2 × 2, mỗi câu hỏi kèm đúng biểu đồ đó. Ô "giai đoạn tương tự" là bảng thật của Argentina 2/2018, vì nhóm biểu đồ của câu hỏi này là bảng.
+  - Năm module: 5 ảnh thu nhỏ của 5 module.
+- **Đo ở 1920×1080:** lần đầu bối cảnh 979 px và hai user story 967 px; đã thu nhỏ ảnh, còn 911 và 891. Mọi slide nằm trong 920 px, ảnh tải đủ. Đăng lại 6 slide và `deck.json` (phiên bản `1796784474-4064`).
+- **Test:** `tests/test_v3_outputs.py` đạt.
+- **Chưa kiểm chứng:** chữ trong ảnh thu nhỏ (slide năm module, ảnh 312 px) có thể khó đọc trên máy chiếu; trình xem Slides thật có thể khác trang xem trước. Deck cuối kỳ chưa làm lại theo hướng này.
