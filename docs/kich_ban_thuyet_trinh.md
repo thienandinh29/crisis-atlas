@@ -121,7 +121,7 @@ Em xin kết thúc ở đây và mời thầy cô đặt câu hỏi. Em cảm ơ
 ## Nếu thiếu giờ
 
 Mỗi mức cắt giữ nguyên mạch kể:
-- Bớt khoảng 2 phút 15 giây: bỏ slide 10 (`fed-contrast`) và 11 (`who`) và slide 16 (`fingerprint`), tức ba slide ít cốt lõi nhất. Slide 11 thì thay bằng một câu nói miệng ở slide 12.
+- Bớt khoảng 2 phút 30 giây: bỏ slide 10 (`fed-contrast`) và 11 (`who`) và slide 16 (`fingerprint`), tức ba slide ít cốt lõi nhất. Slide 11 thì thay bằng một câu nói miệng ở slide 12.
 - Bớt thêm khoảng 1 phút: bỏ slide 9 (`fed-exposure`) và slide 5 (`labels`), nhưng khi đó phải sẵn câu trả lời nếu bị hỏi nhãn có đáng tin không.
 - Không bao giờ bỏ: câu đố (2), hai vai (3), danh sách theo dõi (8), lịch sử Argentina và Thổ Nhĩ Kỳ (13), ghép hai vai (14), căn cứ (15), người dùng thật (18), giới hạn (19).
 
