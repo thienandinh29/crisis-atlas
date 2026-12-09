@@ -96,21 +96,20 @@ def debt(a, b):
 
 
 # ------------------------------------------------------------------ deck.json, deck.css
-MAIN = ["cover", "quiz", "roles", "data", "design", "fed-force", "us1-who", "us2-analogs", "outcome", "evidence", "craft",
-        "evaluation", "limits", "end"]
-BACKUP = ["fed-exposure", "fed-contrast", "who", "map", "fingerprint", "labels"]
+# Các slide từng là dự phòng (labels, fed-exposure, fed-contrast, who, map, fingerprint) đã nhập vào luồng chính 2026-12-09.
+ORDER = ["cover", "quiz", "roles", "data", "labels", "design", "fed-force", "us1-who", "fed-exposure", "fed-contrast", "who",
+         "map", "us2-analogs", "outcome", "evidence", "fingerprint", "craft", "evaluation", "limits", "end"]
 deck = {
     "v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-06T14:44:34Z"}, "lists": "css",
     "format": {"v": 1, "shared": ["project/deck.css"]},
     "title": "CRISIS ATLAS · Slide bảo vệ",
-    "order": MAIN + BACKUP,
+    "order": ORDER,
     "sections": {
         "s1": {"description": "Mở đầu: câu đố Thổ Nhĩ Kỳ 2/2018 và hai người dùng", "start": "cover"},
-        "s2": {"description": "Dữ liệu, chống rò rỉ tương lai và thiết kế năm module", "start": "data"},
-        "s3": {"description": "Vai 1, giám đốc rủi ro: lực Fed nhỏ nhưng đè lệch, danh sách theo dõi", "start": "fed-force"},
-        "s4": {"description": "Vai 2, chuyên viên: lịch sử nói gì, rồi ghép hai vai", "start": "us2-analogs"},
-        "s5": {"description": "Căn cứ trên toàn mẫu, thiết kế để đọc đúng, đánh giá, giới hạn, kết", "start": "evidence"},
-        "s6": {"description": "Slide dự phòng cho phần hỏi đáp", "start": BACKUP[0]},
+        "s2": {"description": "Dữ liệu, nhãn EMP đối chiếu L&V, chống rò rỉ tương lai và thiết kế năm module", "start": "data"},
+        "s3": {"description": "Vai 1, giám đốc rủi ro: lực Fed nhỏ nhưng đè lệch; 2/2018, cả giai đoạn, 2022 và VIX 2008", "start": "fed-force"},
+        "s4": {"description": "Vai 2, chuyên viên: bản đồ trạng thái, lịch sử nói gì, rồi ghép hai vai", "start": "map"},
+        "s5": {"description": "Căn cứ trên toàn mẫu, bốn làn sóng, thiết kế để đọc đúng, đánh giá, giới hạn, kết", "start": "evidence"},
     },
     "cover": "cover",
     "faces": {
@@ -317,7 +316,7 @@ write("fed-force", f"""
 </section>""")
 
 
-# ================================================================== bars helper (dùng cho us1-who và các slide dự phòng)
+# ================================================================== bars helper (dùng cho us1-who, fed-exposure, fed-contrast, who)
 def bars(zmean, dmean, tags, scale, default=None, cls="bars"):
     order = zmean.sort_values(ascending=False).index
     rows = []
@@ -585,10 +584,10 @@ write("end", f"""
 <p class="quote">App thu hẹp nơi cần nhìn và cho thấy căn cứ tới đâu. Nó không thay người ra quyết định.</p>
 <p class="lead">Bước tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố, một baseline mạnh hơn, và thử lại với người dùng chuyên môn.</p>
 <p>App: [link Streamlit] · Mã nguồn: [link repo, sau user study] · Cảm ơn thầy cô, em xin nhận câu hỏi.</p>
-{notes("Thời lượng 15 giây. Kết và chuyển sang hỏi đáp. Các slide dự phòng nằm sau slide này.")}
+{notes("Thời lượng 15 giây. Kết và chuyển sang hỏi đáp.")}
 </section>""")
 
-# ================================================================== DỰ PHÒNG (sau slide kết, dùng khi bị hỏi)
+# ================================================================== 6 slide từng là dự phòng, nay nằm trong luồng chính
 SCALE = 2.6
 m18, d18 = window_mean(zfed, "2017-06", "2018-08"), debt("2017-06", "2018-08")
 assert set(m18.sort_values(ascending=False).index[:2]) == {"ARG", "TUR"}
@@ -596,12 +595,12 @@ assert {("ARG", "2018-08", 3.0), ("TUR", "2018-08", 3.0), ("ZAF", "2018-08", 2.0
 tags18 = {"ARG": f"3σ, 8/2018 · nợ NH {d18['ARG']:.0f}%", "TUR": f"3σ, 8/2018 · nợ NH {d18['TUR']:.0f}%",
           "ZAF": f"2σ, 8/2018 · nợ NH {d18['ZAF']:.0f}%"}
 write("fed-exposure", f"""
-<section id="fed-exposure" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Dự phòng · Module 2, toàn lịch sử, 6/2017–8/2018</p>
+<section id="fed-exposure" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Vai 1 · Module 2, toàn lịch sử, 6/2017–8/2018</p>
 <h2>Cả giai đoạn Fed tăng: Argentina và Thổ Nhĩ Kỳ hứng nhiều nhất</h2>
 {bars(m18, d18, tags18, SCALE)}
 <p class="foot">Thanh: z trung bình lực Fed hiệu dụng, chế độ Historical (dùng cả tháng sau 2/2018). Cam: khởi phát.</p>
-{notes(f"Dùng khi bị hỏi về cả giai đoạn Fed tăng. Nợ ngắn hạn so với dự trữ trung bình 6/2017–8/2018: Argentina {d18['ARG']:.0f}%, Thổ Nhĩ Kỳ {d18['TUR']:.0f}%, Brazil {d18['BRA']:.0f}%. Tháng 8/2018 Argentina và Thổ Nhĩ Kỳ khởi phát 3σ, Nam Phi vượt 2σ. Hàn Quốc, Philippines và Brazil ở cuối bảng và không có đợt nào. Slide này dùng toàn lịch sử, khác slide chính đứng ở 2/2018.")}
+{notes(f"Thời lượng 45 giây. Lời thoại: slide trước đứng ở tháng 2/2018; giờ nhìn cả giai đoạn Fed tăng. Nợ ngắn hạn so với dự trữ trung bình 6/2017–8/2018: Argentina {d18['ARG']:.0f}%, Thổ Nhĩ Kỳ {d18['TUR']:.0f}%, Brazil {d18['BRA']:.0f}%. Tháng 8/2018 Argentina và Thổ Nhĩ Kỳ khởi phát 3σ, Nam Phi vượt 2σ. Hàn Quốc, Philippines và Brazil ở cuối bảng và không có đợt nào. Slide này dùng toàn lịch sử, khác slide trước đứng ở 2/2018 (Blind Replay).")}
 </section>""")
 
 m22, d22 = window_mean(zfed, "2022-03", "2023-07"), debt("2022-03", "2023-07")
@@ -610,11 +609,11 @@ assert on22 == [("ARG", "2023-12"), ("CHL", "2022-06")]
 tags22 = {"CHL": "3σ, 6/2022", "ARG": "3σ, 12/2023"}
 write("fed-contrast", f"""
 <section id="fed-contrast" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Dự phòng · đối chiếu 3/2022–7/2023</p>
+<p class="eyebrow">Vai 1 · đối chiếu 3/2022–7/2023</p>
 <h2>Lực lớn nhất 30 năm, cùng thứ tự phơi nhiễm, nhưng chỉ hai đợt 3σ</h2>
 {bars(m22, d22, tags22, SCALE)}
 <p class="foot">Cùng thang với slide trước. Thổ Nhĩ Kỳ đứng đầu nhưng không có đợt 3σ trong giai đoạn này. Lực lớn không tự kéo theo đổ vỡ.</p>
-{notes(f"Dùng khi bị hỏi: năm 2022 Fed tăng mạnh hơn nhiều thì sao? Fed nâng từ {vn(ff['2022-03'].iloc[0])}% lên {vn(ff['2023-07'].iloc[0])}%. Thứ tự phơi nhiễm gần như giữ nguyên: Thổ Nhĩ Kỳ, Argentina, Nam Phi, Chile. Nhưng ở ngưỡng 3σ chỉ có Chile (6/2022) và Argentina (12/2023, trùng đợt phá giá trong nước sau bầu cử). Lực lớn không tự kéo theo đổ vỡ; đây là trùng khớp mô tả, không phải nhân quả. Không dùng ví dụ Fed 2013 vì chuỗi lãi suất Fed phẳng năm đó.")}
+{notes(f"Thời lượng 45 giây. Lời thoại: nếu năm 2022 Fed tăng mạnh hơn nhiều thì sao? Fed nâng từ {vn(ff['2022-03'].iloc[0])}% lên {vn(ff['2023-07'].iloc[0])}%. Thứ tự phơi nhiễm gần như giữ nguyên: Thổ Nhĩ Kỳ, Argentina, Nam Phi, Chile. Nhưng ở ngưỡng 3σ chỉ có Chile (6/2022) và Argentina (12/2023, trùng đợt phá giá trong nước sau bầu cử). Lực lớn không tự kéo theo đổ vỡ; đây là trùng khớp mô tả, không phải nhân quả. Không dùng ví dụ Fed 2013 vì chuỗi lãi suất Fed phẳng năm đó.")}
 </section>""")
 
 v08 = zvix.loc[:, "2008-10-01"]
@@ -623,11 +622,11 @@ assert len(on08) == 6
 tags08 = {c: "khởi phát 3σ, 10/2008" for c in on08}
 write("who", f"""
 <section id="who" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Dự phòng · Module 2, tab VIX × mở cửa tài khoản vốn, 10/2008</p>
+<p class="eyebrow">Vai 1 · Module 2, tab VIX × mở cửa tài khoản vốn, 10/2008</p>
 <h2>Cùng một cú sốc, không đập đều: 6 nước khởi phát trong một tháng</h2>
 {bars(v08, None, tags08, max(v08.max(), 0.01) * 1.05, default=lambda c: f'z {vn(v08[c])}')}
 <p class="foot">Thanh: z của lực VIX hiệu dụng tháng 10/2008 (mỗi lực chỉ nhân với một biến phơi nhiễm). Thanh không đánh dấu: không khởi phát trong tháng.</p>
-{notes("Dùng khi bị hỏi về lây lan hoặc bản đồ. Tháng 10/2008: bản đồ đánh dấu đúng 6 nước khởi phát trong tháng. Ở tab VIX, lực nhân với độ mở cửa vốn. Tab giá dầu: nước nhập khẩu và xuất khẩu nhiên liệu ngược màu nhau. Demo: bấm một nước trên bản đồ để hàng của nó sáng lên ở heatmap.")}
+{notes("Thời lượng 45 giây. Lời thoại: cùng một lực toàn cầu không đập đều lên các nước, và tháng 10/2008 là ví dụ. Tháng 10/2008: bản đồ đánh dấu đúng 6 nước khởi phát trong tháng. Ở tab VIX, lực nhân với độ mở cửa vốn. Tab giá dầu: nước nhập khẩu và xuất khẩu nhiên liệu ngược màu nhau. Demo: bấm một nước trên bản đồ để hàng của nó sáng lên ở heatmap.")}
 </section>""")
 
 pca = (ROOT / "reports/pca_summary.md").read_text(encoding="utf-8")
@@ -657,7 +656,7 @@ svgm = (f'<svg aria-label="Bản đồ trạng thái PC1–PC2: tháng tiền kh
 assert len(svgm) < 50000, len(svgm)
 write("map", f"""
 <section id="map" data-transition="fade">
-<p class="eyebrow">Dự phòng · Module 3 · Economic State Space</p>
+<p class="eyebrow">Vai 2 · Module 3 · Economic State Space</p>
 <h2>Tháng tiền khủng hoảng không tụ thành vùng riêng</h2>
 <div class="row" style="align-items:flex-start;">
 {svgm}
@@ -668,7 +667,7 @@ write("map", f"""
 </div>
 </div>
 <p class="foot">Chấm xám: tháng bình thường (mẫu 1.400); chấm cam: tháng trong 12 tháng trước khởi phát 3σ (mẫu 400). Lift tính trên không gian gốc.</p>
-{notes(f"Dùng khi bị hỏi về bản đồ trạng thái. Bản đồ 2D giữ {vn(pc12, 1)}% phương sai, độ tin cậy {vn(trust)}. Tháng tiền khủng hoảng chồng lên tháng bình thường. Giá trị của bản đồ là quỹ đạo và giai đoạn tương tự, không phải một vùng nguy hiểm tách bạch.")}
+{notes(f"Thời lượng 45 giây. Lời thoại: sang vai chuyên viên, trước hết là bản đồ trạng thái của Module 3. Bản đồ 2D giữ {vn(pc12, 1)}% phương sai, độ tin cậy {vn(trust)}. Tháng tiền khủng hoảng chồng lên tháng bình thường. Giá trị của bản đồ là quỹ đạo và giai đoạn tương tự, không phải một vùng nguy hiểm tách bạch.")}
 </section>""")
 
 frame = fp.build_metric_frame()
@@ -712,13 +711,13 @@ for w in waves:
                 f'<p class="small">tích tụ xa→gần: <b>{vn(gh, 2, True)}</b> / <span style="color:{BLUE};"><b>{vn(gm, 2, True)}</b></span></p></div>')
 write("fingerprint", f"""
 <section id="fingerprint" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Dự phòng · Module 4, chế độ “Nặng vs chỉ vượt 2σ”</p>
+<p class="eyebrow">Căn cứ · Module 4, chế độ “Nặng vs chỉ vượt 2σ”</p>
 <h2>1997 tích tụ dần ở cả đợt nặng lẫn đợt nhẹ; 2020 ập đến không báo trước</h2>
 <div class="row" style="gap:48px;">
 {"".join(cols)}
 </div>
 <p class="foot">Nét liền: đợt nặng (3σ); nét đứt xanh: đợt chỉ vượt 2σ, hai nhóm không chung đợt. Trục ngang −24…+12 tháng quanh khởi phát.</p>
-{notes(f"Dùng khi bị hỏi các làn sóng có giống nhau không, hoặc ngưỡng 2σ thì sao. Mỗi ô là một làn sóng, cùng thang đo. Nhãn chính là 3σ; so đợt nặng với các đợt chỉ vượt 2σ, hai nhóm không chung đợt nào. 1997: cả hai nhóm tích tụ {vn(bt['nang'].loc['1997', 'tang_xa_den_gan'], 2, True)} từ xa đến gần. 2020: không có tích tụ, khủng hoảng ập đến cùng cú sốc. Các ô 1 đến 2 đợt không phải mẫu hình chung.")}
+{notes(f"Thời lượng 1 phút. Lời thoại: các làn sóng có giống nhau không? Mỗi ô là một làn sóng, cùng thang đo. Nhãn chính là 3σ; so đợt nặng với các đợt chỉ vượt 2σ, hai nhóm không chung đợt nào. 1997: cả hai nhóm tích tụ {vn(bt['nang'].loc['1997', 'tang_xa_den_gan'], 2, True)} từ xa đến gần. 2020: không có tích tụ, khủng hoảng ập đến cùng cú sốc. Các ô 1 đến 2 đợt không phải mẫu hình chung.")}
 </section>""")
 
 # ---------------------------------------------------------------- nhãn có đáng tin không (L&V 2018, Chile 8/2007)
@@ -728,8 +727,8 @@ n_lv, n_lv3 = len(lvc), int(lvc.emp3_near.notna().sum())
 n_lv32 = int((lvc.emp3_near.notna() | lvc.emp2_near.notna()).sum())
 n_e, n_e_lv = len(lve), int(lve.lv_start_near.notna().sum())
 write("labels", f"""
-<section id="labels" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Dự phòng · trang 12 “Đối chiếu nhãn”</p>
+<section id="labels" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Dữ liệu · trang 12 “Đối chiếu nhãn”</p>
 <h2>Nhãn EMP khớp phần lớn khủng hoảng tiền tệ của Laeven & Valencia, lệch ở chỗ định nghĩa khác</h2>
 <div class="row" style="gap:48px;">
 <div class="stat"><p class="big orange">{n_lv3}/{n_lv}</p><p>khủng hoảng tiền tệ L&V 2018 (1995–2017) có đợt EMP 3σ gần ({n_lv32}/{n_lv} nếu tính 2σ)</p></div>
@@ -738,7 +737,7 @@ write("labels", f"""
 <div class="card"><h3>Chile 8/2007: dự trữ giảm 15% trong một tháng, tỷ giá đứng yên</h3>
 <p class="small">Bản tin tháng 11/2007 của Ngân hàng Trung ương Chile (tr. 99): dự trữ giảm 2.819 triệu USD, trong đó 2.726 triệu do ngân hàng thương mại rút tiền gửi đô la tại ngân hàng trung ương; bán ngoại tệ bằng 0. Nhãn đúng công thức nhưng không phải áp lực lên đồng peso: đây là giới hạn của thành phần dự trữ.</p></div>
 <p class="foot">L&V theo năm, EMP theo tháng; cửa sổ ghép ±1 năm đặt trước. L&V không phải đáp án. Nguồn: trang 12.</p>
-{notes("Dùng khi bị hỏi nhãn có đáng tin không. Đối chiếu ở mức mô tả với Laeven và Valencia 2018 (khủng hoảng tiền tệ theo năm, đến 2017). Bốn kiểu lệch đều do định nghĩa, không thấy lỗi tính. Ca Chile 8/2007 đã xác minh nguyên nhân từ nguồn của ngân hàng trung ương. Nhãn chốt từ đầu nên không chỉnh theo L&V.")}
+{notes("Thời lượng 1 phút. Lời thoại: trước khi dùng nhãn EMP, cần biết nó có đáng tin không. Đối chiếu ở mức mô tả với Laeven và Valencia 2018 (khủng hoảng tiền tệ theo năm, đến 2017). Bốn kiểu lệch đều do định nghĩa, không thấy lỗi tính. Ca Chile 8/2007 đã xác minh nguyên nhân từ nguồn của ngân hàng trung ương. Nhãn chốt từ đầu nên không chỉnh theo L&V.")}
 </section>""")
 
 # ================================================================== DECK GIỮA KỲ (--midterm): rubric 1.1–1.3, dùng lại roles, data, design

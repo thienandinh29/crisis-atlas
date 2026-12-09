@@ -29,9 +29,13 @@ def deck(tmp_path_factory):
 
 def test_deck_follows_frame_v3(deck):
     d = json.loads((deck / "deck.json").read_text(encoding="utf-8"))
-    main = ["cover", "quiz", "roles", "data", "design", "fed-force", "us1-who", "us2-analogs", "outcome", "evidence", "craft",
-            "evaluation", "limits", "end"]
-    assert d["order"][:14] == main and len(d["order"]) == 20
+    # 6 slide dự phòng cũ đã nhập vào luồng chính: không còn mục "dự phòng"
+    main = ["cover", "quiz", "roles", "data", "labels", "design", "fed-force", "us1-who", "fed-exposure", "fed-contrast", "who",
+            "map", "us2-analogs", "outcome", "evidence", "fingerprint", "craft", "evaluation", "limits", "end"]
+    assert d["order"] == main
+    assert all(s["start"] in main for s in d["sections"].values()) and len(d["sections"]) == 5
+    text = " ".join((deck / "slides" / f"{s}.html").read_text(encoding="utf-8") for s in main)
+    assert "Dự phòng" not in text and "Dùng khi bị hỏi" not in text
     assert {p.stem for p in (deck / "slides").glob("*.html")} == set(d["order"])
     assert d["sections"]["s1"]["start"] == d["cover"] == "cover"
 
