@@ -669,3 +669,8 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Đăng lại:** `deck.json`, `end`, `fed-exposure`, `fed-contrast`, `who`, `map`, `fingerprint`, `labels` (phiên bản `1796784904-e8ca`). **Không đăng đè `cover` và `evaluation`**: hai file này trên bản đã đăng khác bản script sinh (bạn đã điền bìa; evaluation có số liệu study từ máy chính).
 - **Test:** `tests/test_v3_outputs.py` đạt (kiểm đúng thứ tự 20 slide, năm phần, không còn chữ "Dự phòng").
 - **Chưa kiểm chứng:** thời lượng bài nói dài thêm khoảng 5 phút (6 slide × 45 giây đến 1 phút), chưa bấm giờ; nếu giới hạn thời gian chặt, cân nhắc bỏ `fed-contrast` hoặc `who`.
+## 2026-12-09 · Kịch bản thuyết trình (nhánh `docs/kich-ban-thuyet-trinh`)
+
+- **Làm gì:** soạn `docs/kich_ban_thuyet_trinh.md` cho deck cuối kỳ 20 slide, nối ghi chú từng slide thành lời nói liền mạch, kèm thời lượng, chỉ dẫn hành động, mục "nếu thiếu giờ" và bảy câu hỏi có thể gặp.
+- **Nguồn số liệu:** lấy từ ghi chú trong deck (bản script sinh và bản đã đăng của slide đánh giá); không thêm số mới.
+- **Chưa kiểm chứng:** thời lượng cộng từ ghi chú khoảng 15 đến 16 phút, chưa bấm giờ thật; người nói cần đọc thử và sửa theo giọng của mình. Chưa điền tên, mã sinh viên, giảng viên ở bìa.
