@@ -62,6 +62,6 @@ Với 3 người, ATLAS gặp bộ S2 hai lần và bộ S1 một lần. Cách x
 
 ## 6. Cải tiến rút ra (làm sau study, nêu rõ trong báo cáo là sau study)
 
-1. Ghi chiều tốt/xấu cho từng chỉ số trên biểu đồ chuỗi thời gian (ý 5).
+1. **Đã làm (2026-12-09, sau khi chạy xong cả ba người):** nhãn chiều "↑ xấu" / "↓ xấu" / "tùy nước" trên tiêu đề từng biểu đồ chuỗi thời gian ở trang Baseline và tab Chuỗi thời gian của Blind Replay, kèm bảng "Các chỉ số nghĩa là gì?" giải thích bằng lời thường. Hai trang dùng chung một bảng (`src/crisis_atlas/viz/plain.py`). Chưa kiểm chứng lại với người dùng.
 2. Chế độ "đọc nhanh" cho người không chuyên: chỉ 3–4 tín hiệu chính kèm chú giải bằng lời thường (ý 2, 4).
 3. Ở tab "Giai đoạn tương tự", nói thẳng khi căn cứ yếu, ví dụ "cả 5 giai đoạn đều không có khủng hoảng, nhưng trên toàn mẫu điều này không loại trừ khủng hoảng" (ý 3, 6).

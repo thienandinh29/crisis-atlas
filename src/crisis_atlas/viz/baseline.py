@@ -9,6 +9,7 @@ from plotly.subplots import make_subplots
 from crisis_atlas.analysis.baseline import PANELS
 
 from .colors import TEXT, THRESHOLD, style
+from .plain import titled
 
 LINE = TEXT
 
@@ -16,7 +17,7 @@ LINE = TEXT
 def baseline_fig(b: pd.DataFrame, anonymize: bool = False) -> go.Figure:
     ncol = 3
     nrow = -(-len(PANELS) // ncol)
-    fig = make_subplots(rows=nrow, cols=ncol, subplot_titles=[p[1] for p in PANELS], vertical_spacing=0.07, horizontal_spacing=0.06)
+    fig = make_subplots(rows=nrow, cols=ncol, subplot_titles=[titled(p[0], p[1]) for p in PANELS], vertical_spacing=0.07, horizontal_spacing=0.06)
     x = pd.Series(range(-(len(b) - 1), 1), index=b.index) if anonymize else b["date"]
     for n, (col, _, kind) in enumerate(PANELS):
         r, c = n // ncol + 1, n % ncol + 1
