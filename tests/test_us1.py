@@ -136,7 +136,7 @@ def test_response_summary_is_descriptive_per_task_type_and_interface(tmp_path):
          "seconds": 40, "kind": "US1"},
     ]
     pd.DataFrame(rows).to_csv(tmp_path / "p1.csv", index=False, encoding="utf-8-sig")
-    log = study.load_responses(tmp_path)
+    log = study.load_responses(tmp_path, rescore=False)  # chỉ kiểm phần tổng hợp; chấm lại US1 có test riêng
     s = study.summarize_responses(log).set_index(["Nhiệm vụ", "Giao diện"])
     assert s.loc[("US2", study.INTERFACE_NAMES["A"])].iloc[2] == 0.5  # tỷ lệ đúng US2
     assert s.loc[("US1", study.INTERFACE_NAMES["B"])].iloc[2] == 2.0  # số nước đúng trung bình US1
@@ -157,7 +157,7 @@ def test_cumulative_exports_count_six_answers_per_interface(tmp_path):
     pd.DataFrame(rows[:6]).to_csv(tmp_path / "P1_A.csv", index=False, encoding="utf-8-sig")
     pd.DataFrame(rows).to_csv(tmp_path / "P1_B.csv", index=False, encoding="utf-8-sig")
 
-    log = study.load_responses(tmp_path)
+    log = study.load_responses(tmp_path, rescore=False)
     assert len(log) == 12
     counts = study.summarize_responses(log).set_index(["Nhiệm vụ", "Giao diện"])["Số câu"]
     assert counts.to_dict() == {
