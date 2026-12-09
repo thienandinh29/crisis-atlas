@@ -555,3 +555,16 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Sửa:** chỉ giữ dòng có mã trong sơ đồ P1–P8 (chuẩn hóa khoảng trắng và chữ hoa); bỏ dòng luyện tập P0 và dòng chế độ tự do.
 - **Test:** thêm 1 test vào `tests/test_practice.py`. Toàn bộ test đạt: 207 (có file đáp án, đọc đúng mã thoát của pytest).
 - **Chưa kiểm chứng:** chưa chạy trang 11 với chính file CSV của bạn (file đó nằm trên máy bạn, ngoài git).
+
+## 2026-12-09 · Sửa: US1 bị chấm 0 khi app chạy trên máy thiếu file đáp án (nhánh `fix/us1-rescore`)
+
+- **Phát hiện từ log thật của P1.** Cả 4 nhiệm vụ US1 ghi 0 điểm. So với file đáp án thì P1 đúng U1 3/3, U2 3/3, U4 2/3, U3 0/3.
+- **Nguyên nhân:** app chạy từ thư mục worktree `.claude\worktrees\project-remaining-tasks-e99023`. Ở đó không có file đáp án, vì mình chỉ chép vào tạm khi chạy test. Thiếu đáp án thì app ghi điểm 0 thay vì để trống.
+- **Sửa:**
+  - (1) `study.rescore_us1`: khi tổng hợp, chấm lại US1 từ file đáp án dựa trên 3 mã nước đã chọn; không có đáp án thì để trống, không ghi 0. `load_responses` gọi bước này mặc định.
+  - (2) Trang US1 hiện ô đỏ cho người điều phối khi máy thiếu file đáp án, ngay trước câu hỏi.
+  - (3) Danh sách việc của người điều phối ghi rõ phải chạy app từ thư mục chính.
+- **Kết quả P1 sau khi chấm lại:** US1 ATLAS 3,00/3, baseline 1,00/3; US2 ATLAS 0,75, baseline 0,25. Log gốc không cần sửa, vì trang 11 tự chấm lại.
+- **Lệch quy trình ở P1:** thứ tự là ATLAS US2 → baseline US2 → baseline US1 → ATLAS US1. Quy trình là xong US2 và US1 ở một giao diện rồi mới sang giao diện kia. Ghi lại để nêu khi báo cáo.
+- **Ca C3 (Chile 2/2007):** P1 bỏ sót ca này. Nhãn của C3 đến từ đợt Chile 8/2007, do ngân hàng rút tiền gửi đô la, không phải áp lực lên đồng peso. Nên nêu khi diễn giải.
+- **Test:** thêm 1 test chấm lại; hai test tổng hợp cũ dùng `rescore=False` vì dữ liệu giả của chúng không phải mã nước thật. Toàn bộ test đạt: 208 (có file đáp án).

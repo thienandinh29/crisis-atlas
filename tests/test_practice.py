@@ -81,3 +81,15 @@ def test_free_mode_rows_without_a_code_are_dropped_not_crashing(tmp_path):
     log = study.load_responses(tmp_path)
     assert list(log.case) == ["C1", "C2"] and set(log.participant) == {"P1"}
     assert study.summarize_responses(log)["Số câu"].sum() == 2
+
+
+def test_us1_is_rescored_from_the_key_not_from_the_logged_score(tmp_path):
+    """Chạy app trên máy thiếu file đáp án thì log ghi 0 dù chọn đúng (lỗi thật ngày 2026-12-09); tổng hợp phải chấm lại từ đáp án."""
+    key = pd.DataFrame({"task": ["U1", "U4"], "answer": ["TUR KOR IND", "KOR CHL THA"]})
+    base = dict(participant="P1", interface="atlas", confidence=3, truth_unstable=None, correct=False, seconds=10.0, kind="US1", score=0.0)
+    log = pd.DataFrame([{**base, "case": "U1", "mark": "IND KOR TUR"}, {**base, "case": "U4", "mark": "CHL MYS THA"}])
+    out = study.rescore_us1(log, key)
+    assert list(out.score) == [3.0, 2.0] and list(out.correct) == [True, False]
+    blind = study.rescore_us1(log, key=None) if study.load_us1_key() is None else None
+    if blind is not None:  # máy không có đáp án: để trống, không ghi 0
+        assert blind.score.isna().all()

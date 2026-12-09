@@ -113,6 +113,9 @@ def us1_task(interface: str, panel: pd.DataFrame, episodes: pd.DataFrame) -> Non
     key = f"us1|{interface}|{task_id}"
     st.session_state.setdefault(f"tshow_{key}", time.time())
 
+    if task_id != PRACTICE_ID and _load_key() is None:
+        st.error("Người điều phối: máy này không có user_study/us1_tasks_key.csv nên không chấm được US1. Dừng lại và chạy app từ thư mục "
+                 "có file đáp án (thư mục chính của đồ án) trước khi người tham gia trả lời.")
     st.subheader(QUESTION_US1.format(month=row["month"], channel=data.CHANNEL_LABELS[ch]))
     z, raw, expo = data.exposure_matrix(panel, ch, as_of=t)
     zw, rw, ew = window(z, t), window(raw, t), window(expo, t)

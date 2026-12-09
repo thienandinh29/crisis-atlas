@@ -39,8 +39,10 @@ def expected_set(participant: str, interface: str) -> str | None:
     return next((s for i, s in pl if i == code), None)
 
 
-def load_responses(folder=None) -> pd.DataFrame | None:
-    """Gộp CSV và giữ lần xuất hiện đầu tiên của mỗi câu trả lời theo thứ tự tên file."""
+def load_responses(folder=None, rescore: bool = True) -> pd.DataFrame | None:
+    """Gộp CSV và giữ lần xuất hiện đầu tiên của mỗi câu trả lời theo thứ tự tên file.
+
+    rescore: chấm lại US1 từ file đáp án (mặc định, app luôn dùng). Chỉ tắt trong test kiểm riêng phần tổng hợp."""
     folder = folder or ROOT / "user_study" / "responses"
     files = sorted(p for p in folder.glob("*.csv"))
     if not files:
@@ -53,9 +55,43 @@ def load_responses(folder=None) -> pd.DataFrame | None:
     log = log[keep].assign(participant=code[keep])
     if log.empty:
         return None
+    if rescore:
+        log = rescore_us1(log)
     return (log.assign(task_type=log["kind"].map(_task_type))
             .drop_duplicates(subset=["participant", "interface", "case", "task_type"], ignore_index=True)
             .drop(columns="task_type"))
+
+
+def load_us1_key(path=None) -> pd.DataFrame | None:
+    path = path or ROOT / "user_study" / "us1_tasks_key.csv"
+    return pd.read_csv(path, encoding="utf-8-sig") if path.exists() else None
+
+
+def rescore_us1(log: pd.DataFrame, key: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Chấm lại US1 từ file đáp án lúc tổng hợp, không tin điểm app đã ghi.
+
+    App chạy trên máy không có file đáp án (ví dụ chạy nhầm thư mục) ghi điểm 0 dù chọn đúng. Có đáp án: tính lại số nước trùng
+    (0–3) từ ba mã nước đã chọn ở cột mark. Không có đáp án: để trống điểm của US1 (không tính 0), để bảng không báo sai.
+    """
+    key = load_us1_key() if key is None else key
+    log = log.copy()
+    us1 = log["kind"] == "US1"
+    if not us1.any():
+        return log
+    if "score" not in log:
+        log["score"] = float("nan")
+    log["score"] = log["score"].astype(float)
+    log["correct"] = log["correct"].astype(object)
+    if key is None:
+        log.loc[us1, ["score", "correct"]] = [float("nan"), None]
+        return log
+    ans = {r.task: set(str(r.answer).split()) for r in key.itertuples()}
+    for i in log.index[us1]:
+        a = ans.get(log.at[i, "case"])
+        s = float("nan") if a is None else float(len(set(str(log.at[i, "mark"]).split()) & a))
+        log.at[i, "score"] = s
+        log.at[i, "correct"] = None if a is None else s == 3
+    return log
 
 
 def _task_type(kind: str) -> str:
