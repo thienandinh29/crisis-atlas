@@ -653,3 +653,9 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Đo ở 1920×1080:** lần đầu bối cảnh 979 px và hai user story 967 px; đã thu nhỏ ảnh, còn 911 và 891. Mọi slide nằm trong 920 px, ảnh tải đủ. Đăng lại 6 slide và `deck.json` (phiên bản `1796784474-4064`).
 - **Test:** `tests/test_v3_outputs.py` đạt.
 - **Chưa kiểm chứng:** chữ trong ảnh thu nhỏ (slide năm module, ảnh 312 px) có thể khó đọc trên máy chiếu; trình xem Slides thật có thể khác trang xem trước. Deck cuối kỳ chưa làm lại theo hướng này.
+
+## 2026-12-09 · Kịch bản thuyết trình (nhánh `docs/kich-ban-thuyet-trinh`)
+
+- **Làm gì:** soạn `docs/kich_ban_thuyet_trinh.md` cho deck cuối kỳ 20 slide, nối ghi chú từng slide thành lời nói liền mạch, kèm thời lượng, chỉ dẫn hành động, mục "nếu thiếu giờ" và bảy câu hỏi có thể gặp.
+- **Nguồn số liệu:** lấy từ ghi chú trong deck (bản script sinh và bản đã đăng của slide đánh giá); không thêm số mới.
+- **Chưa kiểm chứng:** thời lượng cộng từ ghi chú khoảng 15 đến 16 phút, chưa bấm giờ thật; người nói cần đọc thử và sửa theo giọng của mình. Chưa điền tên, mã sinh viên, giảng viên ở bìa.

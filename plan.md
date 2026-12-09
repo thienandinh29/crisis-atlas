@@ -214,3 +214,4 @@ Decisions taken with the user (2026-12-05):
 - [x] Separate mid-term deck (https://claude.ai/artifact/ERTTWUGwCXgq2tDTBgdThr), 13 slides, rubric 1.1–1.3: context, data classification, pipeline, two user stories, chart choice per story (2 slides), wireframes, preattentive, Gestalt, modules demo, progress; built by `make_slide_deck.py --midterm`; final deck unchanged
 - [ ] User: fill name, student id, lecturer, date and app link on the cover and end slides; check the 10-minute timing
 - [x] Mid-term deck reworked chart-first 2026-12-09 (user: visualization course, show charts): real app charts exported at 2400×1350 via `scripts/export_slide_figures.py` + browser; context, user stories, chart choice (2×2 grids), modules and data-type swatches now lead with visuals
+- [x] Kịch bản thuyết trình cuối kỳ: `docs/kich_ban_thuyet_trinh.md` (20 slide, khoảng 15–16 phút) 2026-12-09
