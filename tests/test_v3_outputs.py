@@ -67,3 +67,17 @@ def test_report_v3_has_the_frame_chapters_and_never_overwrites(tmp_path):
     assert any("Đánh giá mức đáp ứng user story" in h for h in heads)
     again = _run(["scripts/report_v3.py", "--out", str(out)])
     assert again.returncode != 0 and "đã có" in (again.stdout + again.stderr)
+
+
+def test_midterm_deck_covers_rubric_1_1_to_1_3(tmp_path):
+    r = _run(["scripts/make_slide_deck.py", str(tmp_path), "--midterm"])
+    assert r.returncode == 0, r.stderr[-2000:]
+    d = json.loads((tmp_path / "project/deck.json").read_text(encoding="utf-8"))
+    assert d["title"].endswith("giữa kỳ") and d["cover"] == "m-cover"
+    assert {p.stem for p in (tmp_path / "project/slides").glob("*.html")} == set(d["order"])
+    text = " ".join((tmp_path / "project/slides" / f"{s}.html").read_text(encoding="utf-8") for s in d["order"])
+    for rubric in ("rubric 1.1", "rubric 1.3", "Phân loại dữ liệu", "Thuộc tính tiền chú ý", "Nguyên lý Gestalt", "Wireframe"):
+        assert rubric in text, rubric
+    for kind in ("Định danh", "Thứ tự", "Khoảng", "Tỉ lệ", "Thời gian", "Không gian"):
+        assert f"<b>{kind}</b>" in text, kind
+    assert "/_blob/" in text and "data:" not in text

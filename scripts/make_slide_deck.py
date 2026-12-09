@@ -21,7 +21,8 @@ from crisis_atlas.analysis.role_scenarios import us1_scenario, us1_watchlist, us
 from crisis_atlas.config import PROCESSED_DIR, RAW_DIR, ROOT, settings
 from crisis_atlas.viz import data, stories
 
-OUT = Path(sys.argv[1])
+MIDTERM = "--midterm" in sys.argv[1:]  # deck giữa kỳ (rubric 1.1–1.3), là artifact riêng
+OUT = Path(next(a for a in sys.argv[1:] if not a.startswith("--")))
 SL = OUT / "project" / "slides"
 SL.mkdir(parents=True, exist_ok=True)
 
@@ -29,9 +30,15 @@ INK, PAPER, PAPER2, NIGHT, CREAM = "#17202A", "#F6F4EF", "#ECE8DF", "#13202E", "
 MUTED, MUTED_D, BLUE, BLUE_D, ORANGE, GHOST = "#4B5563", "#B9C6D3", "#0B5FA5", "#7DB8EE", "#B4531A", "#A7B0BA"
 NAMES = {"ARG": "Argentina", "BRA": "Brazil", "CHL": "Chile", "IDN": "Indonesia", "IND": "Ấn Độ", "KOR": "Hàn Quốc",
          "MEX": "Mexico", "MYS": "Malaysia", "PHL": "Philippines", "THA": "Thái Lan", "TUR": "Thổ Nhĩ Kỳ", "ZAF": "Nam Phi"}
-# ảnh trong deck (tải từ reports/figures ngày 2026-12-09)
-BLOBS = {"wire_us1": "/_blob/e2eabf19ce49c8649367d75df375c4b8", "wire_us2": "/_blob/e77b0e95d5a96b90aa2552f7818f94b4",
-         "palette": "/_blob/442bced1b698f09652da87bf11205fd2", "coverage": "/_blob/dcfb55c79aa567e1dc41afd9c81daee6"}
+# ảnh trong deck (tải từ reports/figures ngày 2026-12-09); mỗi deck là một artifact nên có đường dẫn ảnh riêng
+BLOBS_FINAL = {"wire_us1": "/_blob/e2eabf19ce49c8649367d75df375c4b8", "wire_us2": "/_blob/e77b0e95d5a96b90aa2552f7818f94b4",
+               "palette": "/_blob/442bced1b698f09652da87bf11205fd2", "coverage": "/_blob/dcfb55c79aa567e1dc41afd9c81daee6"}
+BLOBS_MID = {"wire_us1": "/_blob/0f2f649d3d452348e82d65af0f26b960", "wire_us2": "/_blob/959a084578fa7be1c4e8269bb544e4d8",
+             "color_intensity": "/_blob/2d00860af8be9473bcc2d6a5f8ed2e2f", "outline_figure_ground": "/_blob/314df93bb2e32c3682fbc6f88f0a269e",
+             "shape_similarity": "/_blob/5ea7b66ebb035fea0cb10381a507e4f3", "proximity": "/_blob/f8847c77b4e523f4cd30241afbddfbd0",
+             "enclosure": "/_blob/12ab2fb4d66324b63c3cce3d620d46c2", "continuity": "/_blob/322ea9691b9877e3ed4734e47edbb98c",
+             "palette": "", "coverage": ""}
+BLOBS = BLOBS_MID if MIDTERM else BLOBS_FINAL
 NOW, CONTRAST = settings()["us1_watch"]["scenario_months"]  # 2018-02 (chính), 2022-03 (đối chiếu)
 
 
@@ -729,5 +736,145 @@ write("labels", f"""
 <p class="foot">L&V theo năm, EMP theo tháng; cửa sổ ghép ±1 năm đặt trước. L&V không phải đáp án. Nguồn: trang 12.</p>
 {notes("Dùng khi bị hỏi nhãn có đáng tin không. Đối chiếu ở mức mô tả với Laeven và Valencia 2018 (khủng hoảng tiền tệ theo năm, đến 2017). Bốn kiểu lệch đều do định nghĩa, không thấy lỗi tính. Ca Chile 8/2007 đã xác minh nguyên nhân từ nguồn của ngân hàng trung ương. Nhãn chốt từ đầu nên không chỉnh theo L&V.")}
 </section>""")
+
+# ================================================================== DECK GIỮA KỲ (--midterm): rubric 1.1–1.3, dùng lại roles, data, design
+if MIDTERM:
+    from crisis_atlas.viz import catalog
+
+    MID = ["m-cover", "context", "classify", "data", "roles", "choice-us1", "choice-us2", "design", "preatt", "gestalt",
+           "modules", "progress", "m-end"]
+    wc = data.load_episodes(3.0).wave.astype(str).value_counts()
+
+    write("m-cover", f"""
+<section id="m-cover" class="dark" data-transition="fade" style="justify-content:center;">
+<p class="eyebrow">Đồ án môn Trực quan hóa dữ liệu · Báo cáo giữa kỳ</p>
+<h1>CRISIS ATLAS</h1>
+<p class="lead">Ngoại lực toàn cầu và hành trình của 12 nền kinh tế mới nổi trước các đợt áp lực ngoại hối, 1995–2024</p>
+<p>[Họ và tên] · [Mã sinh viên] · GVHD: [Tên giảng viên] · [Ngày trình bày]</p>
+{notes("Chào thầy cô. Phần giữa kỳ trình bày bối cảnh, dữ liệu, hai user story, cách chọn biểu đồ, wireframe, thuộc tính tiền chú ý và Gestalt, rồi demo nhanh app. Thời lượng khoảng 10 phút.")}
+</section>""")
+
+    write("context", f"""
+<section id="context" data-transition="fade">
+<p class="eyebrow">Bối cảnh · rubric 1.1</p>
+<h2>Khủng hoảng tiền tệ ở nước mới nổi lặp lại theo làn sóng, và ngoại lực đè lên mỗi nước khác nhau</h2>
+<div class="row" style="gap:64px;">
+<div class="stat"><p class="big orange">{n3}</p><p>đợt áp lực ngoại hối 3σ ở 12 nước, 1995–2024</p></div>
+<div class="stat"><p class="big">{int(wc.get('1997', 0))} · {int(wc.get('2008', 0))}</p><p>đợt trong làn sóng 1997 và 2008</p></div>
+<div class="stat"><p class="big blue">{int(wc.get('none', 0))}/{n3}</p><p>đợt nằm ngoài mọi làn sóng đã biết</p></div>
+</div>
+<div class="row" style="gap:32px; align-items:stretch;">
+<div class="card grow"><h3>Cách xem thường gặp</h3><p class="small">Hàng chục biểu đồ chuỗi thời gian rời rạc cho từng nước, từng biến; người xem tự ghép lại, khó tách phần do ngoại lực toàn cầu (Rey 2015) khỏi điểm yếu trong nước, và dễ nhìn lại bằng con mắt người đã biết kết cục.</p></div>
+<div class="card grow"><h3>Đồ án làm gì</h3><p class="small">Xem mỗi nước ở mỗi tháng như một điểm trên một bản đồ chung, và xem ngoại lực qua đúng kênh truyền dẫn tới từng nước. Chỉ mô tả, không dự báo.</p></div>
+</div>
+{notes(f"Thời lượng 1 phút. Lời thoại: Khủng hoảng tiền tệ ở các nền kinh tế mới nổi không xảy ra lẻ tẻ. Trong 12 nước và 30 năm dữ liệu, có {n3} đợt áp lực ngoại hối vượt ngưỡng 3σ; làn sóng 1997 có {int(wc.get('1997', 0))} đợt, làn sóng 2008 có {int(wc.get('2008', 0))}, và {int(wc.get('none', 0))} đợt nằm ngoài mọi làn sóng đã biết. Cách xem thường gặp là hàng chục biểu đồ chuỗi thời gian rời rạc: người xem phải tự ghép lại, khó tách ngoại lực toàn cầu khỏi điểm yếu trong nước, và dễ nhìn lại như người đã biết kết cục. Đồ án đặt mỗi nước ở mỗi tháng lên một bản đồ chung và tách ngoại lực theo kênh truyền dẫn. Đây là công cụ mô tả, không dự báo.")}
+</section>""")
+
+    kinds = [("Định danh", ["Quốc gia (mã ISO-3)", "Pha", "Làn sóng"], "màu và marker theo pha; mỗi nước một hàng"),
+             ("Thứ tự", ["Ngưỡng 2σ < 3σ"], "nét liền (3σ) và nét đứt (chỉ 2σ) ở Module 4"),
+             ("Khoảng", ["EMP", "thay đổi lãi suất Fed", "ngoại lực hiệu dụng (z)"], "thang phân kỳ xanh dương – cam quanh 0"),
+             ("Tỉ lệ", ["VIX", "nợ ngắn hạn / dự trữ", "Neighborhood Lift"], "vị trí trên trục từ 0; Lift so với 1"),
+             ("Thời gian", ["Tháng 1995–2024", "biến năm có từ tháng công bố"], "trục ngang, thanh trượt, small multiples"),
+             ("Không gian", ["12 nước trên bản đồ"], "bản đồ choropleth, bấm nước để chọn")]
+    krow = "".join(f"<tr><td><b>{k}</b></td><td>{', '.join(v)}</td><td>{e}</td></tr>" for k, v, e in kinds)
+    write("classify", f"""
+<section id="classify" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Phân loại dữ liệu · rubric 1.1</p>
+<h2>Mỗi kiểu dữ liệu một cách mã hóa trên màn hình</h2>
+<table><tr><th style="width:18%;">Kiểu dữ liệu</th><th style="width:40%;">Biến trong đồ án (ví dụ)</th><th>Mã hóa trên app</th></tr>{krow}</table>
+<p class="foot">{len(catalog.VARIABLES)} biến, 4 nhóm: G lực toàn cầu · B phơi nhiễm · V dễ tổn thương · R chống chịu. Bảng đầy đủ: trang 8 của app.</p>
+{notes(f"Thời lượng 1 phút. Lời thoại: Đồ án có {len(catalog.VARIABLES)} biến, chia bốn nhóm: lực toàn cầu, phơi nhiễm, dễ tổn thương và chống chịu, cộng nhãn. Theo kiểu dữ liệu: định danh là quốc gia, pha khủng hoảng, làn sóng, nên dùng màu và marker; thứ tự là ngưỡng 2σ nhỏ hơn 3σ; khoảng là EMP và ngoại lực theo z-score, có điểm 0 nhưng 0 không phải là không có gì, nên dùng thang phân kỳ quanh 0; tỉ lệ là VIX, nợ ngắn hạn so với dự trữ và Lift, có điểm 0 thật; thời gian là tháng, với biến năm chỉ xuất hiện từ tháng công bố; không gian là 12 nước trên bản đồ. Bảng đầy đủ ở trang 8 của app.")}
+</section>""")
+
+    for sid, slide_id, title in (("US1", "choice-us1", "US1 · Mỗi câu hỏi của giám đốc rủi ro gắn một nhóm biểu đồ"),
+                                 ("US2", "choice-us2", "US2 · Mỗi câu hỏi của chuyên viên gắn một nhóm biểu đồ")):
+        rows_ = "".join(f"<tr><td>{q}</td><td>{g}</td><td>{a}</td></tr>" for q, _d, g, a, _why in stories.CHART_CHOICES[sid])
+        why = " ".join(f"{q} {why}" for q, _d, _g, _a, why in stories.CHART_CHOICES[sid])
+        write(slide_id, f"""
+<section id="{slide_id}" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Chọn nhóm biểu đồ · rubric 1.3</p>
+<h2>{title}</h2>
+<table class="mini"><tr><th style="width:30%;">Câu hỏi của người dùng</th><th style="width:25%;">Nhóm biểu đồ</th><th>Biểu đồ trong app</th></tr>{rows_}</table>
+<p class="foot">Lý do chọn từng nhóm nằm ở trang 10 của app và trong ghi chú thuyết trình.</p>
+{notes(f"Thời lượng 45 giây. Lời thoại, theo từng dòng: {why}")}
+</section>""")
+
+    pre = [("color_intensity", 520, 268, "Màu và cường độ", "Khối cam của Module 1 nổi lên trên nền gần trắng: ngoại lực cao hơn bình thường."),
+           ("outline_figure_ground", 520, 245, "Độ dày viền", "Bản đồ 10/2008: viền đỏ sẫm dày đánh dấu đúng 6 nước khởi phát trong tháng."),
+           ("shape_similarity", 520, 328, "Hình dạng (marker)", "Bốn pha khác marker và màu, nên in trắng đen vẫn phân biệt được.")]
+    pre_html = "".join(f'<div class="col" style="gap:12px; width:520px;"><img class="shot" src="{BLOBS[k]}" alt="{c}" style="width:{w}px; height:{h}px;">'
+                       f'<h3>{t}</h3><p class="small">{c}</p></div>' for k, w, h, t, c in pre)
+    write("preatt", f"""
+<section id="preatt" class="alt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Thuộc tính tiền chú ý · rubric 1.3</p>
+<h2>Màu, cường độ, viền và hình dạng kéo mắt tới chỗ cần xem trước khi kịp đọc</h2>
+<div class="row" style="gap:52px; align-items:flex-start;">{pre_html}</div>
+<p class="foot">Thêm: kích cỡ (quỹ đạo Module 3 to dần về hiện tại), vị trí so với mốc (forest plot quanh 0). Bảng đầy đủ: trang 10.</p>
+{notes("Thời lượng 45 giây. Lời thoại: Thuộc tính tiền chú ý là những gì mắt bắt được trước khi kịp đọc. Màu và cường độ: trên Module 1, khối cam nổi lên trên nền gần trắng, và ô càng đậm thì càng bất thường. Độ dày viền: trên bản đồ tháng 10/2008, viền đỏ sẫm dày đánh dấu đúng 6 nước khởi phát. Hình dạng: bốn pha dùng bốn marker khác nhau, nên in trắng đen vẫn đọc được. Ngoài ra còn kích cỡ ở quỹ đạo Module 3 và vị trí so với mốc 0 ở forest plot.")}
+</section>""")
+
+    ges = [("proximity", 195, 252, "Gần", "Tên kênh ghi ngay ở đầu đường, cùng màu với đường: không phải dò chú giải."),
+           ("enclosure", 230, 299, "Bao quanh", "Viền chấm quanh các làn sóng khủng hoảng gom các tháng cùng một đợt."),
+           ("continuity", 520, 266, "Liên tục", "Mắt đi theo từng đường chuỗi thời gian và đuôi quỹ đạo ở Module 3.")]
+    ges_html = "".join(f'<div class="col" style="gap:12px; width:{max(w, 300)}px;"><img class="shot" src="{BLOBS[k]}" alt="{c}" style="width:{w}px; height:{h}px;">'
+                       f'<h3>{t}</h3><p class="small">{c}</p></div>' for k, w, h, t, c in ges)
+    write("gestalt", f"""
+<section id="gestalt" data-transition="fade" style="gap:24px;">
+<p class="eyebrow">Nguyên lý Gestalt · rubric 1.3</p>
+<h2>Gần, bao quanh, liên tục, tương đồng và nền–hình giúp mắt tự nhóm thông tin</h2>
+<div class="row" style="gap:52px; align-items:flex-start;">{ges_html}
+<div class="col" style="gap:16px; width:420px;"><div class="card"><h3>Tương đồng</h3><p class="small">Cùng màu và kiểu nét là cùng một kênh ở mọi ô; cùng marker là cùng pha ở mọi module.</p></div>
+<div class="card"><h3>Nền – hình</h3><p class="small">Trên bản đồ, nước ngoài 12 nước xám rất nhạt nên 12 nước nổi lên.</p></div></div>
+</div>
+<p class="foot">Bảng đầy đủ và ảnh minh họa: trang 10 của app.</p>
+{notes("Thời lượng 45 giây. Lời thoại: Gestalt là cách mắt tự nhóm các thứ lại. Gần: tên kênh ghi ngay ở đầu đường nên không phải nhìn qua lại chú giải. Bao quanh: viền chấm quanh mỗi làn sóng khủng hoảng gom các tháng của cùng một đợt. Liên tục: mắt đi theo từng đường. Tương đồng: cùng màu, cùng nét là cùng một kênh ở mọi ô; cùng marker là cùng pha. Nền và hình: trên bản đồ, các nước ngoài phân tích xám rất nhạt nên 12 nước nổi lên.")}
+</section>""")
+
+    mods = [("1", "Global Force Spectrum", "5 lực toàn cầu theo tháng"), ("2", "Exposure Matrix", "lực × phơi nhiễm của từng nước, bản đồ"),
+            ("3", "Economic State Space", "bản đồ trạng thái và Lift"), ("4", "Crisis Fingerprint", "các làn sóng giống hay khác"),
+            ("5", "Blind Replay", "nhìn như người ở thời điểm đó")]
+    mcards = "\n".join(f'<div class="card grow"><p class="eyebrow">Module {n}</p><h3>{t}</h3><p class="small">{d}</p></div>' for n, t, d in mods)
+    write("modules", f"""
+<section id="modules" class="alt" data-transition="fade">
+<p class="eyebrow">Sản phẩm · demo</p>
+<h2>Năm module liên kết: chọn nước hoặc khoảng thời gian ở một nơi, mọi nơi đổi theo</h2>
+<div class="row" style="gap:24px; align-items:stretch;">
+{mcards}
+</div>
+<p class="lead">Hai chế độ: Historical Atlas (nhìn lại toàn lịch sử) và Blind Replay (đứng ở một tháng, không thấy tương lai).</p>
+<p class="foot">Chuyển sang app để demo: Module 1 → Module 2 và bản đồ → Blind Replay.</p>
+{notes("Thời lượng 1 phút 30 (demo). Chuyển sang app. Module 1: năm lực toàn cầu theo tháng. Module 2: kênh Fed nhân với nợ ngắn hạn so với dự trữ, bấm một nước trên bản đồ để hàng của nó sáng lên. Chuyển sang chế độ Blind Replay để thấy app dừng ở tháng đang xem. Blind Replay: Thổ Nhĩ Kỳ tháng 2/2018, ba tab chuỗi thời gian, bản đồ trạng thái, giai đoạn tương tự.")}
+</section>""")
+
+    cols_ = [("Đã xong", ["Dữ liệu 12 nước × 360 tháng, dựng lại bằng script", "Nhãn EMP 3σ, đối chiếu với Laeven & Valencia",
+                          "App 5 module, 13 trang, hai chế độ", "Walkthrough và mini user study 3 người"]),
+             ("Đến cuối kỳ", ["Báo cáo cuối kỳ", "Đưa app lên mạng (Streamlit Community Cloud)", "Video demo 2 phút", "Buổi bảo vệ"])]
+    pcols = "".join(f'<div class="card grow"><h3>{h}</h3>' + "".join(f'<p class="small">· {x}</p>' for x in xs) + "</div>" for h, xs in cols_)
+    write("progress", f"""
+<section id="progress" data-transition="fade">
+<p class="eyebrow">Tiến độ</p>
+<h2>Phần dữ liệu và app đã xong; còn báo cáo, đưa app lên mạng và bảo vệ</h2>
+<div class="row" style="gap:32px; align-items:stretch;">{pcols}</div>
+{notes("Thời lượng 30 giây. Lời thoại: Dữ liệu, nhãn và app năm module đã xong, kèm walkthrough và một mini user study 3 người. Đến cuối kỳ còn báo cáo cuối kỳ, đưa app lên mạng, video demo và buổi bảo vệ.")}
+</section>""")
+
+    write("m-end", f"""
+<section id="m-end" class="dark" style="justify-content:center; gap:40px;">
+<p class="eyebrow">Kết</p>
+<p class="quote">Mỗi quyết định thiết kế bắt đầu từ câu hỏi của một trong hai người dùng.</p>
+<p>App: [link] · Cảm ơn thầy cô, em xin nhận câu hỏi.</p>
+{notes("Kết và chuyển sang hỏi đáp.")}
+</section>""")
+
+    mid_deck = dict(deck, title="CRISIS ATLAS · Slide giữa kỳ", order=MID, cover="m-cover",
+                    createdOnFiles={"v": 1, "at": "2026-12-09T02:32:47Z"},
+                    sections={"s1": {"description": "Bối cảnh và dữ liệu (rubric 1.1)", "start": "m-cover"},
+                              "s2": {"description": "Hai user story (rubric 1.2)", "start": "roles"},
+                              "s3": {"description": "Chọn biểu đồ, wireframe, tiền chú ý, Gestalt (rubric 1.3)", "start": "choice-us1"},
+                              "s4": {"description": "Demo, tiến độ, kết", "start": "modules"}})
+    (OUT / "project/deck.json").write_text(json.dumps(mid_deck, ensure_ascii=False, indent=1), encoding="utf-8")
+    for p in SL.glob("*.html"):
+        if p.stem not in MID:
+            p.unlink()
 
 print("ok", sorted(p.name for p in SL.iterdir()))

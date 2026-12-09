@@ -208,3 +208,8 @@ Decisions taken with the user (2026-12-05):
 - [x] Confirmed 2026-12-09: all three participants are non-specialists
 - [x] Post-study change: plain-language indicator guide (`viz/plain.py`), direction tags on time-series titles (baseline page, Blind Replay series tab), same guide table on both pages; noted in report v3 8.6 as made after the study
 - [ ] Not done: quick-read mode for non-specialists; warning text when analog evidence is weak
+
+## 2026-12-09 mid-term deck
+
+- [x] Separate mid-term deck (https://claude.ai/artifact/ERTTWUGwCXgq2tDTBgdThr), 13 slides, rubric 1.1–1.3: context, data classification, pipeline, two user stories, chart choice per story (2 slides), wireframes, preattentive, Gestalt, modules demo, progress; built by `make_slide_deck.py --midterm`; final deck unchanged
+- [ ] User: fill name, student id, lecturer, date and app link on the cover and end slides; check the 10-minute timing
