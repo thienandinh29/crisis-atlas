@@ -50,6 +50,15 @@ def build(path: Path) -> None:
     s1 = {m: us1_scenario(m) for m in (now, contrast)}
     s2 = {m: us2_scenario(m) for m in (now, contrast)}
     names = data.country_names()
+    from crisis_atlas.analysis import study as study_mod
+
+    study_log = study_mod.load_responses()  # user_study/responses/*.csv, ngoài git; None nếu chưa có
+    if study_log is not None:
+        cases_set = dict(zip(*[pd.read_csv(ROOT / "user_study" / "cases.csv", encoding="utf-8-sig")[c] for c in ("case", "set")], strict=True))
+        u1 = study_log[study_log.kind == "US1"]
+        u2 = study_log[(study_log.kind != "US1") & (study_log.kind != "trong đợt")].assign(set=lambda d: d.case.map(cases_set))
+        us1_s = u1.groupby("interface").score.mean().to_dict()
+        us2_s = u2.groupby("interface").correct.mean().astype(float).to_dict()
 
     def mon(m: str) -> str:
         y, mm = m.split("-")
@@ -94,7 +103,12 @@ def build(path: Path) -> None:
       f"Ở {mon(contrast)}, danh sách bỏ sót {nm([c for c, _ in s1[contrast]['missed3']])}. Trên toàn mẫu, căn cứ yếu: ngoại lực hiệu dụng tách tháng "
       f"tiền khủng hoảng tốt hơn chỉ báo nội tại khi dùng toàn lịch sử (C {MINUS} B {_num(h_cb, 2, True)}), còn ở chế độ blind mọi khoảng "
       "bootstrap đều chứa 0. App vì vậy là công cụ để nhìn và thu hẹp nơi cần xem, không phải máy báo động. Đồ án chỉ mô tả, không dự báo.")
-    todo(doc, "thêm 1 câu kết quả mini user study (3 người, định tính).")
+    if study_log is not None:
+        P(f"Mini user study với {study_log.participant.nunique()} người không chuyên: ở US1 (tìm 3 nước chịu ngoại lực lớn nhất) ATLAS chính xác và "
+          f"nhanh hơn baseline ({_num(us1_s['atlas'], 2)} so với {_num(us1_s['baseline'], 2)} nước đúng trên 3); ở US2 (phán đoán bất ổn) ATLAS không "
+          f"giúp người không chuyên ({_num(us2_s['atlas'], 2)} so với {_num(us2_s['baseline'], 2)}), và người tham gia tự nhận ra căn cứ lịch sử yếu.")
+    else:
+        todo(doc, "thêm 1 câu kết quả mini user study (3 người, định tính).")
 
     # ================================================================== chương 1
     H1("Chương 1. Bối cảnh và bài toán (rubric 1.1)")
@@ -441,8 +455,8 @@ def build(path: Path) -> None:
         mk.bullets(doc, r["cannot"])
         P(f"**Mức đáp ứng:** {r['level']}")
     H2("8.4. Bảng tiêu chí theo câu chữ của story")
-    P("Mức: \"Đủ\" khi có module trả lời được và có bằng chứng; \"Một phần\" khi trả lời được nhưng có giới hạn đã nói rõ; \"Chưa đánh giá\" là phần "
-      "chờ kết quả user study.")
+    P("Mức: \"Đủ\" khi có module trả lời được và có bằng chứng; \"Một phần\" khi trả lời được nhưng có giới hạn đã nói rõ; \"Chưa đạt\" khi "
+      "user study cho thấy giao diện chưa giúp được người dùng.")
     for sid in stories.USER_STORIES:
         mk.table(doc, list(stories.EVAL_COLUMNS), [list(r) for r in stories.EVALUATION[sid]], [4, 3.6, 2, 6.4], font_pt=9)
         mk.caption(doc, f"Bảng 8.4 ({sid}). Tiêu chí, module, mức đáp ứng và bằng chứng")
@@ -463,12 +477,38 @@ def build(path: Path) -> None:
       "vụ: US2 (phán đoán kiểu Blind Replay, ẩn tên nước và năm, có ca thật và báo động giả) và US1 (\"trong tháng X, theo kênh Y, 3 nước nào chịu "
       "ngoại lực hiệu dụng lớn nhất?\"). Có bài luyện tập cố định (mã P0) và tờ hướng dẫn có bảng giải thích từ (user_study/materials/). Với 3 người "
       "chỉ mô tả và trích ý kiến, không kiểm định.")
-    todo(doc, "điền kết quả 3 người: độ chính xác US2, số nước đúng US1, thời gian, độ tự tin (trang 11 tự tính), ghi chú quan sát (có mở tab "
-              "Bản đồ trạng thái, Giai đoạn tương tự không) và ý kiến trích. Sau đó cập nhật hai dòng \"Chưa đánh giá\" ở Bảng 8.4.")
-    mk.table(doc, ["Chỉ số", "CRISIS ATLAS", "Dashboard chuỗi thời gian"], [
-        ["Độ chính xác US2", "", ""], ["Số nước đúng US1 (TB, /3)", "", ""], ["Thời gian trả lời (giây, trung vị)", "", ""],
-        ["Độ tự tin (1–5, TB)", "", ""]], [6.5, 4.5, 5])
-    mk.caption(doc, "Bảng 8.6. Kết quả mini user study (mô tả)")
+    if study_log is None:
+        todo(doc, "chưa có nhật ký trong user_study/responses/: điền kết quả 3 người (trang 11 tự tính).")
+    else:
+        P("Theo người điều phối, cả ba người tham gia đều không chuyên về kinh tế vĩ mô hay tài chính, khác với hai vai của user story; kết quả "
+          "nói về mức người không chuyên đọc được giao diện. P1 lệch quy trình (làm US2 ở cả hai giao diện rồi mới làm US1); US1 được chấm lại từ "
+          "file đáp án vì máy chạy buổi của P1 thiếu file này. Chi tiết: docs/ket_qua_user_study.md.")
+        summ = study_mod.summarize_responses(study_log)
+        mk.table(doc, list(summ.columns), [[str(x).replace(".", ",") for x in row] for row in summ.itertuples(index=False)], font_pt=9)
+        mk.caption(doc, "Bảng 8.6a. Kết quả mini user study, mô tả (nguồn: user_study/responses/*.csv, cùng hàm với trang 11)")
+        by_set = u2.groupby(["set", "interface"]).correct.agg(["sum", "size"])
+        rows = [[s] + [f"{_num(by_set.loc[(s, i), 'sum'] / by_set.loc[(s, i), 'size'], 2)} ({int(by_set.loc[(s, i), 'sum'])}/{int(by_set.loc[(s, i), 'size'])})"
+                       if (s, i) in by_set.index else "—" for i in ("atlas", "baseline")] for s in ("S1", "S2")]
+        mk.table(doc, ["Bộ câu hỏi", "CRISIS ATLAS", "Baseline"], rows, [4, 6, 6], font_pt=9)
+        mk.caption(doc, "Bảng 8.6b. US2, tỷ lệ đúng tách theo bộ câu hỏi (với 3 người, ATLAS gặp bộ S2 hai lần)")
+        P("Bộ S2 khó hơn hẳn bộ S1 ở cả hai giao diện, nên phần lớn chênh lệch US2 giữa hai giao diện đến từ việc ATLAS gặp bộ S2 nhiều hơn; "
+          "nhưng trong từng bộ, baseline vẫn bằng hoặc cao hơn. Ca C3 (Chile 2/2007) có nhãn đến từ đợt Chile 8/2007 do ngân hàng rút tiền gửi "
+          "đô la (mục 3.4), nên bỏ sót ở ca này hợp lý về kinh tế.")
+        P("**Phát hiện định tính** (người điều phối tổng hợp):")
+        mk.bullets(doc, [
+            "US1 dễ ở cả hai giao diện: chỉ cần nhìn ô nào đỏ hoặc cao nhất; ATLAS nhanh và chính xác hơn vì đọc một cột tô sáng và bản đồ dễ "
+            "hơn dò 12 đường chồng nhau.",
+            "US2 khó hơn hẳn: trang baseline có quá nhiều chỉ số và người tham gia không biết các chỉ số đó là gì.",
+            "Giai đoạn tương tự không giúp: các nước \"gần nhau\" không liên quan đến nhau; cả 5 giai đoạn gần nhất đều \"không\" mà nước đó vẫn "
+            "khủng hoảng. Người tham gia tự nhận ra đúng kết quả chính của đồ án: căn cứ lịch sử yếu.",
+            "Bản đồ trạng thái (PCA) khó nhìn, ít thông tin; khớp với việc bản chiếu 2D chỉ giữ khoảng một phần ba phương sai.",
+            "Nên ghi rõ trên biểu đồ chuỗi thời gian chỉ số nào tăng là hại, giảm là lợi.",
+            "Có những cú sốc lớn ập đến khi các đường chưa có dấu hiệu tăng đáng kể: trạng thái của một nền kinh tế có thể đổi rất nhanh "
+            "(khớp với làn sóng 2020 ở Module 4).",
+        ])
+        P("**Kết luận của study:** giao diện đáp ứng tốt việc đọc ra nước chịu ngoại lực lớn nhất (US1) kể cả với người không chuyên; với việc "
+          "phán đoán bất ổn (US2), ATLAS không giúp người không chuyên, dù họ đọc đúng thông điệp rằng căn cứ lịch sử yếu. Cải tiến rút ra (làm "
+          "sau study): ghi chiều tốt/xấu cho từng chỉ số, chế độ đọc nhanh cho người không chuyên, và nói thẳng khi căn cứ của giai đoạn tương tự yếu.")
 
     # ================================================================== chương 9
     H1("Chương 9. Thảo luận, giới hạn và kết luận")
@@ -511,7 +551,12 @@ def build(path: Path) -> None:
       "cứ trên toàn mẫu yếu, nên báo cáo cảnh báo phải nêu rõ giới hạn. Ở 2018, bằng chứng lịch sử bắt đúng Argentina và không đủ cho Thổ Nhĩ Kỳ.")
     P("Ngoại lực không đập đều: cùng một cú sốc, nước phơi nhiễm cao hứng nhiều hơn, nhưng lực lớn không tự kéo theo đổ vỡ. App thu hẹp nơi cần nhìn "
       "và cho thấy căn cứ tới đâu; nó không thay người ra quyết định.")
-    todo(doc, "thêm 1–2 câu về kết quả mini user study.")
+    if study_log is not None:
+        P(f"Mini user study (3 người không chuyên) cho kết quả cùng chiều: ATLAS giúp đọc ra nước chịu ngoại lực lớn nhất nhanh và đúng hơn "
+          f"({_num(us1_s['atlas'], 2)} so với {_num(us1_s['baseline'], 2)} nước đúng trên 3), nhưng không giúp phán đoán bất ổn; người tham gia tự "
+          "thấy căn cứ lịch sử yếu và khủng hoảng có thể ập đến không báo trước.")
+    else:
+        todo(doc, "thêm 1–2 câu về kết quả mini user study.")
     P("Hướng tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố; chế độ đứng ở một tháng cho Module 4; một baseline mạnh hơn cho phép xem "
       "chuỗi của các nước khác (ẩn danh) đến tháng đang khóa.")
 

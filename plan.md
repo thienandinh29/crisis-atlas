@@ -188,7 +188,7 @@ Decisions taken with the user (2026-12-05):
 - [x] Decision: combined route. Author cognitive walkthrough (`docs/danh_gia_walkthrough.md`) now, about 3 real participants later
 - [x] Fixed before any participant: practice code P0 (config `user_study.practice`, excluded from results); no study item shown before a code is entered; sidebar country/time controls hidden in study mode
 - [x] Participant guide with glossary and coordinator checklist in `user_study/materials/`
-- [ ] Run with 3 people, then write results and update `stories.EVALUATION`
+- [x] Ran with 3 people (P1, P3, P5) 2026-12-09; results in `docs/ket_qua_user_study.md`, page 11 levels, report v3 section 8.6, evaluation slide
 
 ## 2026-12-08 user stories by role (US1 first)
 
