@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from crisis_atlas.analysis import replay as rp
-from crisis_atlas.viz import data, ui, us1_ui
+from crisis_atlas.viz import data, plain, ui, us1_ui
 from crisis_atlas.viz import map as vmap
 from crisis_atlas.viz import replay as vr
 from crisis_atlas.viz import replay_ui as rui
@@ -22,6 +22,9 @@ st.header("5 · Blind Replay")
 st.caption("Nếu đứng ở quá khứ, ta có nhận ra không? Bạn đứng ở một tháng đã khóa và chỉ thấy dữ liệu có đến hết tháng đó "
            "(bản đồ dùng PCA fit đến hết 2005 rồi đóng băng). Hãy tự phán đoán trước khi mở kết quả. "
            "Đây là **pseudo-real-time**: không có dữ liệu theo từng phiên bản công bố, nên chỉ che tương lai chứ không tái hiện đúng số liệu lúc đó.")
+with st.expander("Các chỉ số nghĩa là gì? (giải thích bằng lời thường)"):
+    st.table(pd.DataFrame(plain.guide_rows(["fx_idx", "reserves_idx", "emp_ratio", "forces", "lift"])).set_index("Chỉ số"))
+    st.caption("Nhãn \"↑ xấu\" / \"↓ xấu\" trên tiêu đề mỗi biểu đồ cho biết chiều nào là đáng lo. Thêm sau mini user study, theo góp ý của người tham gia.")
 
 if us1_ui.task_type_selector() == "US1":  # nhiệm vụ US1: cùng câu hỏi và cách trả lời ở cả hai giao diện
     us1_ui.us1_task("atlas", data.load_panel(), data.load_episodes(3.0))

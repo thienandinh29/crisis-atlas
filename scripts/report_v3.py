@@ -507,8 +507,12 @@ def build(path: Path) -> None:
             "(khớp với làn sóng 2020 ở Module 4).",
         ])
         P("**Kết luận của study:** giao diện đáp ứng tốt việc đọc ra nước chịu ngoại lực lớn nhất (US1) kể cả với người không chuyên; với việc "
-          "phán đoán bất ổn (US2), ATLAS không giúp người không chuyên, dù họ đọc đúng thông điệp rằng căn cứ lịch sử yếu. Cải tiến rút ra (làm "
-          "sau study): ghi chiều tốt/xấu cho từng chỉ số, chế độ đọc nhanh cho người không chuyên, và nói thẳng khi căn cứ của giai đoạn tương tự yếu.")
+          "phán đoán bất ổn (US2), ATLAS không giúp người không chuyên, dù họ đọc đúng thông điệp rằng căn cứ lịch sử yếu.")
+        P("**Thay đổi sau study** (theo góp ý của người tham gia, làm sau khi đã chạy xong cả ba người nên không ảnh hưởng kết quả trên): "
+          "mỗi biểu đồ chuỗi thời gian ở trang Baseline và tab Chuỗi thời gian của Blind Replay có nhãn chiều \"↑ xấu\" / \"↓ xấu\" / \"tùy nước\" "
+          "trên tiêu đề, và cả hai trang có bảng \"Các chỉ số nghĩa là gì?\" giải thích từng chỉ số bằng lời thường. Hai giao diện dùng chung một "
+          "bảng (viz/plain.py) để vẫn công bằng. Chưa làm: chế độ đọc nhanh cho người không chuyên, và câu cảnh báo khi căn cứ của giai đoạn tương "
+          "tự yếu. Thay đổi này chưa được kiểm chứng lại với người dùng.")
 
     # ================================================================== chương 9
     H1("Chương 9. Thảo luận, giới hạn và kết luận")

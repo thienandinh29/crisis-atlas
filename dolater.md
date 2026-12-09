@@ -45,7 +45,7 @@ Tiến độ chung: [plan.md](plan.md). Nhật ký: [log.md](log.md).
 
 - [ ] **Báo cáo v3 (2026-12-09):** mở `docs/01_Bao_cao_do_an_v3.docx` bằng Word, xem bố cục, điền 6 chỗ [CẦN ĐIỀN], chép những đoạn bạn đã sửa tay ở v2 sang. Từ giờ sửa tay trên v3; `scripts/report_v3.py` sẽ không ghi đè nếu không có `--force`.
 
-- [x] ~~**Chạy user study 3 người**~~ xong 2026-12-09 (P1, P3, P5). Kết quả: `docs/ket_qua_user_study.md`. **Còn lại:** xác nhận cả ba người đều không chuyên (báo cáo đang ghi như vậy); quyết định có làm các cải tiến sau study không (ghi chiều tốt/xấu cho từng chỉ số là việc rẻ nhất).
+- [x] ~~**Chạy user study 3 người**~~ xong 2026-12-09 (P1, P3, P5). Kết quả: `docs/ket_qua_user_study.md`. Đã xác nhận cả ba người không chuyên. Đã làm cải tiến sau study: giải thích chỉ số bằng lời thường và nhãn "↑ xấu / ↓ xấu" (2026-12-09). **Còn lại nếu muốn:** chế độ đọc nhanh; chụp lại ảnh trang Baseline và Blind Replay cho báo cáo.
 
 ## Kiểm tra bằng mắt (tôi đã chụp, nhưng bạn cần xem trên máy mình)
 

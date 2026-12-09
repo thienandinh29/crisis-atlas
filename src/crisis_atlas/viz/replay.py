@@ -12,6 +12,7 @@ from crisis_atlas.analysis.fingerprint import CHANNELS
 from .colors import ACCENT, CHANNEL_COLORS, CHANNEL_DASH, NEUTRAL, TEXT, THRESHOLD, WAVE_BAND, style
 from .fingerprint import CHANNEL_NAMES, CHANNEL_SHORT
 from .labels import end_labels
+from .plain import titled
 
 
 def _x(h: pd.DataFrame, anonymize: bool) -> pd.Series:
@@ -25,9 +26,10 @@ def _x(h: pd.DataFrame, anonymize: bool) -> pd.Series:
 def series_fig(h: pd.DataFrame, anonymize: bool = False) -> go.Figure:
     x = _x(h, anonymize)
     fig = make_subplots(rows=4, cols=1, shared_xaxes=True, vertical_spacing=0.05,
-                        subplot_titles=("Tỷ giá nội tệ/USD (đầu cửa sổ = 100; tăng = mất giá)", "Dự trữ ngoại hối (đầu cửa sổ = 100)",
-                                        "Chỉ số áp lực ngoại hối EMP so với ngưỡng 3σ (1 = chạm ngưỡng)",
-                                        "Ngoại lực hiệu dụng theo 5 kênh (z-score đóng băng đến 2005)"))
+                        subplot_titles=(titled("fx_idx", "Tỷ giá nội tệ/USD (đầu cửa sổ = 100; tăng = mất giá)"),
+                                        titled("reserves_idx", "Dự trữ ngoại hối (đầu cửa sổ = 100)"),
+                                        titled("emp_ratio", "Chỉ số áp lực ngoại hối EMP so với ngưỡng 3σ (1 = chạm ngưỡng)"),
+                                        titled("forces", "Ngoại lực hiệu dụng theo 5 kênh (z-score đóng băng đến 2005)")))
     fig.add_trace(go.Scatter(x=x, y=h["fx_idx"], mode="lines", line=dict(color=TEXT, width=2), showlegend=False,
                              hovertemplate="%{y:.0f}<extra></extra>"), row=1, col=1)
     fig.add_trace(go.Scatter(x=x, y=h["reserves_idx"], mode="lines", line=dict(color=ACCENT, width=2), showlegend=False,

@@ -205,3 +205,6 @@ Decisions taken with the user (2026-12-05):
 - [ ] Defense script v3 following the 14 slides
 - [x] Report v3: `scripts/report_v3.py` -> `docs/01_Bao_cao_do_an_v3.docx` (refuses to overwrite without --force); v2 untouched
 - [ ] Retake the 5 new screenshots listed in the frame
+- [x] Confirmed 2026-12-09: all three participants are non-specialists
+- [x] Post-study change: plain-language indicator guide (`viz/plain.py`), direction tags on time-series titles (baseline page, Blind Replay series tab), same guide table on both pages; noted in report v3 8.6 as made after the study
+- [ ] Not done: quick-read mode for non-specialists; warning text when analog evidence is weak

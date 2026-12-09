@@ -594,3 +594,19 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - Câu "cả ba người không chuyên" là theo lời bạn; cần xác nhận.
   - Chưa làm các cải tiến rút ra (ghi chiều tốt/xấu cho chỉ số, chế độ đọc nhanh).
   - `scripts/make_slide_deck.py` chuyển hẳn sang LF; trước đó lẫn CRLF và LF.
+
+## 2026-12-09 · Cải tiến sau study: giải thích chỉ số bằng lời thường (nhánh `feat/plain-indicators`)
+
+- Bạn xác nhận cả ba người tham gia đều không chuyên về kinh tế, tài chính; báo cáo đã ghi đúng như vậy.
+- **Theo góp ý của người tham gia** (không biết các chỉ số là gì; nên ghi chỉ số nào tăng là hại, giảm là lợi). Làm sau khi chạy xong cả ba người, nên không ảnh hưởng kết quả study.
+  - `src/crisis_atlas/viz/plain.py`: một bảng duy nhất cho mỗi chỉ số, gồm tên dễ hiểu, nghĩa bằng lời thường và chiều (tăng là xấu, giảm là xấu, hay tùy nước). Có cả Lift ("Lift thấp không có nghĩa là an toàn").
+  - Tiêu đề 15 biểu đồ ở trang Baseline và 4 biểu đồ ở tab Chuỗi thời gian của Blind Replay có nhãn "↑ xấu" / "↓ xấu" / "tùy nước".
+  - Cả hai trang có mục mở rộng "Các chỉ số nghĩa là gì?", dùng chung bảng để hai giao diện vẫn công bằng.
+- **Xem trên trình duyệt:** 15 tiêu đề ở trang Baseline không chồng nhau, không tràn khung. Lúc đầu dùng lưới dữ liệu thì câu giải thích bị cắt; đã đổi sang bảng tĩnh để chữ tự xuống dòng.
+- **Báo cáo v3 mục 8.6** thêm đoạn "Thay đổi sau study"; `docs/ket_qua_user_study.md` đánh dấu cải tiến 1 đã làm. Đã dựng lại docx sau khi kiểm bản ở thư mục chính chưa bị sửa tay.
+- **Test:** thêm `tests/test_plain.py` (2 test). Toàn bộ test đạt: 210.
+- **Chưa làm hoặc chưa kiểm chứng:**
+  - chưa thử lại với người dùng;
+  - chưa có chế độ đọc nhanh, chưa có câu cảnh báo khi căn cứ của giai đoạn tương tự yếu;
+  - Module 1–4 chưa có bảng giải thích;
+  - ảnh chụp cũ trong báo cáo chưa có nhãn mới.
