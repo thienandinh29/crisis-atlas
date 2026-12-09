@@ -654,6 +654,21 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Test:** `tests/test_v3_outputs.py` đạt.
 - **Chưa kiểm chứng:** chữ trong ảnh thu nhỏ (slide năm module, ảnh 312 px) có thể khó đọc trên máy chiếu; trình xem Slides thật có thể khác trang xem trước. Deck cuối kỳ chưa làm lại theo hướng này.
 
+## 2026-12-09 · Gộp 6 slide dự phòng vào luồng chính của deck cuối kỳ (nhánh `feat/merge-backup-slides`)
+
+- **Yêu cầu của bạn:** thấy các slide dự phòng khá hay nên đưa vào phần chính.
+- **Thứ tự mới (20 slide):** cover, quiz, roles, data, **labels**, design, fed-force, us1-who, **fed-exposure, fed-contrast, who**, **map**, us2-analogs, outcome, evidence, **fingerprint**, craft, evaluation, limits, end.
+  - `labels` đứng sau `data` (nhãn EMP có đáng tin không). Ba slide Fed/VIX nối sau `us1-who` thành chuỗi "lực toàn cầu không đập đều" của vai 1. `map` đứng trước `us2-analogs` vì giai đoạn tương tự lấy từ bản đồ trạng thái. `fingerprint` (bốn làn sóng) đứng sau `evidence`.
+- **Sửa trong `scripts/make_slide_deck.py`:**
+  - Gộp MAIN và BACKUP thành `ORDER`; bỏ phần s6 "dự phòng"; viết lại mô tả các phần s2–s5.
+  - Eyebrow "Dự phòng · …" đổi thành tên vai hoặc phần tương ứng.
+  - Ghi chú của 6 slide đổi từ "Dùng khi bị hỏi" sang lời thoại chính, có thời lượng.
+  - Bỏ câu "slide dự phòng nằm sau" ở slide kết.
+  - Bỏ nền xám liền nhau ở `labels` (sau `data`) và `fed-exposure` (sau `us1-who`).
+- **Đo ở 1920×1080:** cả 20 slide nằm trong 920 px (cao nhất 903), chân trang một dòng.
+- **Đăng lại:** `deck.json`, `end`, `fed-exposure`, `fed-contrast`, `who`, `map`, `fingerprint`, `labels` (phiên bản `1796784904-e8ca`). **Không đăng đè `cover` và `evaluation`**: hai file này trên bản đã đăng khác bản script sinh (bạn đã điền bìa; evaluation có số liệu study từ máy chính).
+- **Test:** `tests/test_v3_outputs.py` đạt (kiểm đúng thứ tự 20 slide, năm phần, không còn chữ "Dự phòng").
+- **Chưa kiểm chứng:** thời lượng bài nói dài thêm khoảng 5 phút (6 slide × 45 giây đến 1 phút), chưa bấm giờ; nếu giới hạn thời gian chặt, cân nhắc bỏ `fed-contrast` hoặc `who`.
 ## 2026-12-09 · Kịch bản thuyết trình (nhánh `docs/kich-ban-thuyet-trinh`)
 
 - **Làm gì:** soạn `docs/kich_ban_thuyet_trinh.md` cho deck cuối kỳ 20 slide, nối ghi chú từng slide thành lời nói liền mạch, kèm thời lượng, chỉ dẫn hành động, mục "nếu thiếu giờ" và bảy câu hỏi có thể gặp.
