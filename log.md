@@ -568,3 +568,29 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
 - **Lệch quy trình ở P1:** thứ tự là ATLAS US2 → baseline US2 → baseline US1 → ATLAS US1. Quy trình là xong US2 và US1 ở một giao diện rồi mới sang giao diện kia. Ghi lại để nêu khi báo cáo.
 - **Ca C3 (Chile 2/2007):** P1 bỏ sót ca này. Nhãn của C3 đến từ đợt Chile 8/2007, do ngân hàng rút tiền gửi đô la, không phải áp lực lên đồng peso. Nên nêu khi diễn giải.
 - **Test:** thêm 1 test chấm lại; hai test tổng hợp cũ dùng `rescore=False` vì dữ liệu giả của chúng không phải mã nước thật. Toàn bộ test đạt: 208 (có file đáp án).
+
+## 2026-12-09 · Kết quả mini user study, 3 người (nhánh `docs/study-results`)
+
+- **Nhật ký** P1, P3, P5 (từ Downloads) đã chép vào `user_study/responses/` của thư mục chính, không ghi đè. P1.csv đã có sẵn và giống hệt file tải về.
+- **Kết quả,** tính bằng đúng hàm của trang 11, US1 chấm lại từ đáp án:
+  - US1: ATLAS 2,83/3, baseline 2,00/3; thời gian trung vị 20 và 27 giây.
+  - US2: ATLAS đúng 0,33, baseline 0,75.
+  - Tách theo bộ: S1 là ATLAS 3/4, baseline 8/8; S2 là ATLAS 1/8, baseline 1/4. Bộ S2 khó hơn hẳn; ATLAS gặp S2 hai lần. Trong từng bộ, baseline vẫn bằng hoặc cao hơn.
+  - Theo ca: C5 bị cả 3 người bỏ sót; C8 (báo động giả) bị cả 3 người báo bất ổn.
+- **Phát hiện định tính** (bạn tổng hợp):
+  - US1 dễ: chỉ cần nhìn ô đỏ hoặc cao nhất.
+  - US2 khó: nhiều chỉ số, không biết chỉ số nào là gì.
+  - Giai đoạn tương tự không giúp: cả 5 giai đoạn đều "không" mà vẫn khủng hoảng.
+  - Bản đồ PCA khó đọc.
+  - Nên ghi chỉ số nào tăng là hại, giảm là lợi.
+  - (P5) Cú sốc ập đến không báo trước.
+- **Ghi vào:**
+  - `docs/ket_qua_user_study.md`.
+  - Trang 11: US1 "đọc ra đúng và nhanh" là **Đủ**; US2 "phán đoán đúng hơn" là **Chưa đạt**. Thêm mức "Chưa đạt" vào `stories.LEVELS`.
+  - Báo cáo v3 mục 8.6: bảng kết quả, bảng theo bộ, phát hiện định tính, kết luận; thêm câu ở tóm tắt và 9.3. File docx dựng lại sau khi kiểm thấy bản ở thư mục chính chưa bị sửa tay.
+  - Slide "Đánh giá": số liệu thật và "Người dùng nói". Bộ sinh đọc nhật ký nếu có, nếu không thì để chỗ trống. Đăng lại riêng slide này (phiên bản `1796782009-25b7`) sau khi so mã băm: deck đang đăng không có chỉnh sửa tay.
+- **Test:** cập nhật hai test cũ vốn khẳng định còn dòng "Chưa đánh giá". Toàn bộ test đạt: 208, có nhật ký thật và đáp án.
+- **Chưa kiểm chứng:**
+  - Câu "cả ba người không chuyên" là theo lời bạn; cần xác nhận.
+  - Chưa làm các cải tiến rút ra (ghi chiều tốt/xấu cho chỉ số, chế độ đọc nhanh).
+  - `scripts/make_slide_deck.py` chuyển hẳn sang LF; trước đó lẫn CRLF và LF.

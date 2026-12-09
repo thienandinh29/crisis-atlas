@@ -35,7 +35,7 @@ def test_v2_report_has_every_rubric_section_with_figures_and_tables(tmp_path):
     text = "\n".join(p.text for p in doc.paragraphs)
     for sid in ("US1", "US2"):
         assert sid in text
-    assert "Chưa đánh giá" in " ".join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    assert "Một phần" in " ".join(c.text for t in doc.tables for r in t.rows for c in r.cells)  # bảng mức đáp ứng có mặt
     assert not re.search(r"thiếu ảnh", text)  # mọi ảnh dẫn tới đều tồn tại
 
 

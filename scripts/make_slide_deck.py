@@ -494,23 +494,54 @@ write("craft", f"""
 </section>""")
 
 # ================================================================== 12 evaluation
-fixes = [("Module 1, 2 ở chế độ Blind vẫn vẽ cả tương lai", "dừng ở tháng đang xem, chuẩn hóa đóng băng"),
-         ("Module 3 ghi “Pha: Tiền khủng hoảng” cho tháng hiện tại", "pha chưa biết hiện là “Chưa biết kết quả”"),
-         ("Nhiệm vụ thật hiện ra trước khi nhập mã người tham gia", "chưa có mã thì không hiện ca nào"),
-         ("Thanh bên ghi tên một nước khi ca đang ẩn tên", "ẩn điều khiển thanh bên khi làm nhiệm vụ")]
-fix_rows = "".join(f"<tr><td>{a}</td><td>{c}</td></tr>" for a, c in fixes)
+from crisis_atlas.analysis import study as study_mod
+
+slog = study_mod.load_responses()  # user_study/responses/*.csv (ngoài git); None thì slide để chỗ trống
+if slog is not None:
+    cset = dict(pd.read_csv(ROOT / "user_study/cases.csv", encoding="utf-8-sig")[["case", "set"]].itertuples(index=False))
+    su1 = slog[slog.kind == "US1"].groupby("interface").agg(s=("score", "mean"), t=("seconds", "median"))
+    su2 = slog[(slog.kind != "US1") & (slog.kind != "trong đợt")].assign(set=lambda d: d.case.map(cset))
+    acc = su2.groupby("interface").correct.mean().astype(float)
+    bys = su2.groupby(["set", "interface"]).correct.agg(["sum", "size"])
+
+    def frac(s, i):
+        return f"{int(bys.loc[(s, i), 'sum'])}/{int(bys.loc[(s, i), 'size'])}" if (s, i) in bys.index else "—"
+
+    res_rows = (f"<tr><td>US1 · số nước đúng / 3</td><td><b>{vn(su1.s['atlas'])}</b></td><td>{vn(su1.s['baseline'])}</td></tr>"
+                f"<tr><td>US1 · thời gian trung vị</td><td><b>{su1.t['atlas']:.0f} giây</b></td><td>{su1.t['baseline']:.0f} giây</td></tr>"
+                f"<tr><td>US2 · tỷ lệ đúng</td><td>{vn(acc['atlas'])}</td><td><b>{vn(acc['baseline'])}</b></td></tr>"
+                f"<tr><td>US2 · bộ S1 / bộ S2</td><td>{frac('S1', 'atlas')} · {frac('S2', 'atlas')}</td><td>{frac('S1', 'baseline')} · {frac('S2', 'baseline')}</td></tr>")
+    n_people = slog.participant.nunique()
+    title = "Người dùng đọc ra nước chịu lực lớn nhất nhanh và đúng hơn với ATLAS; phán đoán bất ổn thì không"
+    study_note = (f"Thời lượng 1 phút. Lời thoại: Tôi chạy mini user study với {n_people} người không chuyên. Ở nhiệm vụ của giám đốc rủi ro, "
+                  f"tìm 3 nước chịu ngoại lực lớn nhất, ATLAS đúng {vn(su1.s['atlas'])} trên 3 so với {vn(su1.s['baseline'])}, và nhanh hơn: người "
+                  "dùng chỉ cần nhìn ô đỏ nhất. Ở nhiệm vụ phán đoán bất ổn, ATLAS không giúp người không chuyên: đúng "
+                  f"{vn(acc['atlas'])} so với {vn(acc['baseline'])}. Một phần do bộ câu hỏi S2 khó hơn hẳn và ATLAS gặp nó hai lần, nhưng trong từng "
+                  "bộ baseline vẫn bằng hoặc cao hơn, nên tôi không nói ATLAS tốt hơn ở đây. Điều đáng chú ý là người dùng tự nói ra đúng kết quả "
+                  "của đồ án: các giai đoạn giống nhau không báo trước được, và khủng hoảng có thể ập đến khi chưa thấy dấu hiệu. Họ cũng góp ý ghi "
+                  "rõ chỉ số nào tăng là xấu; đó là cải tiến tôi làm sau study. Trước study, đi qua app theo vai đã tìm và sửa bốn lỗi, ba lỗi trong "
+                  "đó làm lộ tương lai hoặc lộ nhiệm vụ.")
+else:
+    res_rows = "<tr><td>US1 · số nước đúng / 3</td><td>[__]</td><td>[__]</td></tr><tr><td>US2 · tỷ lệ đúng</td><td>[__]</td><td>[__]</td></tr>"
+    n_people, title = 3, "Người dùng thật nói gì"
+    study_note = "CẦN ĐIỀN: kết quả mini user study."
+said = ["US1 dễ: chỉ cần nhìn ô nào đỏ hoặc cao nhất.",
+        "US2 khó: nhiều chỉ số, không biết chỉ số nào tăng là xấu.",
+        "5 giai đoạn giống nhất đều “không” mà vẫn khủng hoảng; cú sốc có thể ập đến không báo trước.",
+        "Bản đồ trạng thái khó đọc, ít thông tin."]
+said_html = "".join(f'<p class="small">· {x}</p>' for x in said)
 write("evaluation", f"""
 <section id="evaluation" class="alt" data-transition="fade" style="gap:24px;">
-<p class="eyebrow">Đánh giá · walkthrough theo nhiệm vụ và theo vai, rồi người dùng thật</p>
-<h2>Đi qua app trước khi có người dùng đã tìm và sửa bốn lỗi</h2>
-<table class="mini"><tr><th style="width:52%;">Lỗi tìm được</th><th>Đã sửa</th></tr>{fix_rows}</table>
-<div class="row" style="gap:32px; align-items:flex-start;">
-<div class="card grow"><h3>Mini user study · 3 người (định tính)</h3>
-<p class="small">US2 đúng: ATLAS [__/__], baseline [__/__] · US1 số nước đúng: [__] / [__] · độ tự tin: [__] / [__]</p>
-<p class="small">“[Trích một ý kiến của người tham gia]”</p></div>
+<p class="eyebrow">Đánh giá · mini user study, {n_people} người không chuyên</p>
+<h2>{title}</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div class="col" style="gap:12px; width:808px;"><table class="mini"><tr><th>Chỉ số</th><th>ATLAS</th><th>Baseline</th></tr>{res_rows}</table>
+<p class="small">Bộ S2 khó hơn hẳn ở cả hai giao diện, và ATLAS gặp nó hai lần; trong từng bộ, baseline vẫn bằng hoặc cao hơn ở US2.</p></div>
+<div class="card" style="width:760px;"><h3>Người dùng nói</h3>{said_html}</div>
 </div>
-<p class="foot">Walkthrough: docs/danh_gia_walkthrough.md. Với 3 người chỉ mô tả, không kiểm định. Kết quả tổng hợp ở trang 11.</p>
-{notes("Thời lượng 45 giây. Lời thoại: Trước khi có người dùng, tôi đi qua app theo từng nhiệm vụ và theo từng vai. Việc đó tìm ra bốn lỗi; ba lỗi làm người dùng thấy điều không được thấy: hai module vẫn vẽ tương lai ở chế độ Blind, Module 3 lộ pha của tháng hiện tại, và trong study thì nhiệm vụ hiện ra trước khi nhập mã. Lỗi thứ tư là thanh bên ghi tên một nước trong lúc ca đang ẩn tên, dễ gây nhầm. Tất cả đã sửa và có test. CẦN ĐIỀN: kết quả 3 người tham gia, chỉ mô tả.")}
+<p class="small">Trước study: đi qua app theo nhiệm vụ và theo vai đã sửa 4 lỗi (Module 1–3 lộ tương lai ở chế độ Blind; nhiệm vụ hiện trước khi nhập mã; thanh bên gây nhầm).</p>
+<p class="foot">Chỉ mô tả, không kiểm định. Chi tiết: docs/ket_qua_user_study.md, trang 11.</p>
+{notes(study_note)}
 </section>""")
 
 # ================================================================== 13 limits

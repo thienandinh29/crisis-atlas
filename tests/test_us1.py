@@ -123,7 +123,8 @@ def test_evaluation_covers_both_stories_with_valid_levels_and_existing_evidence(
     assert set(stories.EVALUATION) == set(stories.USER_STORIES)
     for sid, rows in stories.EVALUATION.items():
         assert all(len(r) == len(stories.EVAL_COLUMNS) and r[2] in stories.LEVELS for r in rows)
-        assert any(r[2] == "Chưa đánh giá" for r in rows)  # kết quả user study để trống có chủ đích
+        study_rows = [r for r in rows if "user study" in r[0]]
+        assert len(study_rows) == 1 and study_rows[0][2] in ("Đủ", "Chưa đạt")  # đã có kết quả 3 người (2026-12-09)
         for fname, _ in stories.EVIDENCE_IMAGES[sid]:
             assert (FIGURES_DIR / fname).exists(), fname
 

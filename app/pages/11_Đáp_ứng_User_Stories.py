@@ -48,13 +48,14 @@ def _role_scenario(sid: str) -> None:
 
 st.header("Đáp ứng User Stories")
 st.caption("Mỗi tiêu chí lấy từ chính câu chữ của story. \"Đủ\" là có module trả lời được và có bằng chứng; \"Một phần\" là trả lời được "
-           "nhưng có giới hạn nói rõ; \"Chưa đánh giá\" là phần chờ kết quả user study.")
+           "nhưng có giới hạn nói rõ; \"Chưa đạt\" là user study cho thấy giao diện chưa giúp được người dùng (3 người không chuyên, "
+           "chi tiết ở docs/ket_qua_user_study.md).")
 
 for sid, s in stories.USER_STORIES.items():
     rows = stories.EVALUATION[sid]
     n_full = sum(r[2] == "Đủ" for r in rows)
     st.subheader(f"{sid} ({s['level']}): {n_full}/{len(rows)} tiêu chí đủ, "
-                 f"{sum(r[2] == 'Một phần' for r in rows)} một phần, {sum(r[2] == 'Chưa đánh giá' for r in rows)} chờ user study")
+                 f"{sum(r[2] == 'Một phần' for r in rows)} một phần, {sum(r[2] == 'Chưa đạt' for r in rows)} chưa đạt")
     st.markdown(f"> {s['text']}")
     if sid in stories.ROLE_SCENARIOS:
         _role_scenario(sid)

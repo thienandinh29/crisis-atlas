@@ -146,7 +146,7 @@ ROLE_SCENARIOS = {
 
 # ---------------------------------------------------------------- hạng mục 8: đáp ứng User Stories
 EVAL_COLUMNS = ["Tiêu chí (từ câu chữ của story)", "Module đáp ứng", "Mức đáp ứng", "Bằng chứng"]
-LEVELS = ["Đủ", "Một phần", "Chưa đánh giá"]
+LEVELS = ["Đủ", "Một phần", "Chưa đạt", "Chưa đánh giá"]
 
 EVALUATION = {
     "US1": [
@@ -157,8 +157,9 @@ EVALUATION = {
         ("Quyết định trước khi áp lực bùng phát", "Module 1, 2 ở chế độ Blind Replay; danh sách theo dõi", "Một phần",
          "Module 1, 2 đứng được ở một tháng, không dùng tương lai; danh sách theo dõi thu hẹp các nước cần xem (kịch bản theo vai ở trên). "
          "Nhưng đồ án chỉ mô tả, không dự báo: ở chế độ blind mọi khoảng tin cậy của C − B và D − B đều chứa 0 (ảnh item5_forest_dark.jpg)."),
-        ("Đọc ra đúng và nhanh (nhiệm vụ US1 trong user study)", "Module 2 và bản đồ so với baseline 12 đường", "Chưa đánh giá",
-         "Điền sau khi chạy user study (bảng kết quả bên dưới tự tính khi có file trong user_study/responses/)."),
+        ("Đọc ra đúng và nhanh (nhiệm vụ US1 trong user study)", "Module 2 và bản đồ so với baseline 12 đường", "Đủ",
+         "3 người không chuyên: số nước đúng trung bình 2,83/3 trên ATLAS so với 2,00/3 trên baseline; thời gian trung vị 20 so với 27 giây. "
+         "Người tham gia chỉ cần nhìn ô đỏ hoặc cao nhất (docs/ket_qua_user_study.md)."),
     ],
     "US2": [
         ("So sánh trạng thái hiện tại với các giai đoạn tương tự", "Module 3, bảng Giai đoạn tương tự (Module 5)", "Đủ",
@@ -169,8 +170,10 @@ EVALUATION = {
         ("Viết báo cáo cảnh báo có căn cứ", "Ghi chú bằng chứng (Blind Replay), Lift qua k, forest plot, phân phối", "Một phần",
          "Có ghi chú bằng chứng để đưa vào báo cáo (kịch bản theo vai ở trên). Nhưng Lift tháng tiền khủng hoảng gần như trùng tháng "
          "bình thường (chênh B −0,26, C +0,15, D +0,01): căn cứ mang tính mô tả, không phải xác suất."),
-        ("Phán đoán bất ổn đúng hơn (nhiệm vụ US2 trong user study)", "Blind Replay so với baseline", "Chưa đánh giá",
-         "Điền sau khi chạy user study."),
+        ("Phán đoán bất ổn đúng hơn (nhiệm vụ US2 trong user study)", "Blind Replay so với baseline", "Chưa đạt",
+         "3 người không chuyên: đúng 0,33 trên ATLAS so với 0,75 trên baseline; tách theo bộ câu hỏi, baseline vẫn bằng hoặc cao hơn "
+         "(S1: 0,75 so với 1,00; S2: 0,12 so với 0,25). Người tham gia đọc đúng rằng căn cứ lịch sử yếu và khủng hoảng có thể ập đến "
+         "không báo trước, nhưng tab bản đồ trạng thái và giai đoạn tương tự không giúp họ quyết định. Chưa thử với chuyên gia."),
     ],
 }
 EVIDENCE_IMAGES = {
