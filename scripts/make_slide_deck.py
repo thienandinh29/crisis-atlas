@@ -486,11 +486,12 @@ write("craft", f"""
 <div class="row" style="gap:52px; align-items:flex-start;">
 <div class="col" style="gap:12px; width:520px;"><img class="shot" src="{BLOBS['palette']}" alt="Bảng màu của app dưới mô phỏng các dạng mù màu (Machado 2009) và thang xám" style="width:520px; height:294px;"><h3>Màu</h3><p class="small">Thang xanh dương–cam quanh điểm giữa gần trắng; bốn pha khác độ sáng ít nhất 19,9 L* và có marker riêng.</p></div>
 <div class="col" style="gap:12px; width:520px;"><img class="shot" src="{BLOBS['coverage']}" alt="Heatmap độ phủ dữ liệu theo quốc gia, biến và thời gian" style="width:520px; height:325px;"><h3>Dữ liệu thiếu</h3><p class="small">Phân biệt có, thay thế, chưa công bố và thiếu thật; chỉ điền xuôi, không nội suy ngược.</p></div>
-<div class="col" style="gap:16px; width:520px;"><div class="card"><h3>Bất định</h3><p class="small">Lift luôn kèm dải qua k và bị ẩn khi thiếu láng giềng; forest plot có khoảng bootstrap; ô small multiples chỉ 1–2 đợt được cảnh báo.</p></div>
-<div class="card"><h3>Dữ liệu-mực</h3><p class="small">Trang Before/After: từng lỗi của biểu đồ mặc định, quyết định sửa và lý do.</p></div></div>
+<div class="col" style="gap:12px; width:520px;"><div class="card"><h3>Bất định</h3><p class="small">Lift kèm dải qua k; forest plot có khoảng bootstrap; ô ít đợt có cảnh báo.</p></div>
+<div class="card"><h3>Dữ liệu-mực</h3><p class="small">Trang Before/After: lỗi, quyết định sửa, lý do.</p></div>
+<div class="card"><h3>Lời thường</h3><p class="small">Sau user study: biểu đồ ghi “↑ xấu / ↓ xấu”, kèm bảng giải thích chỉ số.</p></div></div>
 </div>
 <p class="foot">Kiểm tra màu: scripts/check_palette.py. Độ phủ: trang 8. Before/After: trang 7.</p>
-{notes("Thời lượng 30 giây. Lời thoại: Ba quyết định thiết kế để người dùng đọc đúng. Màu: thang xanh dương–cam, kiểm bằng mô phỏng mù màu và in trắng đen; bốn pha khác độ sáng và có marker riêng. Dữ liệu thiếu: hiện rõ ô nào có, ô nào thay thế, ô nào chưa công bố, ô nào thiếu thật, và không nội suy ngược. Bất định: Lift luôn đi kèm dải theo số láng giềng, ô ít đợt có cảnh báo.")}
+{notes("Thời lượng 30 giây. Lời thoại: Ba quyết định thiết kế để người dùng đọc đúng. Màu: thang xanh dương–cam, kiểm bằng mô phỏng mù màu và in trắng đen; bốn pha khác độ sáng và có marker riêng. Dữ liệu thiếu: hiện rõ ô nào có, ô nào thay thế, ô nào chưa công bố, ô nào thiếu thật, và không nội suy ngược. Bất định: Lift luôn đi kèm dải theo số láng giềng, ô ít đợt có cảnh báo. Và một thay đổi sau user study: người tham gia không biết chỉ số nào tăng là xấu, nên mỗi biểu đồ chuỗi thời gian nay ghi rõ chiều xấu, kèm bảng giải thích bằng lời thường.")}
 </section>""")
 
 # ================================================================== 12 evaluation
@@ -539,6 +540,7 @@ write("evaluation", f"""
 <p class="small">Bộ S2 khó hơn hẳn ở cả hai giao diện, và ATLAS gặp nó hai lần; trong từng bộ, baseline vẫn bằng hoặc cao hơn ở US2.</p></div>
 <div class="card" style="width:760px;"><h3>Người dùng nói</h3>{said_html}</div>
 </div>
+<p class="small">Sau study, theo góp ý: thêm nhãn “↑ xấu / ↓ xấu” và bảng giải thích chỉ số bằng lời thường ở cả hai giao diện.</p>
 <p class="small">Trước study: đi qua app theo nhiệm vụ và theo vai đã sửa 4 lỗi (Module 1–3 lộ tương lai ở chế độ Blind; nhiệm vụ hiện trước khi nhập mã; thanh bên gây nhầm).</p>
 <p class="foot">Chỉ mô tả, không kiểm định. Chi tiết: docs/ket_qua_user_study.md, trang 11.</p>
 {notes(study_note)}
@@ -561,7 +563,7 @@ write("limits", f"""
 <tr><th style="width:45%;">Hướng chưa làm</th><th style="width:55%;">Hạn chế nó để lại</th></tr>
 {trs}
 </table>
-<p>Ngoài ra: {n3} đợt 3σ, dồn ở 1997 và 2008; Blind Replay là giả thời gian thực (không có dữ liệu theo phiên bản công bố); đối chiếu Laeven & Valencia chỉ ở mức mô tả.</p>
+<p>Ngoài ra: {n3} đợt 3σ, dồn ở 1997 và 2008; Blind Replay là giả thời gian thực; đối chiếu Laeven & Valencia chỉ ở mức mô tả; user study chỉ 3 người, đều không chuyên.</p>
 {notes(f"Thời lượng 30 giây. Lời thoại: Đây là mô tả, không phải dự báo. Hạn chế chính: chỉ {n3} đợt 3σ, dồn ở 1997 và 2008, và 14 đợt nằm ngoài mọi làn sóng đã định nghĩa; Blind Replay là giả thời gian thực. Có bảy hướng tôi cố ý không làm thêm để không đổi kết quả sau khi đã xem số liệu.")}
 </section>""")
 
@@ -570,7 +572,7 @@ write("end", f"""
 <section id="end" class="dark" style="justify-content:center; gap:40px;">
 <p class="eyebrow">Kết</p>
 <p class="quote">App thu hẹp nơi cần nhìn và cho thấy căn cứ tới đâu. Nó không thay người ra quyết định.</p>
-<p class="lead">Bước tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố, và một baseline mạnh hơn.</p>
+<p class="lead">Bước tiếp theo: dự báo ngoài mẫu với dữ liệu theo phiên bản công bố, một baseline mạnh hơn, và thử lại với người dùng chuyên môn.</p>
 <p>App: [link Streamlit] · Mã nguồn: [link repo, sau user study] · Cảm ơn thầy cô, em xin nhận câu hỏi.</p>
 {notes("Thời lượng 15 giây. Kết và chuyển sang hỏi đáp. Các slide dự phòng nằm sau slide này.")}
 </section>""")

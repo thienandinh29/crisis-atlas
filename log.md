@@ -610,3 +610,16 @@ The user chose to diagnose the two L&V doubts with charts first, before any re-r
   - chưa có chế độ đọc nhanh, chưa có câu cảnh báo khi căn cứ của giai đoạn tương tự yếu;
   - Module 1–4 chưa có bảng giải thích;
   - ảnh chụp cũ trong báo cáo chưa có nhãn mới.
+
+## 2026-12-09 · Sửa slide sau user study (nhánh `fix/slides-after-study`)
+
+- Trước khi đăng, so mã băm deck đang đăng với bản mình đăng lần trước: giống hệt, không có chỉnh sửa tay. Phiên bản đổi là do loại slide cập nhật.
+- Sửa 4 slide trong `scripts/make_slide_deck.py`:
+  - **craft:** thêm thẻ "Lời thường" (thêm sau study: nhãn ↑ xấu / ↓ xấu, bảng giải thích chỉ số); rút gọn chữ hai thẻ còn lại để vừa khung; thêm ý này vào ghi chú.
+  - **evaluation:** thêm dòng "Sau study, theo góp ý…".
+  - **limits:** "Ngoài ra" thêm "user study chỉ 3 người, đều không chuyên".
+  - **end:** bước tiếp theo thêm "thử lại với người dùng chuyên môn".
+- **Đo ở 1920×1080:** lần đầu craft tràn 986 px; sau khi rút gọn còn 878. Evaluation 801, limits 848, end 736.
+- Đăng lại riêng 4 slide này; phiên bản mới `1796783061-29f1`.
+- **Test:** `tests/test_v3_outputs.py` đạt.
+- **Chưa kiểm chứng:** trình xem Slides thật có thể xuống dòng khác trang xem trước; craft còn dư 42 px.
